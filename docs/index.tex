@@ -1,0 +1,64 @@
+% Specify the type of document, as well as font and paper size
+\documentclass[12pt]{report}
+
+% External sources
+\input{lib/packages.tex}    % Extra packages for additional features
+\input{lib/acronyms.tex}    % Acronyms
+
+%% Begin the body document
+\begin{document}
+
+    % Command to insert blank page
+    \newcommand{\bp}{\thispagestyle{empty} \, \newpage}
+    \setlength{\headheight}{28pt}   % Header height
+
+    %---------------------------------------------
+    % \includepdf{Chapters/0_titlepage.pdf} % Titlepage
+    %---------------------------------------------
+    \pagenumbering{Roman}
+
+    \tableofcontents
+
+    \newpage
+    %---------------------------------------------
+    \listoffigures
+
+    \newpage
+    %---------------------------------------------
+    \renewcommand\listtablename{Índice de tablas} % Change heading
+    \listoftables
+
+    \newpage
+    %---------------------------------------------
+    \addcontentsline{toc}{chapter}{Índice de códigos fuente}
+    \renewcommand\listoflistingscaption{Índice de códigos fuente}
+    \listoflistings % Now typeset the list
+
+    \newpage
+    %---------------------------------------------
+    % Table of acronyms
+    \addcontentsline{toc}{chapter}{Siglas}
+    \printglossary[type=\acronymtype, nonumberlist]
+
+    \newpage
+    %---------------------------------------------
+    \bp % Insert a blank page
+    %---------------------------------------------
+
+    % Here  the document starts
+    \pagestyle{myStyle}
+    \pagenumbering{arabic}
+
+    \include{Chapters/1_introduccion}
+
+    \newpage
+    %---------------------------------------------
+    \bp % Insert a blank page
+    %---------------------------------------------
+
+    \include{Chapters/2_Arquitectura_RISCV}
+
+    % Bibliography
+    \printbibliography[segment=\therefsegment, heading=bibintoc, title=Bibliografía]
+
+\end{document}

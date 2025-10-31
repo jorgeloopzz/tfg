@@ -1,0 +1,741 @@
+\chapter{Arquitectura RISC-V}
+
+El objetivo de RISC-V es convertirse en un \acrshort{isa} universal \cite{patterson_guipractica_2018}.
+
+\begin{itemize}
+    \item Debe acoplarse a todos los procesadores, desde microcontroladores hasta supercomputadores más potentes.
+    \item Debe funcionar con gran variedad de software y lenguajes de programación populares.
+    \item Debe poder implementarse en todo tipo de tecnologías; \textit{\acrshort{asic}}, \textit{\acrshort{fpga}}, etc.
+    \item Debe ser eficiente para todo tipo de microarquitecturas; pipelines, "hardwired", etc.
+    \item Debe permitir un alto grado de especialización para utilizarse como base en aceleradores personalizados.
+    \item El \acrshort{isa} base no debe cambiarse.
+\end{itemize}
+
+%%%%%%%%%%%%%%%
+% NEW SECTION %
+%%%%%%%%%%%%%%%
+\section{ISAS incrementales VS ISAS modulares}
+El enfoque convencional en arquitectura de computadores es desarrollar \acrshort{isa}s \textit{incrementales}, estas son, las que no solo añaden
+nuevas extensiones, sino que además, tratan de mantener compatibilidad-binaria con los programas ya compilados y en formato binario de
+versiones anteriores para que sigan funcionando en procesadores recientes.
+
+\newpage
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{set_instrucciones_x86.png}
+    \caption{Crecimiento del set de instrucciones para la arquitectura x86 \cite{patterson_guipractica_2018}}
+    \label{fig:ins_x86}
+\end{figure}
+
+En cambio, RISC-V es del tipo de \acrshort{isa} \textit{modular}, lo que significa que tenemos un set de instrucciones estándar con funciones
+específicas y a partir del mismo se pueden crear distintas variantes que añaden otras funcionalidades. El núcleo fundamental es
+el módulo \textbf{RV32I} para manejar enteros de 32 bits. También existen otras extensiones que dan soporte a diferentes operaciones comunes:
+
+\begin{itemize}
+    \item \textbf{RV32M}: Instrucciones para Multiplicación y División
+    \item \textbf{RV32A}: Instrucciones Atómicas
+    \item \textbf{RV32F}: Instrucciones para Punto Flotante de Precisión Simple
+    \item \textbf{RV32D}: Instrucciones para Punto Flotante de Precisión Doble
+    \item \textbf{RV32C}: Instrucciones Comprimidas
+    \item \textbf{RV32V}: Instrucciones Vectoriales
+\end{itemize}
+
+Estas extensiones no son aisladas una de la otra si no que se puede referir a un juego de instrucciones concreto que tenga soporte para,
+por ejemplo, multiplicación, funciones atómicas y vectores concatenando cada una de las letras: \textbf{RV32IMAV}
+\footnote{El orden para nombrar las extensiones está preestablecido siguiendo un orden canónico \cite{andrew_waterman_risc-v_2025}.}.
+
+\newpage
+
+%%%%%%%%%%%%%%%
+% NEW SECTION %
+%%%%%%%%%%%%%%%
+\section{RV32I: base para números enteros}
+La figura \ref{fig:rv32i} muestra el set de instrucciones para \textbf{RV32I}, mostrando las posibles variaciones que puede soportar cada
+instrucción entre corchetes.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\linewidth]{representacion_grafica_RV32I.png}
+    \caption{Representación gráfica para el set de instrucciones base \textbf{RV32I} \cite{patterson_guipractica_2018}}
+    \label{fig:rv32i}
+\end{figure}
+
+Las instrucciones de \textit{Control Status Register} proveen acceso fácil a registros que ayudan a medir el rendimiento de un programa
+(tiempo, ciclos ejecutados, etc...), por otro lado, las instrucciones \textit{misceláneas} coordinan accesos a dispositivos de entrada/salida y
+sincroniza el flujo de instrcciones.
+
+\subsection{Formato de instrucciones}
+Como ya se ha mencionado anteriormente, \textbf{RV32I} trabaja con palabras de 32 bits, donde podemos diferenciar 6 formatos básicos de
+instrucciones, mostrados en la figura \ref{fig:format_rv32i}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{formato_instrucciones_RISCV.png}
+    \caption{Formato de instrucciones de \textbf{RV32I} \cite{goossens_guide_2023}}
+    \label{fig:format_rv32i}
+\end{figure}
+
+Apreciando la imagen, el lector se puede percatar de ciertas similitudes entre los distintos tipos de instrucción, empezando por los 2 bits menos
+significativos, que siempre son '11', así como el campo del \texttt{\acrshort{opcode}},
+\footnote{En algunas bibliografías estos 2 campos se unen y forman en sí el \texttt{\acrshort{opcode}}.}
+que identifica el formato de la instrucción. Luego, \texttt{rd} es el registro donde se va a escribir el resultado de la operación. Los campos
+\texttt{func3} y \texttt{func7} indican la función a realizar, puede ser una suma, una resta, etc, y dicha función se realiza sobre los valores
+que se guardan en los registros \texttt{rs1} y \texttt{rs2}. En algunas instrucciones alguno de estos campos puede ser omitido, ya sea porque se
+trabaja con valores inmediatos
+\footnote{Los campos inmediatos son extendidos en signo, siendo el bit de signo el más significativo de la instrucción.}
+o se escriba el resultado en memoria, como se hace en las instrucciones \textbf{S} (\textit{store}).
+Un ejemplo de como se codificaría una instrucción lo podemos ver en la siguiente imagen, donde se restan los valores del registro \texttt{a2} con \texttt{a1}
+y el resultado se almacena en \texttt{a0}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{codificacion_sub_RISCV.png}
+    \caption{Codificación de la instrucción '\texttt{sub a0, a1, a2}' \cite{goossens_guide_2023}}
+    \label{fig:cod_ex}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Tipos de instrucciones de \textbf{RV32I}}
+    \begin{tabular}{c|c}
+        \textbf{Tipo} & \textbf{Descripción}                              \\ \hline
+        \textbf{R}    & Operaciones aritméticas o entre registros         \\
+        \textbf{I}    & Operaciones con números inmediatos                \\
+        \textbf{S}    & Operaciones de store                              \\
+        \textbf{U}    & Instrucciones con los 20 bits más significativos \\
+        \textbf{B}    & Control de flujo                                  \\
+        \textbf{J}    & Saltos incondicionales                            \\
+        \hline
+    \end{tabular}
+    \label{tab:format_rv32i}
+\end{table}
+
+En la sección \textit{\ref{tit:ensamblador}} se tratará más en detalle el
+conjunto de instrucciones dando ejemplos de aplicación a nivel máquina, así como su traducción a alto nivel.
+
+\subsection{Registros de \textbf{RV32I}}
+En la tabla \ref{tab:registros} se especifican los registros usados en la versión de 32 bits de RISC-V. A la misma habría que añadirle
+el registro del contador de programa (\acrshort{pc}), almacenando la dirección de memoria de la siguiente instrucción a ejecutar.
+
+\begin{table}[H]
+    \centering
+    \caption{Registros de \textbf{RV32I}}
+    \label{tab:registros}
+    \begin{tabular}{c|c|c}
+        \textbf{Registro} & \textbf{Alias} & \textbf{Descripción}        \\ \hline
+        x0       & zero    & Siempre se encuentra a cero                 \\
+        x1       & ra      & Dirección de retorno                        \\
+        x2       & sp      & Stack pointer                               \\
+        x3       & gp      & Global pointer                              \\
+        x4       & tp      & Thread pointer                              \\
+        x5       & t0      & Link register temporal                      \\
+        x6-x7    & t1-t2   & Temporales                                  \\
+        x8       & s0 / fp & Saved register / frame pointer              \\
+        x9       & s1      & Saved register                              \\
+        x10-x11  & a0-a1   & Argumentos de función / valores de retorno  \\
+        x12-x17  & a2-a7   & Argumentos de función                       \\
+        x18-x27  & s2-s11  & Saved registers                             \\
+        x28-x31  & t3-t6   & Temporales                                  \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Un ejemplo de uso de estos registros lo podemos encontrar en las llamadas al sistema, \texttt{ecall}, cuyos servicios usan el registro
+\texttt{a7} como código de llamada y el contenido sobre el que operan depende del tipo de dato con el que trabaje el servicio.
+
+\begin{listing}[H]
+    \caption{Ejemplo de uso de llamadas al sistema}
+    \begin{minted}[
+        linenos,
+        fontsize=\footnotesize,
+        frame=lines
+        ]{gas}
+        .text
+        main:
+	    li t0, 2
+    
+            # Cargo un 5 en a7 para
+            # pedir un entero por teclado
+	    li a7, 5
+            ecall
+    
+            # Calculo el doble del número
+            # pasado por parámetro
+            mul a0, a0, t0
+
+	    # Cargo un 1 en a7 para
+            # imprimir un entero en pantalla
+            li a7, 1
+            ecall
+    \end{minted}
+\end{listing}
+
+Como se ha mencionado antes, existen muchas más opciones en las que se pueden emplear las llamadas al sistema,
+algunas ilustradas en la tabla \ref{tab:ecall}.
+
+\begin{table}[H]
+    \centering
+    \caption{Ejemplos de llamadas al sistema. Adaptado de \cite{garcia_carballeira_guireferencia_2022}}
+    \begin{tabular}{c|c|c|c}
+        \textbf{Servicio} & \textbf{Código de llamada} & \textbf{Argumentos}       & \textbf{Resultado} \\ \hline
+        Imprime entero    & 1                          & \texttt{a0} = entero      &                    \\
+        Imprime float     & 2                          & \texttt{fa0} = float      &                    \\
+        Imprime string    & 4                          & \texttt{a0} = dirección del string &                    \\
+        Lee entero        & 5                          &                           & Entero en \texttt{a0}       \\
+        Exit              & 10                         &                           &                    \\
+        Imprime char      & 11                         & \texttt{a0} = código ASCII &                    \\
+        \hline
+    \end{tabular}
+    \label{tab:ecall}
+\end{table}
+
+%%%%%%%%%%%%%%%
+% NEW SECTION %
+%%%%%%%%%%%%%%%
+\section{Nivel máquina} \label{tit:ensamblador}
+Habiendo estudiado el núcleo de RISC-V, \textbf{RV32I}, podemos pasar a explicar la parte de ensamblador de la arquitectura.
+Primero, analizaremos las distintas etapas para llamar a una función:
+
+\begin{enumerate}
+    \item Poner los argumentos en algún lugar donde la función pueda llegar a ellos.
+    \item Saltar a la función mediante la instrucción \texttt{jal}.
+    \item Reservar el espacio de memoria requerido por la función, almacenando los registros que se requiera.
+    \item Realizar la función.
+    \item Poner el resultado en un lugar accesible por el programa que invocó a la función, restaurando los registros y
+    liberando la memoria.
+    \item Dado que una función puede ser llamada desde varias partes de un programa, se debe retornar el control al punto de origen
+    usando \texttt{ret}.
+\end{enumerate}
+
+\subsection{Convención de llamadas}
+
+Para el primer paso, se utilizan las directivas, comandos que indican donde poner código y datos. En la tabla \ref{tab:directivas}
+se muestran algunas de ellas junto con su funcionalidad.
+
+\begin{table}[H]
+    \centering
+    \caption{Directivas comunes en ensamblador de RISC-V}
+    \begin{tabular}{c|c}
+        \textbf{Directiva} & \textbf{Descripción} \\ \hline
+        .text & Items subsiguientes son almacenados en la sección text. \\
+        .data & Items subsiguientes son almacenados en la sección data. \\
+        .section .foo & Items subsiguientes son almacenados en la sección llamada .foo. \\
+        .align n & Alinear el siguiente dato en un límite de 2\textsuperscript{n} bytes. \\
+        .balign n & Alinear el próximo valor en un límite de n bytes. \\
+        .string "str" & Almacenar una cadena en memoria y terminar con null. \\
+        .option pic & Las instrucciones subsiguientes son \textit{position-independent code}. \\
+        .option nopic & Las instrucciones subsiguientes son \textit{position-dependent code}. \\
+        .option push & Hacer Push de las opciones que se han hecho antes. \\
+        \hline
+    \end{tabular}
+    \label{tab:directivas}
+\end{table}
+
+\newpage
+
+Los pasos restantes se pueden entender mejor con un código en lenguaje ensamblador que defina la estructura mínima de una función:
+
+\begin{listing}[H]
+    \caption{Estructura de una función en ensamblador de RISC-V}
+    \begin{minted}[
+        linenos,
+        fontsize=\footnotesize,
+        frame=lines
+        ]{gas}
+        entry_label:
+        addi sp, sp, -framesize # Reservar espacio para el stack frame
+                                # ajustando el stack pointer
+
+        # Almacenar la dirección de retorno
+        # y otros registros de ser necesario
+        sw ra, framesize-4(sp)
+
+        ... # cuerpo de la funcion
+
+        # Restaurar registros del stack de ser necesario
+        lw ra, framesize-4(sp)  # Restaurar el registro con la
+                                # direccion de retorno
+        addi sp, sp, framesize  # Liberar el espacio del stack frame
+        ret
+    \end{minted}
+    \label{cod:1}
+\end{listing}
+
+Destacando la última línea del código anterior, nos podemos percatar del uso de una \textbf{pseudoinstrucción}. Las pseudoinstrucciones
+se podrían definir como instrucciones que simplifican otras. Por ejemplo \texttt{ret} es una reducción de '\texttt{jalr x0, x1, 0}', y como estas, existen
+muchas otras más que se clasifican en 2 tipos: pseudoinstrucciones independientes de \texttt{x0} (Figura \ref{tab:pseudoinstrucciones_index0})
+y pseudoinstrucciones dependientes de \texttt{x0} (Figura \ref{tab:pseudoinstrucciones_dex0}).
+
+\begin{table}[H]
+    \centering
+    \caption{Pseudoinstrucciones independientes de x0}
+    \begin{tabular}{c|c|c}
+        \textbf{Pseudoinstrucción} & \textbf{Instrucción} & \textbf{Significado} \\
+        \hline
+        nop                 & addi x0, x0, 0        & Ninguna operación \\
+        neg rd, rs          & sub  rd, x0, rs       & Complemento a 2 \\
+        negw rd, rs         & subw rd, x0, rs       & Complemento a 2 (word) \\
+        snez rd, rs         & sltu rd, x0, rs       & Poner 1 si $\neq 0$ \\
+        sltz rd, rs         & slt  rd, rs, x0       & Poner 1 si $< 0$ \\
+        sgtz rd, rs         & slt  rd, x0, rs       & Poner 1 si $> 0$ \\
+        beqz rs, offset     & beq  rs, x0, offset   & Salto si $=0$ \\
+        bnez rs, offset     & bne  rs, x0, offset   & Salto si $\neq 0$ \\
+        blez rs, offset     & bge  x0, rs, offset   & Salto si $\leq 0$ \\
+        j offset            & jal  x0, offset       & Salto incondicional \\
+        jr rs               & jalr x0, rs, 0        & Salto a registro \\
+        ret                 & jalr x0, x1, 0        & Retorno de subrutina \\
+        \hline
+    \end{tabular}
+    \label{tab:pseudoinstrucciones_index0}
+\end{table}
+\begin{table}[H]
+    \centering
+    \caption{Pseudoinstrucciones dependientes de x0}
+    \begin{tabular}{c|c|c}
+        \textbf{Pseudoinstrucción} & \textbf{Instrucción} & \textbf{Significado} \\
+        \hline
+        fmv.s rd, rs        & fsgnj.s rd, rs, rs   & Copiar registro de precisión simple \\
+        fabs.s rd, rs       & fsgnjx.s rd, rs, rs  & Valor absoluto de precisión simple \\
+        fneg.s rd, rs       & fsgnjn.s rd, rs, rs  & Negación de precisión simple \\
+        fmv.d rd, rs        & fsgnj.d rd, rs, rs   & Copiar registro de precisión doble \\
+        fabs.d rd, rs       & fsgnjx.d rd, rs, rs  & Valor absoluto de precisión doble \\
+        fneg.d rd, rs       & fsgnjn.d rd, rs, rs  & Negación de precisión doble \\
+        bgt rs, rt, offset  & blt rt, rs, offset   & Branch si $>$ \\
+        ble rs, rt, offset  & bge rt, rs, offset   & Branch si $\leq$ \\
+        bgtu rs, rt, offset & bltu rt, rs, offset  & Branch si $>$, unsigned \\
+        bleu rs, rt, offset & bgeu rt, rs, offset  & Branch si $\leq$, unsigned \\
+        call offset         & jal x1, offset       & Salto y link \\
+        jalr rs             & jalr x1, rs, 0       & Salto y link a registro \\
+        \hline
+    \end{tabular}
+    \label{tab:pseudoinstrucciones_dex0}
+\end{table}
+
+\subsection{Set de instrucciones}
+
+El set de instrucciones está dividido en instrucciones de \textcolor{red}{computación},
+\textcolor{orange}{control de flujo} y \textcolor{green}{acceso a memoria}:
+
+%%%%%%%%%%%%%%%%%%%%%%
+%%%%
+%   Esta foto me da que la voy a quitar y la
+%   pondré yo mismo la semántica
+%%%%
+%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[c]{0.4\textwidth}
+        \centering
+        \includegraphics[width=0.6\linewidth]{instrucciones_riscv.png}
+        \caption{Instrucciones ensamblador}
+    \end{subfigure}% Horizontal alignment
+    \begin{subfigure}[c]{0.4\textwidth}
+        \centering
+        \includegraphics[width=0.73\linewidth]{semantica_riscv.png}
+        \caption{Semántica en alto nivel}
+    \end{subfigure}
+    \caption{Set de instrucciones de RISC-V \cite{goossens_guide_2023}}
+    \label{fig:instruccion_semantica}
+\end{figure}
+
+\subsubsection{Computación}
+Las instrucciones de computación operan en registros y constantes, no en posiciones de memoria. Su formato suele ser de tipo R aunque también se
+puede trabajar con inmediatos.
+
+\subsubsection{Control de flujo}
+Las instrucciones de control de flujo se diferencian entre \texttt{jumps} y \texttt{branches}.
+
+\begin{itemize}
+    \item Las instrucciones \texttt{jump} son incondicionales, y su target puede ser directo, que esté codificado dentro de la instrucción,
+        o indirecto donde el target es un registro.
+    \item Por otra parte, los \texttt{branches} si están condicionados y usan operadores de comparación; \texttt{beq} (igual) \texttt{bne} (distinto),
+        \texttt{blt} (menor que) y \texttt{bge} (menor o igual que).
+\end{itemize}
+
+\subsubsection{Acceso a memoria}
+Estas instrucciones usan un modo de dirección "$base + displacemente$" en donde $base$ es un registro y $displacement$ una constante.
+Aquí diferenciamos entre \texttt{loads} y \texttt{store}.
+
+%%%%%%%%%%%%%%%%%%%%%%
+%%%%
+%   Desarrollar como en los apuntes
+%%%%
+%%%%%%%%%%%%%%%%%%%%%%
+\begin{itemize}
+    \item Las instrucciones \texttt{load} leen de memoria a registros, como '\texttt{lw a0, 4(a1)}', en donde \texttt{a0} es el registro destino
+    y \texttt{4(a1)} es la posición de memoria que se lee.
+    \item Por otra parte, las instrucciones \texttt{store} escriben los registros a memoria. Un ejemplo de instrucción sería '\texttt{sw a0, 4(a1)}'.
+\end{itemize}
+
+Cabe destacar, que cuando una palabra es guardada en memoria se escribe en formato \textit{little endian},
+esto es, desde el bit menos significativo al más significativo, lo contrario a \textit{big endian} \cite{goossens_guide_2023}.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[c]{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.6\linewidth]{little_endian.png}
+        \caption{Little endian}
+    \end{subfigure}% Horizontal alignment
+    \begin{subfigure}[c]{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.6\linewidth]{big_endian.png}
+        \caption{Big endian}
+    \end{subfigure}
+    \caption{Almacenamiento de la palabra \textbf{11D74AB3} en la dirección 100}
+    \label{fig:endiannes}
+\end{figure}
+
+\subsection{Linker}
+En esta sección se explicará el proceso de linking a la hora de compilar un programa, el paso previo a ejecutar el mismo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{compile_before_loading.jpeg}
+    \caption{Proceso de compilación de un programa. Adaptado de \cite{silberschatz_operating_2018}}
+\end{figure}
+
+Tras compilar un programa en lenguaje de alto nivel se obtienen los archivos objetos, donde las instrucciones máquina de
+la arquitectura del procesador son identificadas mediante etiquetas y se especifican las direcciones que ocupan. Los archivos objeto pueden
+ser archivos fuente del propio programa o librerías ya precompiladas de las que depende el mismo.
+El linker se encarga de juntar todos estos archivos con los que se genera el ejecutable del programa. Este proceso de linking
+descrito es la forma \textit{estática}, lo contrario de lo que se realiza en los sistemas operativos modernos, que se hace de manera \textit{dinámica}.
+
+\subsubsection{Linking estático VS Linking dinámico}
+En el linking estático, todo el código de una librería se unifica con el programa y se carga a memoria antes de ejecutarse,
+forzando al programa a usar versiones antiguas que pueden tener bugs, además de producir ficheros más pesados, entre otras cosas.
+Una visualización de este proceso se puede contemplar en la figura \ref{fig:static_linking}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{static_linking.png}
+    \caption{Proceso de linking estático}
+    \label{fig:static_linking}
+\end{figure}
+
+Su contraparte, en el proceso de linking dinámico, las librerías son cargadas y unidas al programa luego que se llaman por primera vez;
+si nunca se llaman no se cargan ni linkean.
+Las librerías son preservadas en memoria, y en caso de que el programa dependa de alguna, apunta a la dirección donde se almacena
+\cite{alden_look_2024}, permitiendo a múltiples programas usar el mismo espacio de memoria a la vez,
+tal y como se muestra en la figura \ref{fig:dynam_linking}. Cabe destacar que las librerías se linkean mientras se ejecuta el programa
+mediante \textbf{relocation}, que es ese proceso en el que las direcciones de las instrucciones y etiquetas son ajustadas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{dynamic_linking.png}
+    \caption{Inclusión de librerías entre linking estático y dinámico}
+    \caption*{\scriptsize {Adaptado de \url{ https://www.linkedin.com/pulse/difference-between-static-dynamic-linking-amr-abdel-fattah}}}
+    \label{fig:dynam_linking}
+\end{figure}
+
+\subsection{Loader}
+El loader carga el archivo ejecutable generado por el linker a memoria y salta a la dirección de inicio, empezando la ejecución del programa. 
+Actualmente, el loader por excelencia es el sistema operativo, y se ejecuta en 2 pasos \cite{silberschatz_operating_2018}.
+
+\begin{enumerate}
+    \item El \acrshort{os} crea un proceso para el programa mediante la llamada al sistema $fork()$.
+    \item El loader es invocado mediante la función $exec()$, a la cuál se le pasa el nombre del ejecutable.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{whole_compilation.jpeg}
+    \caption{Proceso de compilación y ejecución de un programa \cite{silberschatz_operating_2018}}
+\end{figure}
+
+\newpage
+
+\section{Instrucciones vectoriales (a desarrollar)}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\linewidth]{representacion_grafica_RV32V.png}
+    \caption{Representación gráfica para la extensión vectorial \cite{patterson_guipractica_2018}}
+    \label{fig:rv32v}
+\end{figure}
+
+Las instrucciones vectoriales se aplican cuando los programas manejan datos que se pueden computar simultáneamente. Los arreglos son
+ejemplos de vectores, usados para aplicaciones científicas y multimedia. La arquitectura más conocida para paralelizar datos es \acrshort{simd},
+donde los registros de 64 bits se dividen en muchas partes de 8, 16 o 32 bits y sobre 
+esos registros se ejecuta la misma instrucción de manera simultánea, controlado por una única unidad de control.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{estructura_vectorial.png}
+    \caption{Unidad de procesamiento vectorial}
+    \caption*{\scriptsize {Adaptado de \url{http://electro.fisica.unlp.edu.ar/arq/transparencias/ARQII_07-SIMD-2014.pdf}}}
+\end{figure}
+
+A pesar de esa capcidad de particionar los registros, \acrshort{simd} pertenece al tipo de \acrshort{isa} incremental, y muchos
+diseñadores de hardware prefieren trabajr con paralelismo a nivel de datos con la arquitectura \textit{vectorizada}. En esta arquitectura
+se ejecuta el paradigma \acrshort{simd}, pero extendiendo el hardware con registros vectorizados que proporcionan soporte para computar
+paralelamente. Los datos que se almacenan en esos registros son extraidos de memoria para ser procesados por diversas unidades
+de ejecución pipelined. Los resultados generados son esparcidos posteriormente a memoria. El punto crucial de la arquitectura
+vectorizada es que separa la longitud del vector y la cantidad máxima de \acrshort{ipc}. Los procesadores que se rigen bajo esta arquitectura
+se conocen como procesadores vectoriales donde existen 2 tipos de operandos: escalares y vectoriales. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{procesador_vectorial.png}
+    \caption{Esquema de un procesador vectorial básico}
+    \caption*{\scriptsize {Adaptado de \url{https://youtu.be/MChTN6deZ20?si=gM8WUalYt4tYICmN}}}
+\end{figure}
+
+La figura \ref{fig:rv32v} hereda operaciones de \textbf{RV32I}, \textbf{RV32M}, \textbf{RV32D}, y \textbf{RV32A}. Los tipos de instrucciones
+depende si los operandos son:
+
+\begin{table}[H]
+    \centering
+    \caption{Posibles operandos en la arquitectura vectorial}
+    \begin{tabular}{c|c}
+        \textbf{Sufijo}                 & \textbf{Descripción}                          \\ \hline
+        \textbf{.vv}                    & Todos los operandos son vectores              \\
+        \textbf{.vs}                    & Un vector operado con un escalar              \\
+        \textbf{.sv}                    & Operaciones asimétricas para resta y división \\
+        \textbf{.vvv .vvs .vsv .vss} & Instrucciones de multiplicación-suma          \\ 
+        \hline
+    \end{tabular}
+\end{table}
+
+Independientemente de los operandos usados en la operación, el resultado siempre será un vector \cite{demonics_procesadores_2016}.
+
+\subsection{Registros vectorizados y tipado dinámico}
+\textbf{RV32V} agrega 32 registros vectorizados cuyos elementos varían dependiendo del ancho de las operaciones y la memoria dedicada a los mismos registros.
+Para mantener cierta flexibilidad en el \acrshort{isa}, un procesador vectorizado hace uso de 2 parámetros:
+
+\begin{itemize}
+    \item \textbf{Longitud máxima del vector} (mvl): es asignada por el procesador. La usan los programas para ejecutarse en él.
+    \item \textbf{Registro de longitud del vector} (vl): indica la cantidad de elementos a almacenar en un vector para ejecutar una operación.
+\end{itemize}
+
+Como se comentó anteriormente, el tipo de dato y el tamaño de los registros se asocia a los propios registros. Ambas cosas son especificadas por los
+programas antes de ejecutar las instrucciones vectorizadas. Esto se conoce como tipado dinámico de registros. Una ventaja destacable de esta forma de
+operación es que los programas deshabilitan registros vectoriales no utilizados. Por ejemplo, si 2 registros floats de 64 bits son los únicos habilitados
+y la memoria para registros vectorizados es de 1024 bytes, el procesador asigna a cada registro la mitad de la memoria, resultando en 512 bytes para cada uno.
+En la tabla \ref{tab:cod_vector} se enseña la codificación de los tipos de datos en registros vectoriales; los tres bits de la derecha indican el
+tamaño de los datos, mientras que los dos bits de la izquierda determinan su tipo, además, al escribir '00000' en \texttt{vtype}, se desactivan los registros vectoriales.
+
+\begin{table}[H]
+    \centering
+    \caption{Codificación de datos en registros vectorizados. Adaptado de \cite{patterson_guipractica_2018}}
+    \begin{tabular}{c|cc|cc}
+        \textbf{Tipo}    & \multicolumn{2}{c|}{\textbf{Punto Flotante}} & \multicolumn{2}{c}{\textbf{Entero Signed}} \\ \hline
+        \textbf{Ancho}   & \textbf{Nombre}      & \textbf{vetype}      & \textbf{Nombre}      & \textbf{vetype}     \\
+        \textbf{8 bits}  & -                    & -                    & X8                   & 10100               \\
+        \textbf{16 bits} & F16                  & 01101                & X16                  & 10101               \\
+        \textbf{32 bits} & F32                  & 01110                & X32                  & 10110               \\
+        \textbf{64 bits} & F64                  & 01111                & X64                  & 10111               \\
+        \hline
+    \end{tabular}
+    \label{tab:cod_vector}
+\end{table}
+
+\subsection{Interrupciones vectorizadas}
+Cuando hablamos de interrupciones, los procesadores en RISC-V saltan a una serie de tareas para ejecutarla, como se verá en la siguiente sección.
+Sin embargo, en la extensión para vectores se salta directamente “a una dirección específica de la interrupción”, evitando así leer y decodificar
+ciertos registros, lo que agiliza el manejo de interrupciones.
+
+\section{Arquitectura privilegiada}
+Las extensiones vistas hasta ahora están disponibles a nivel de usuario, donde corre el código de aplicaciones y no se obtiene demasiado privilegio en
+el uso del hardware, para manejar señales de interrupciones \acrshort{io}, por ejemplo, pero existen 2 niveles adicionales:
+
+\begin{itemize}
+    \item Modo máquina o abreviado modo M: ejecuta el código más fiables.
+    \item Modo supervisor: provee soporte para \acrshort{os} como Linux.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \caption{Niveles de privilegio de RISC-V y su codificación \cite{andrew_waterman_risc-v_nodate}}
+    \begin{tabular}{c|c|c|c}
+        \textbf{Nivel}  & \textbf{Codificación }    & \textbf{Nombre}   & \textbf{Abreviación } \\ \hline
+        0               & 00                        & Usuario           & U           \\
+        1               & 01                        & Supervisor        & S           \\
+        2               & 10                        & Reservado         &             \\ 
+        3               & 11                        & Máquina           & M           \\ 
+        \hline
+    \end{tabular}
+    \label{tab:modos_privilegio}
+\end{table}
+
+Especialmente en este último aspecto es donde hay un uso amplio debido a que los \acrshort{os} necesitan de la característica de este modo para manejar eventos,
+tales como “la llegada de paquetes de red; para soportar multitasking y protección entre tareas; y para abstraer y virtualizar características de hardware.”
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{formato_instrucciones_RV_privilegio.png}
+    \caption{Estructura de instrucciones privilegiadas; opcodes, formato y nombre \cite{patterson_guipractica_2018}}
+\end{figure}
+
+Como es apreciable, la arquitectura privilegiada provee muy pocas instrucciones enfocadas en \acrshort{csr} que añaden funciones adicionales.
+
+\subsection{Modo máquina}
+
+El modo más privilegiado en el que un Hart (Hilo de ejecución en hardware) puede operar es el M. 
+En este modo los harts tienen acceso completo a memoria, dispositivos de \acrshort{io} y demás funciones de bajo nivel 
+relacionadas con el arranque y la configuración del sistema, pero la característica más importante 
+de este modo es su capacidad de manejar \textbf{excepciones}, las cuales podemos identificar en dos categorías:
+
+\begin{enumerate}
+    \item \textbf{Excepciones síncronas}: producidas por la ejecución de instrucciones. De ellas podemos diferenciar cinco tipos distintos:
+    \begin{itemize}
+        \item \textit{De falla}: ocurren cuando se intenta acceder a una dirección de memoria de una forma que no esté soportada, como escribir en una dirección de solo lectura.
+        \item \textit{De breakpoint}: producidas al ejecutar una instrucción \texttt{ebreak}.
+        \item \textit{De llamadas al entorno}: producidas al ejecutar una instrucción \texttt{ecall}.
+        \item \textit{De instrucción ilegal}: ocurren si se decodifica un \textit{opcode} inválido.
+        \item \textit{De dirección de instrucción desalineada}: ejecutada cuando la dirección efectiva no es divisible por el tamaño de acceso.
+    \end{itemize}
+    \item Luego están las \textbf{interrupciones}, sucesos externos que ocurren de forma independiente al flujo normal de ejecución de las instrucciones, como por ejemplo, un clic del ratón.
+\end{enumerate}
+
+Existen tres fuentes estándar de interrupciones: \textit{de software}, \textit{de temporizador} y \textit{externas}. 
+En las interrupciones de software se emplea el mecanismo \textbf{interrupción interprocesador}, mediante el cual un hart interrumpe a otro hart. 
+En las interrupciones de temporizador se hace uso de dos registros: \texttt{mtimecmp} y \texttt{mtime}. El registro \texttt{mtime} es un contador de tiempo real,
+mientras que \texttt{mtimecmp} es un comparador de tiempo de un hart. Cuando este último excede al valor de \texttt{mtime}, se lanza la interrupción de temporizador. 
+Por último, las interrupciones externas son activadas por un controlador de interrupciones al cual se conectan la mayoría de dispositivos externos. 
+Cabe destacar que el manejo de las interrupciones difiere entre plataformas, ya que cada una tiene diferentes mapas de memoria y demanda distintas características de sus controladores de interrupciones.
+Para el manejo de interrupciones conviene conocer los registros usados y los pasos a seguir para ejecutarlas.
+
+\subsubsection{Registros \acrshort{csr}}
+8 registros de control y estado son integrales para el manejo de excepciones en modo máquina. La codificación de cada uno se puede ver en \cite{andrew_waterman_risc-v_nodate}:
+
+\begin{itemize}
+    \item \texttt{mstatus}. \textit{Estado de máquina}. Contiene el habilitador global de interrupciones.
+    \item \texttt{mip}. \textit{Interrupciones de máquinas pendientes}. Lista las interrupciones pendientes.
+    \item \texttt{mie}. \textit{Habilitador de Interrupciones de máquina}. Le indica al procesador qué interrupciones puede ejecutar y cuáles ignorar.
+    \item \texttt{mcause}. \textit{Causa de excepción de máquina}. Indica qué excepción ocurrió.
+    \item \texttt{mtvec}. \textit{Vector de interrupciones de máquina}. Contiene la dirección a la cual salta el procesador después de una interrupción.
+    \item \texttt{mtval}. \textit{Valor de excepción de máquina}. Contiene información adicional de excepciones.
+    \item \texttt{mepc}. \textit{PC de excepción de máquina}. Apunta a la instrucción donde ocurrió la excepción.
+    \item \texttt{mscratch}. \textit{Scratch de máquina}. Contiene una palabra de datos para almacenamiento temporal de manejadores de excepciones.
+\end{itemize}
+
+\subsubsection{Ejecución de una excepción}
+Cuando un hart toma una excepción, el hardware automáticamente pasa por varias transiciones:
+
+\begin{enumerate}
+    \item La dirección de memoria donde se causó la interrupción se guarda en \texttt{mepc} y el PC automáticamente salta a la que se almacena en \texttt{mtvec}.
+    \item \texttt{mcause} recibe la causa de la excepción codificada y \texttt{mtval} recibe la dirección defectuosa.
+    \item Para deshabilitar las interrupciones, el valor de \texttt{MIE} es preservado en \texttt{MPIE}, para posteriormente escribir 0 en el primero, en el campo \texttt{mstatus}.
+    \item Finalmente, el modo privilegio pre-excepción se guarda en el campo \texttt{MPP} del mismo registro \texttt{mstatus} para cambiar el modo privilegio a M.
+\end{enumerate}
+
+El prólogo de un manejador de interrupción comienza intercambiando un registro entero con el CSR \texttt{mscratch} con el fin de no sobrescribir el contenido de estos. Para ello, el software prepara
+\texttt{mscratch} con el fin de que contenga un puntero que seleccione espacio adicional en memoria para guardarlos. Una vez acabado todo el proceso, se restauran los registros y se revierte la
+ejecución de los pasos anteriores, empezando por escribir \texttt{mepc} en el \acrshort{pc} mediante la instrucción \texttt{mret}. Otra interrupción a destacar del modo M es \texttt{wfi}, que tras ejecutarse,
+el procesador pasa a modo de bajo consumo esperando por cualquier interrupción al no haber trabajo útil que realizar; algunos procesadores RISC-V implementan esta función ejecutando \texttt{nop}.
+
+\subsection{Modo usuario}
+Como el modo máquina tiene acceso ilimitado a la plataforma hardware este mismamente debe ser limitado a través de otro modo de ejecución; el modo usuario, también llamado solamente U.
+Si una aplicación se ejecutara fuera de este modo podría llevar a cabo instrucciones con privilegio, o acceder a \acrshort{csr}s privilegiados, llevándola a tomar el control del sistema,
+lo cual se evita “generando una excepción de instrucción ilegal” si una aplicación intenta cualquiera de las 2 cosas, por tanto las instrucciones y registros tienen que estar diferenciadas para
+modo M y modo U. Para habilitarlo se debe asignar el valor U a \texttt{mstatus.MPP} a la codificación correspondiente de la tabla \ref{tab:modos_privilegio}.
+Además, no toda la memoria tiene que estar disponible para las aplicaciones, reservando ciertas direcciones para ambos modos. Esto es posible gracias a la instrucción \texttt{\acrshort{pmp}}
+\footnote{Consiste en registros que otorgan permisos de escritura, lectura y ejecución} del modo M que especifica las direcciones a las que el modo usuario puede acceder.
+
+\subsection{Modo supervisor}
+
+El modo S o \textit{Supervisor} introduce el concepto de \textbf{memoria virtual}, permitiendo que los programas operen sobre espacios de direcciones lógicos en lugar de físicos.
+Este modo proporciona un entorno controlado y seguro para la ejecución de procesos del sistema operativo y de usuario. Además, da soporte a los sistemas operativos modernos, gestionando tareas
+como la protección de memoria, el cambio de contexto y la comunicación entre procesos. Es más privilegiado que el modo U, pero menos que el modo M. Al modo S también
+se le limita el uso de registros \acrshort{csr}s e instrucciones del modo M, pero el manejo de interrupciones es similar, con distintos matices. Todas las excepciones transfieren el controlador
+al modo M independientemente del modo de ejecución. En el caso de un sistema Unix, en todas las excepciones se invoca al sistema operativo, que corre en modo S, por lo que cualquier excepción
+de modo M se debe reencaminar al supervisor. Eso conllevaría añadir código adicional para llevar a cabo el redireccionamiento. RISC-V permite delegar excepciones síncronas al modo S selectivamente,
+y así evitar código de modo M por completo, mediante el \acrshort{csr} \texttt{mideleg}, que se encarga de controlar qué interrupciones son pasadas al modo S.
+
+Los registros del modo S son exactamente iguales que su contraparte en el modo M, teniendo incluso la misma función y estructura, así como los pasos para llevar a cabo una interrupción:
+
+\begin{enumerate}
+    \item La dirección de memoria donde se causó la interrupción se guarda en \texttt{sepc} y el PC automáticamente salta a la que se almacena en \texttt{stvec}.
+    \item \texttt{scause} recibe la causa de la excepción codificada y \texttt{stval} recibe la dirección defectuosa.
+    \item Para deshabilitar las interrupciones, el valor de \texttt{SIE} es preservado en \texttt{SPIE}, para posteriormente escribir 0 en el primero, en el campo \texttt{sstatus}.
+    \item Finalmente, el modo privilegio pre-excepción se guarda en el campo \texttt{SPP} del mismo registro \texttt{sstatus} para cambiar el modo privilegio a S.
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \caption{Tipos de sistemas y modos de ejecución asociados \cite{patterson_guipractica_2018}}
+    \begin{tabular}{l|c}
+        \textbf{Combinación} & \textbf{Descripción}                                \\ \hline
+        \textbf{M}           & Sistemas empotrados simples                         \\
+        \textbf{M, U}        & Sistemas empotrados con protección de memoria       \\
+        \textbf{M, S, U}     & Sistemas operativos estilo Unix con memoria virtual \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Memoria}
+Cada hart en RISC-V cuenta con un único espacio de direcciones con acceso a nivel de byte. En esta arquitectura, una palabra de memoria o word
+corresponde a 4 bytes, una media palabra o halfword equivale a 2, una doble palabra o doubleword representa 8 bytes y una cuádruple palabra
+o quadword abarca 16 bytes. El espacio de direcciones de memoria es de tipo circular, lo que significa que el byte ubicado en la dirección más alta
+se encuentra contiguo al byte de la dirección cero. En consecuencia, los cálculos de direcciones realizados por el hardware omiten los desbordamientos
+y continúan de forma modular, ajustando la dirección al rango permitido \cite{andrew_waterman_risc-v_2025}.
+
+El entorno de ejecución define cómo se asignan los distintos recursos de hardware dentro del espacio de direcciones de cada hart. Cada rango de
+memoria puede estar vacío, contener memoria principal o incluir uno o más dispositivos de entrada y salida. En sistemas con varios harts, los espacios
+de memoria pueden ser completamente idénticos, completamente independientes o compartir parcialmente ciertos recursos, ya sea dentro de las mismas o de
+diferentes zonas de direcciones.
+
+\subsection{Memoria virtual}
+El modo supervisor proporciona un sistema de memoria virtual, igual que en ARM y x86 \cite{armstrong_isa_2019}, donde la memoria se divide en páginas de
+tamaño fijo (4 KiB). La mayoría de las direcciones son virtuales y deben ser traducidas para acceder a la memoria física. Esa traducción se realiza
+por medio del recorrido de un árbol conocido como la \textit{tabla de páginas}. Un nodo hoja indica si la dirección virtual está mapeada a una física,
+obteniendo información acerca de los modos de privilegio y tipos de acceso tienen permiso para acceder a la página. Si una página no está mapeada
+o no tiene permisos suficientes resulta en un fallo de página. Un elemento de la tabla de páginas \acrshort{pte} sigue la siguiente estructura:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{registro_PTE.png}
+    \caption{Una entrada de la tabla de páginas de \textbf{RV32} \cite{patterson_guipractica_2018}}
+    \label{fig:PTE}
+\end{figure}
+
+Cada campo de la figura \ref{fig:PTE} se define como:
+
+\begin{itemize}
+    \item El bit \textbf{V} si el resto de la \acrshort{pte} es válido si está a 1, en caso contrario, cualquier traducción que paso por esta \acrshort{pte} resulta en un fallo de página.
+    \item Los bits \textbf{R}, \textbf{W} y \textbf{X} indica que permisos tiene la página.
+    \item El bit \textbf{U} indica si la página es de usuario. Si \texttt{U=0} el modo S solo puede acceder a la página. Si \texttt{U=1} el modo U solo puede acceder a la página.
+    \item El bit \textbf{G} indica que este mapeo existe en todos los espacios virtuales de direcciones. Típicamente se emplea solo para páginas que pertenecen al \acrshort{os}.
+    \item El bit \textbf{A} indica si una página ha sido accedida desde la última vez que fue borrado.
+    \item El bit \textbf{D} indica si una página ha sido modificada desde la última vez que fue borrado.
+    \item El campo \textbf{\acrshort{rsw}} está reservado para uso del sistema operativo; es responsabilidad de este, o el hipervisor, de configurar las
+    paginas de tabla de tal manera que no hay inconsistencias entre las \acrshort{napot} \acrshort{pte} y otras \acrshort{pte}s que solapan el mismo rango de direcciones. 
+    \item El campo \textbf{\acrshort{ppn}} contiene el número de página física que es parte de una dirección física.
+\end{itemize}
+
+Todo este proceso tiene como base el registro \texttt{satp}, el cual controla la protección y la traducción en modo supervisor \cite{andrew_waterman_risc-v_nodate}:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{registro_satp.png}
+    \caption{Registro \texttt{satp} de \textbf{RV32} \cite{patterson_guipractica_2018}}
+    \label{fig:satp}
+\end{figure}
+
+Cada campo presenta una funcionalidad distinta:
+
+\begin{itemize}
+    \item \textit{MODE}. Habilita paginación.
+    \item \textit{\acrshort{asid}}. Es opcional y ayuda a reducir el costo de cambiar de contexto.
+    \item \textit{\acrshort{ppn}}. Contiene la dirección física de la tabla de páginas raíz, dividido entre el tamaño de página.
+\end{itemize}
+
+\section{Ecosistema software}
+La organización RISC-V dispone de un listado que agrupa los proyectos más importantes del ecosistema \cite{riscv-ecosystem}, proporcionando una idea general del estado actual
+del software para esta arquitectura. A continuación, se muestra dicho listado con algunas incorporaciones adicionales.
+
+\subsection{Emuladores y simuladores}
+
+\begin{itemize}
+    \item \textit{QEMU}. Es un emulador y virtualizador genérico que permite ejecutar software y sistemas operativos diseñados para una arquitectura diferente
+    de la del hardware anfitrión. El soporte completo para la arquitectura RISC-V fue introducido en la versión 2.12 publicada en 2018.
+    \item \textit{Spike}. El simulador oficial de RISC-V actúa como modelo de referencia (golden model) para la arquitectura. Es capaz de reproducir el
+    comportamiento de uno o varios núcleos a nivel de instrucciones. Puede funcionar en modo full-system, simulando un sistema completo con memoria y dispositivos simples,
+    o en modo proxy, en el cual las llamadas al sistema operativo son gestionadas por el host.
+    \item \textit{Creator}. Simulador web creado por miembros de la Universidad Carlos III de Madrid que permite programar en el ensamblador de la arquitectura.
+    Proporciona una interfaz en la que se puede visualizar los valores de los registros en cada momento de la simulación, así como las instrucciones a ejecutar,
+    etiquetas, ciclos de reloj usados, etc. Con su versión actual, 5.0, tiene soporte para las extensiones I, M, F y D, además, también puede ser empleado para
+    la arquitectura \textbf{MIPS}.
+\end{itemize}

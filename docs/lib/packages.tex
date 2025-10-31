@@ -1,0 +1,72 @@
+% Customize chapters titles
+% \usepackage[Conny]{fncychap}
+\usepackage[Glenn]{fncychap}
+
+% Avoid "`h' float specifier changed to `ht'" warning  -> https://ctan.org/pkg/float
+\usepackage{float}
+
+% Customize headers and footers     -> https://ctan.org/pkg/fancyhdr
+\usepackage[twoside]{fancyhdr}   
+    \fancypagestyle{myStyle}{       % Make my own pages style
+        % Clean current page style
+        \fancyhead{}
+        \fancyfoot{}
+        \fancyhead[RO]{\includegraphics[width=3.5cm]{eite_logo}}
+        \fancyhead[RE]{\textit{\rightmark}}
+        \fancyhead[LO]{\textit{\leftmark}}
+        \fancyhead[LE]{Jorge López Viera}
+        \fancyfoot[C]{\thepage}
+    }
+
+% Support for images    -> https://ctan.org/pkg/graphicx
+\usepackage{graphicx}
+    \graphicspath{{Images/}}
+
+% Customize captions    -> https://ctan.org/pkg/caption
+\usepackage[font=normalsize,labelfont=bf]{caption}
+\usepackage{subcaption}
+
+\usepackage[spanish, es-tabla]{babel} % Spanish language support
+\usepackage[margin=1in]{geometry} % Customize document size
+
+% For setting the customized titlepage   -> https://ctan.org/pkg/pdfpages
+\usepackage{pdfpages}
+
+% Include acronyms  -> https://ctan.org/pkg/glossaries
+\usepackage[acronym, automake]{glossaries}
+
+% Include ToF, Acronyms, etc in the ToC -> https://ctan.org/pkg/tocbibind
+\usepackage[nottoc]{tocbibind}
+
+% Support to add code   -> https://ctan.org/pkg/listings
+\usepackage{listings}
+
+\usepackage{minted}
+    \renewcommand\lstlistingname{Código}
+
+
+% Make document outline, customize links... -> https://ctan.org/pkg/hyperref
+\usepackage[hidelinks]{hyperref} % 'hidelinks' option remove ugly box around references.
+    \hypersetup{
+        % Document properties
+        pdftitle={Poner título},
+        pdfauthor={Jorge López Viera},
+        pdfsubject={Bachelor´s Degree Final Project},
+        pdfkeywords={RISC-V, FPGA, ISA, Linker},
+        % Bookmark settings
+        bookmarksnumbered=true,
+        urlcolor=black,
+    }
+
+% Bibliography  -> https://ctan.org/pkg/biblatex
+\usepackage[
+    defernumbers=true,
+    sorting=none
+]{biblatex}
+    \addbibresource{Bibliographies/cits.bib}
+
+    %% Package necessary to avoid warnings -> https://tex.stackexchange.com/a/229653
+    \usepackage{csquotes}
+
+% Random text
+\usepackage{lipsum}
