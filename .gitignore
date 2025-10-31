@@ -1,3 +1,5 @@
+.DS_Store
 docs/_minted/
 docs/index.*
 docs/chapters/*.aux
+docs/.DS_Store
