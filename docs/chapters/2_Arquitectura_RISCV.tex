@@ -265,12 +265,12 @@ Los pasos restantes se pueden entender mejor con un código en lenguaje ensambla
 
 Destacando la última línea del código anterior, nos podemos percatar del uso de una \textbf{pseudoinstrucción}. Las pseudoinstrucciones
 se podrían definir como instrucciones que simplifican otras. Por ejemplo \texttt{ret} es una reducción de '\texttt{jalr x0, x1, 0}', y como estas, existen
-muchas otras más que se clasifican en 2 tipos: pseudoinstrucciones independientes de \texttt{x0} (Figura \ref{tab:pseudoinstrucciones_index0})
-y pseudoinstrucciones dependientes de \texttt{x0} (Figura \ref{tab:pseudoinstrucciones_dex0}).
+muchas otras más que se clasifican en 2 tipos: pseudoinstrucciones dependientes de \texttt{x0} (Figura \ref{tab:pseudoinstrucciones_dex0})
+y pseudoinstrucciones independientes de \texttt{x0} (Figura \ref{tab:pseudoinstrucciones_index0}).
 
 \begin{table}[H]
     \centering
-    \caption{Pseudoinstrucciones independientes de x0}
+    \caption{Pseudoinstrucciones dependientes de x0}
     \begin{tabular}{c|c|c}
         \textbf{Pseudoinstrucción} & \textbf{Instrucción} & \textbf{Significado} \\
         \hline
@@ -288,11 +288,11 @@ y pseudoinstrucciones dependientes de \texttt{x0} (Figura \ref{tab:pseudoinstruc
         ret                 & jalr x0, x1, 0        & Retorno de subrutina \\
         \hline
     \end{tabular}
-    \label{tab:pseudoinstrucciones_index0}
+    \label{tab:pseudoinstrucciones_dex0}
 \end{table}
 \begin{table}[H]
     \centering
-    \caption{Pseudoinstrucciones dependientes de x0}
+    \caption{Pseudoinstrucciones independientes de x0}
     \begin{tabular}{c|c|c}
         \textbf{Pseudoinstrucción} & \textbf{Instrucción} & \textbf{Significado} \\
         \hline
@@ -310,7 +310,7 @@ y pseudoinstrucciones dependientes de \texttt{x0} (Figura \ref{tab:pseudoinstruc
         jalr rs             & jalr x1, rs, 0       & Salto y link a registro \\
         \hline
     \end{tabular}
-    \label{tab:pseudoinstrucciones_dex0}
+    \label{tab:pseudoinstrucciones_index0}
 \end{table}
 
 \subsection{Set de instrucciones}
