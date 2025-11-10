@@ -116,27 +116,28 @@ conjunto de instrucciones dando ejemplos de aplicación a nivel máquina, así c
 
 \subsection{Registros de \textbf{RV32I}}
 En la tabla \ref{tab:registros} se especifican los registros usados en la versión de 32 bits de RISC-V. A la misma habría que añadirle
-el registro del contador de programa (\acrshort{pc}), almacenando la dirección de memoria de la siguiente instrucción a ejecutar.
+el registro del contador de programa (\acrshort{pc}), común en muchas otras arquitecturas, el cuál almacena la dirección de memoria
+de la siguiente instrucción a ejecutar.
 
 \begin{table}[H]
     \centering
     \caption{Registros de \textbf{RV32I}}
     \label{tab:registros}
-    \begin{tabular}{c|c|c}
-        \textbf{Registro} & \textbf{Alias} & \textbf{Descripción}        \\ \hline
-        x0       & zero    & Siempre se encuentra a cero                 \\
-        x1       & ra      & Dirección de retorno                        \\
-        x2       & sp      & Stack pointer                               \\
-        x3       & gp      & Global pointer                              \\
-        x4       & tp      & Thread pointer                              \\
-        x5       & t0      & Link register temporal                      \\
-        x6-x7    & t1-t2   & Temporales                                  \\
-        x8       & s0 / fp & Saved register / frame pointer              \\
-        x9       & s1      & Saved register                              \\
-        x10-x11  & a0-a1   & Argumentos de función / valores de retorno  \\
-        x12-x17  & a2-a7   & Argumentos de función                       \\
-        x18-x27  & s2-s11  & Saved registers                             \\
-        x28-x31  & t3-t6   & Temporales                                  \\
+    \begin{tabular}{c|c|c|c}
+        \textbf{Registro} & \textbf{Alias} & \textbf{Descripción}         & \textbf{Codificación}   \\ \hline
+        x0       & zero    & Siempre se encuentra a cero                  & 0                       \\
+        x1       & ra      & Dirección de retorno                         & 1                       \\
+        x2       & sp      & Stack pointer                                & 2                       \\
+        x3       & gp      & Global pointer                               & 3                       \\
+        x4       & tp      & Thread pointer                               & 4                       \\
+        x5       & t0      & Link register temporal                       & 5                       \\
+        x6-x7    & t1-t2   & Temporales                                   & 6-7                     \\
+        x8       & s0 / fp & Saved register / frame pointer               & 8                       \\
+        x9       & s1      & Saved register                               & 9                       \\
+        x10-x11  & a0-a1   & Argumentos de función / valores de retorno   & 10-11                   \\
+        x12-x17  & a2-a7   & Argumentos de función                        & 12-17                   \\
+        x18-x27  & s2-s11  & Saved registers                              & 18-27                   \\
+        x28-x31  & t3-t6   & Temporales                                   & 28-31                   \\
         \hline
     \end{tabular}
 \end{table}
