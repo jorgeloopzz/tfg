@@ -219,15 +219,17 @@ se muestran algunas de ellas junto con su funcionalidad.
     \caption{Directivas comunes en ensamblador de RISC-V}
     \begin{tabular}{c|c}
         \textbf{Directiva} & \textbf{Descripción} \\ \hline
-        .text & Items subsiguientes son almacenados en la sección text. \\
-        .data & Items subsiguientes son almacenados en la sección data. \\
-        .section .foo & Items subsiguientes son almacenados en la sección llamada .foo. \\
-        .align n & Alinear el siguiente dato en un límite de 2\textsuperscript{n} bytes. \\
-        .balign n & Alinear el próximo valor en un límite de n bytes. \\
-        .string "str" & Almacenar una cadena en memoria y terminar con null. \\
-        .option pic & Las instrucciones subsiguientes son \textit{position-independent code}. \\
-        .option nopic & Las instrucciones subsiguientes son \textit{position-dependent code}. \\
-        .option push & Hacer Push de las opciones que se han hecho antes. \\
+        \texttt{.text} & Sección donde se almacena el códgo ensamblador. \\
+        \texttt{.data} & Almacena datos inicializados. \\
+        \texttt{.bss} & Almacena datos sin inicializar. \\
+        \texttt{.align n} & Alinea el siguiente dato en un límite de 2\textsuperscript{n} bytes. \\
+        \texttt{.byte n} & Almacena el dato \texttt{n} con tamaño de 8 bits en memoria. \\
+        \texttt{.half n} & Almacena el dato \texttt{n} con tamaño de 16 bits en memoria. \\
+        \texttt{.word n} & Almacena el dato \texttt{n} con tamaño de 32 bits en memoria. \\
+        \texttt{.string "str"} & Almacena una cadena en memoria y termina con null. \\
+        \texttt{.option pic} & Las instrucciones subsiguientes son \textit{position-independent code}. \\
+        \texttt{.option nopic} & Las instrucciones subsiguientes son \textit{position-dependent code}. \\
+        \texttt{.option push} & Hacer Push de las opciones que se han hecho antes. \\
         \hline
     \end{tabular}
     \label{tab:directivas}
