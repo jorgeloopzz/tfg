@@ -339,15 +339,68 @@ El set de instrucciones está dividido en instrucciones de \textcolor{red}{compu
 Las instrucciones de computación operan en registros y constantes, no en posiciones de memoria. Su formato suele ser de tipo R aunque también se
 puede trabajar con inmediatos.
 
+\begin{listing}[H]
+    \caption{Ejemplo de instrucciones de computación}
+    \begin{minted}[
+        linenos,
+        fontsize=\footnotesize,
+        frame=lines
+        ]{gas}
+    .text
+        main:
+        li t0, 10
+        li t1, 13
+        li t2, 45
+        li t3, 33
+
+        add t4, t0, t1  # 10+13
+        sub t4, t2, t3  # 45-33
+        mul t4, t3, t3  # 33*33
+        div t4, t2, t0  # 45/10
+
+        #return
+        jr ra
+    \end{minted}
+\end{listing}
+
 \subsubsection{Control de flujo}
 Las instrucciones de control de flujo se diferencian entre \texttt{jumps} y \texttt{branches}.
 
 \begin{itemize}
     \item Las instrucciones \texttt{jump} son incondicionales, y su target puede ser directo, que esté codificado dentro de la instrucción,
-        o indirecto donde el target es un registro.
-    \item Por otra parte, los \texttt{branches} si están condicionados y usan operadores de comparación; \texttt{beq} (igual) \texttt{bne} (distinto),
-        \texttt{blt} (menor que) y \texttt{bge} (menor o igual que).
+        o indirecto, donde el target es un registro.
+    \item Por otra parte, los \texttt{branches} si están condicionados y usan operadores de comparación; \texttt{beq} (igual), \texttt{bne} (distinto),
+        o \texttt{bge} (mayor o igual que) son ejemplos de este tipo de instrucciones.
 \end{itemize}
+
+\begin{listing}[H]
+    \caption{Ejemplo de instrucciones de control de flujo}
+    \begin{minted}[
+        linenos,
+        fontsize=\footnotesize,
+        frame=lines
+        ]{gas}
+    .text
+        main:
+        li  t0, 4
+        li  t1, 2
+        li  t3, 5
+        bge t3, t0, jump1
+      
+        jump2: 
+        li t3, 34
+        li a7, 10
+        ecall
+
+        jump1:
+        li t4, 11
+        li t5, 555
+        beq x0, x0, jump2
+
+        #return
+        jr ra
+    \end{minted}
+\end{listing}
 
 \subsubsection{Acceso a memoria}
 Estas instrucciones usan un modo de dirección "$base + displacemente$" en donde $base$ es un registro y $displacement$ una constante.
@@ -361,10 +414,58 @@ Aquí diferenciamos entre \texttt{loads} y \texttt{store}.
 \begin{itemize}
     \item Las instrucciones \texttt{load} leen de memoria a registros, como '\texttt{lw a0, 4(a1)}', en donde \texttt{a0} es el registro destino
     y \texttt{4(a1)} es la posición de memoria que se lee.
-    \item Por otra parte, las instrucciones \texttt{store} escriben los registros a memoria. Un ejemplo de instrucción sería '\texttt{sw a0, 4(a1)}'.
+    \item Por otra parte, las instrucciones \texttt{store} siguen la misma secuencia que los \texttt{load} pero su función es almacenar
+    los datos de los registros a memoria, como se ve en el código \ref{cod:mem_access}.
 \end{itemize}
 
-Cabe destacar, que cuando una palabra es guardada en memoria se escribe en formato \textit{little endian},
+\begin{listing}[H]
+    \caption{Ejemplo de instrucciones de acceso a memoria}
+    \begin{minted}[
+        linenos,
+        fontsize=\footnotesize,
+        frame=lines
+        ]{gas}
+    .data
+        w1:     .word 14
+        b1:     .byte 120
+
+        .align 1
+        h1:     .half 22
+        w2:     .zero 4
+        b2:     .zero 1
+
+        .align 1
+        h2:     .zero 2
+
+    .text
+    main:
+    
+        la t0, w1         # w1 address -> t0
+        la t1, b1         # b1 address -> t1
+        la t2, h1         # h1 address -> t2
+    
+        lw t3,  0(t0)     # Memory[t0] -> t3
+    
+        lb t4,  0(t1)     # Memory[t1] -> t4
+    
+        lh t5, 0 (t2)     # Memory[t2] -> t5
+    
+        la t0, w2         # w2 address -> t0
+        sw t3,  0(t0)     # t3 -> Memory[w2]
+
+        la t0, b2         # b2 address -> t0
+        sb t4, 0(t0)      # t4 -> Memory[b2]
+
+        la t0, h2         # h2 address -> t0
+        sh t5, 0(t0)      # t5 -> Memory[h2]
+   
+        # return 
+        jr ra
+    \end{minted}
+    \label{cod:mem_access}
+\end{listing}
+
+La forma de almacenar los datos en memoria sigue el formato \textit{little endian},
 esto es, desde el bit menos significativo al más significativo, lo contrario a \textit{big endian} \cite{goossens_guide_2023}.
 
 \begin{figure}[H]
