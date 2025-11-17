@@ -385,6 +385,8 @@ Las instrucciones de control de flujo se diferencian entre \texttt{jumps} y \tex
         li  t0, 4
         li  t1, 2
         li  t3, 5
+
+        # Salta a 'jump1' si t3 >= t0
         bge t3, t0, jump1
       
         jump2: 
@@ -395,6 +397,8 @@ Las instrucciones de control de flujo se diferencian entre \texttt{jumps} y \tex
         jump1:
         li t4, 11
         li t5, 555
+
+        # Salta a 'jump2' si x0 = x0
         beq x0, x0, jump2
 
         #return
@@ -431,18 +435,13 @@ Aquí diferenciamos entre \texttt{loads} y \texttt{store}.
 
         .align 1
         h1:     .half 22
-        w2:     .zero 4
-        b2:     .zero 1
-
-        .align 1
-        h2:     .zero 2
 
     .text
-    main:
+        main:
     
-        la t0, w1         # w1 address -> t0
-        la t1, b1         # b1 address -> t1
-        la t2, h1         # h1 address -> t2
+        la t0, w1         # dirección w1 -> t0
+        la t1, b1         # dirección b1 -> t1
+        la t2, h1         # dirección h1 -> t2
     
         lw t3,  0(t0)     # Memory[t0] -> t3
     
@@ -450,15 +449,6 @@ Aquí diferenciamos entre \texttt{loads} y \texttt{store}.
     
         lh t5, 0 (t2)     # Memory[t2] -> t5
     
-        la t0, w2         # w2 address -> t0
-        sw t3,  0(t0)     # t3 -> Memory[w2]
-
-        la t0, b2         # b2 address -> t0
-        sb t4, 0(t0)      # t4 -> Memory[b2]
-
-        la t0, h2         # h2 address -> t0
-        sh t5, 0(t0)      # t5 -> Memory[h2]
-   
         # return 
         jr ra
     \end{minted}
