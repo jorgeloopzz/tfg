@@ -4,9 +4,9 @@ El objetivo de RISC-V es convertirse en un \acrshort{isa} universal \cite{patter
 
 \begin{itemize}
     \item Debe acoplarse a todos los procesadores, desde microcontroladores hasta supercomputadores más potentes.
-    \item Debe funcionar con gran variedad de software y lenguajes de programación populares.
+    \item Debe funcionar con gran variedad de \textit{software} y lenguajes de programación populares.
     \item Debe poder implementarse en todo tipo de tecnologías; \textit{\acrshort{asic}}, \textit{\acrshort{fpga}}, etc.
-    \item Debe ser eficiente para todo tipo de microarquitecturas; pipelines, "hardwired", etc.
+    \item Debe ser eficiente para todo tipo de microarquitecturas; \textit{pipelines}, \textit{hardwired}, etc.
     \item Debe permitir un alto grado de especialización para utilizarse como base en aceleradores personalizados.
     \item El \acrshort{isa} base no debe cambiarse.
 \end{itemize}
@@ -15,7 +15,7 @@ El objetivo de RISC-V es convertirse en un \acrshort{isa} universal \cite{patter
 % NEW SECTION %
 %%%%%%%%%%%%%%%
 \section{ISAS incrementales VS ISAS modulares}
-El enfoque convencional en arquitectura de computadores es desarrollar \acrshort{isa}s \textit{incrementales}, estas son, las que no solo añaden
+El enfoque convencional en arquitectura de computadores es desarrollar \acrshort{isa}s \textbf{incrementales}, estas son, las que no solo añaden
 nuevas extensiones, sino que además, tratan de mantener compatibilidad-binaria con los programas ya compilados y en formato binario de
 versiones anteriores para que sigan funcionando en procesadores recientes.
 
@@ -28,7 +28,7 @@ versiones anteriores para que sigan funcionando en procesadores recientes.
     \label{fig:ins_x86}
 \end{figure}
 
-En cambio, RISC-V es del tipo de \acrshort{isa} \textit{modular}, lo que significa que tenemos un set de instrucciones estándar con funciones
+En cambio, RISC-V es del tipo de \acrshort{isa} \textbf{modular}, lo que significa que tenemos un set de instrucciones estándar con funciones
 específicas y a partir del mismo se pueden crear distintas variantes que añaden otras funcionalidades. El núcleo fundamental es
 el módulo \textbf{RV32I} para manejar enteros de 32 bits. También existen otras extensiones que dan soporte a diferentes operaciones comunes:
 
@@ -212,7 +212,7 @@ se muestran algunas de ellas junto con su funcionalidad.
     \caption{Directivas comunes en ensamblador de RISC-V}
     \begin{tabular}{c|c}
         \textbf{Directiva} & \textbf{Descripción} \\ \hline
-        \texttt{.text} & Sección donde se almacena el códgo ensamblador. \\
+        \texttt{.text} & Sección donde se almacena el código ensamblador. \\
         \texttt{.data} & Almacena datos inicializados. \\
         \texttt{.bss} & Almacena datos sin inicializar. \\
         \texttt{.align n} & Alinea el siguiente dato en un límite de 2\textsuperscript{n} bytes. \\
@@ -222,7 +222,7 @@ se muestran algunas de ellas junto con su funcionalidad.
         \texttt{.string "str"} & Almacena una cadena en memoria y termina con null. \\
         \texttt{.option pic} & Las instrucciones subsiguientes son \textit{position-independent code}. \\
         \texttt{.option nopic} & Las instrucciones subsiguientes son \textit{position-dependent code}. \\
-        \texttt{.option push} & Hacer Push de las opciones que se han hecho antes. \\
+        \texttt{.option push} & Hacer \textit{push} de las opciones que se han hecho antes. \\
         \hline
     \end{tabular}
     \label{tab:directivas}
@@ -475,7 +475,7 @@ esto es, desde el bit menos significativo al más significativo, lo contrario a 
 \end{figure}
 
 \subsection{Linker}
-En esta sección se explicará el proceso de linking a la hora de compilar un programa, el paso previo a ejecutar el mismo.
+En esta sección se explicará el proceso de \textit{linking} a la hora de compilar un programa, el paso previo a ejecutar el mismo.
 
 \begin{figure}[H]
     \centering
@@ -486,27 +486,27 @@ En esta sección se explicará el proceso de linking a la hora de compilar un pr
 Tras compilar un programa en lenguaje de alto nivel se obtienen los archivos objetos, donde las instrucciones máquina de
 la arquitectura del procesador son identificadas mediante etiquetas y se especifican las direcciones que ocupan. Los archivos objeto pueden
 ser archivos fuente del propio programa o librerías ya precompiladas de las que depende el mismo.
-El linker se encarga de juntar todos estos archivos con los que se genera el ejecutable del programa. Este proceso de linking
-descrito es la forma \textit{estática}, lo contrario de lo que se realiza en los sistemas operativos modernos, que se hace de manera \textit{dinámica}.
+El \textit{linker} se encarga de juntar todos estos archivos con los que se genera el ejecutable del programa. Este proceso de \textit{linking}
+descrito es la forma \textbf{estática}, lo contrario de lo que se realiza en los sistemas operativos modernos, que se hace de manera \textbf{dinámica}.
 
 \subsubsection{Linking estático VS Linking dinámico}
-En el linking estático, todo el código de una librería se unifica con el programa y se carga a memoria antes de ejecutarse,
+En el \textit{linking} estático, todo el código de una librería se unifica con el programa y se carga a memoria antes de ejecutarse,
 forzando al programa a usar versiones antiguas que pueden tener bugs, además de producir ficheros más pesados, entre otras cosas.
 Una visualización de este proceso se puede contemplar en la figura \ref{fig:static_linking}.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.4\linewidth]{static_linking.png}
-    \caption{Proceso de linking estático}
+    \caption{Proceso de \textit{linking} estático}
     \label{fig:static_linking}
 \end{figure}
 
-Su contraparte, en el proceso de linking dinámico, las librerías son cargadas y unidas al programa luego que se llaman por primera vez;
+Su contraparte, en el proceso de \textit{linking} dinámico, las librerías son cargadas y unidas al programa luego que se llaman por primera vez;
 si nunca se llaman no se cargan ni linkean.
 Las librerías son preservadas en memoria, y en caso de que el programa dependa de alguna, apunta a la dirección donde se almacena
 \cite{alden_look_2024}, permitiendo a múltiples programas usar el mismo espacio de memoria a la vez,
 tal y como se muestra en la figura \ref{fig:dynam_linking}. Cabe destacar que las librerías se linkean mientras se ejecuta el programa
-mediante \textbf{relocation}, que es ese proceso en el que las direcciones de las instrucciones y etiquetas son ajustadas.
+mediante \textit{relocation}, que es ese proceso en el que las direcciones de las instrucciones y etiquetas son ajustadas.
 
 \begin{figure}[H]
     \centering
@@ -517,12 +517,12 @@ mediante \textbf{relocation}, que es ese proceso en el que las direcciones de la
 \end{figure}
 
 \subsection{Loader}
-El loader carga el archivo ejecutable generado por el linker a memoria y salta a la dirección de inicio, empezando la ejecución del programa. 
-Actualmente, el loader por excelencia es el sistema operativo, y se ejecuta en 2 pasos \cite{silberschatz_operating_2018}.
+El \textit{loader} carga el archivo ejecutable generado por el linker a memoria y salta a la dirección de inicio, empezando la ejecución del programa. 
+Actualmente, el \textit{loader} por excelencia es el sistema operativo, y se ejecuta en 2 pasos \cite{silberschatz_operating_2018}.
 
 \begin{enumerate}
     \item El \acrshort{os} crea un proceso para el programa mediante la llamada al sistema $fork()$.
-    \item El loader es invocado mediante la función $exec()$, a la cuál se le pasa el nombre del ejecutable.
+    \item El \textit{loader} es invocado mediante la función $exec()$, a la cuál se le pasa el nombre del ejecutable.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -530,8 +530,6 @@ Actualmente, el loader por excelencia es el sistema operativo, y se ejecuta en 2
     \includegraphics[width=0.8\linewidth]{whole_compilation.jpeg}
     \caption{Proceso de compilación y ejecución de un programa \cite{silberschatz_operating_2018}}
 \end{figure}
-
-\newpage
 
 \section{Instrucciones vectoriales (a desarrollar)}
 
@@ -554,11 +552,11 @@ esos registros se ejecuta la misma instrucción de manera simultánea, controlad
     \caption*{\scriptsize {Adaptado de \url{http://electro.fisica.unlp.edu.ar/arq/transparencias/ARQII_07-SIMD-2014.pdf}}}
 \end{figure}
 
-A pesar de esa capcidad de particionar los registros, \acrshort{simd} pertenece al tipo de \acrshort{isa} incremental, y muchos
-diseñadores de hardware prefieren trabajr con paralelismo a nivel de datos con la arquitectura \textit{vectorizada}. En esta arquitectura
-se ejecuta el paradigma \acrshort{simd}, pero extendiendo el hardware con registros vectorizados que proporcionan soporte para computar
+A pesar de esa capacidad de particionar los registros, \acrshort{simd} pertenece al tipo de \acrshort{isa} incremental, y muchos
+diseñadores de \textit{hardware} prefieren trabajar con paralelismo a nivel de datos con la arquitectura \textbf{vectorizada}. En esta arquitectura
+se ejecuta el paradigma \acrshort{simd}, pero extendiendo el \textit{hardware} con registros vectorizados que proporcionan soporte para computar
 paralelamente. Los datos que se almacenan en esos registros son extraidos de memoria para ser procesados por diversas unidades
-de ejecución pipelined. Los resultados generados son esparcidos posteriormente a memoria. El punto crucial de la arquitectura
+de ejecución \textit{pipelined}. Los resultados generados son esparcidos posteriormente a memoria. El punto crucial de la arquitectura
 vectorizada es que separa la longitud del vector y la cantidad máxima de \acrshort{ipc}. Los procesadores que se rigen bajo esta arquitectura
 se conocen como procesadores vectoriales donde existen 2 tipos de operandos: escalares y vectoriales. 
 
@@ -598,7 +596,7 @@ Para mantener cierta flexibilidad en el \acrshort{isa}, un procesador vectorizad
 
 Como se comentó anteriormente, el tipo de dato y el tamaño de los registros se asocia a los propios registros. Ambas cosas son especificadas por los
 programas antes de ejecutar las instrucciones vectorizadas. Esto se conoce como tipado dinámico de registros. Una ventaja destacable de esta forma de
-operación es que los programas deshabilitan registros vectoriales no utilizados. Por ejemplo, si 2 registros floats de 64 bits son los únicos habilitados
+operación es que los programas deshabilitan registros vectoriales no utilizados. Por ejemplo, si 2 registros \textit{floats} de 64 bits son los únicos habilitados
 y la memoria para registros vectorizados es de 1024 bytes, el procesador asigna a cada registro la mitad de la memoria, resultando en 512 bytes para cada uno.
 En la tabla \ref{tab:cod_vector} se enseña la codificación de los tipos de datos en registros vectoriales; los tres bits de la derecha indican el
 tamaño de los datos, mientras que los dos bits de la izquierda determinan su tipo, además, al escribir '00000' en \texttt{vtype}, se desactivan los registros vectoriales.
@@ -625,7 +623,7 @@ ciertos registros, lo que agiliza el manejo de interrupciones.
 
 \section{Arquitectura privilegiada}
 Las extensiones vistas hasta ahora están disponibles a nivel de usuario, donde corre el código de aplicaciones y no se obtiene demasiado privilegio en
-el uso del hardware, para manejar señales de interrupciones \acrshort{io}, por ejemplo, pero existen 2 niveles adicionales:
+el uso del \textit{hardware}, para manejar señales de interrupciones \acrshort{io}, por ejemplo, pero existen 2 niveles adicionales:
 
 \begin{itemize}
     \item Modo máquina o abreviado modo M: ejecuta el código más fiables.
@@ -647,20 +645,20 @@ el uso del hardware, para manejar señales de interrupciones \acrshort{io}, por 
 \end{table}
 
 Especialmente en este último aspecto es donde hay un uso amplio debido a que los \acrshort{os} necesitan de la característica de este modo para manejar eventos,
-tales como “la llegada de paquetes de red; para soportar multitasking y protección entre tareas; y para abstraer y virtualizar características de hardware.”
+tales como “la llegada de paquetes de red; para soportar multitasking y protección entre tareas; y para abstraer y virtualizar características de hardware”.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{formato_instrucciones_RV_privilegio.png}
-    \caption{Estructura de instrucciones privilegiadas; opcodes, formato y nombre \cite{patterson_guipractica_2018}}
+    \caption{Estructura de instrucciones privilegiadas; \textit{\acrshort{opcode}s}, formato y nombre \cite{patterson_guipractica_2018}}
 \end{figure}
 
 Como es apreciable, la arquitectura privilegiada provee muy pocas instrucciones enfocadas en \acrshort{csr} que añaden funciones adicionales.
 
 \subsection{Modo máquina}
 
-El modo más privilegiado en el que un Hart (Hilo de ejecución en hardware) puede operar es el M. 
-En este modo los harts tienen acceso completo a memoria, dispositivos de \acrshort{io} y demás funciones de bajo nivel 
+El modo más privilegiado en el que un \textit{Hart} (Hilo de ejecución en \textit{hardware}) puede operar es el M. 
+En este modo los \textit{harts} tienen acceso completo a memoria, dispositivos de \acrshort{io} y demás funciones de bajo nivel 
 relacionadas con el arranque y la configuración del sistema, pero la característica más importante 
 de este modo es su capacidad de manejar \textbf{excepciones}, las cuales podemos identificar en dos categorías:
 
@@ -670,16 +668,16 @@ de este modo es su capacidad de manejar \textbf{excepciones}, las cuales podemos
         \item \textit{De falla}: ocurren cuando se intenta acceder a una dirección de memoria de una forma que no esté soportada, como escribir en una dirección de solo lectura.
         \item \textit{De breakpoint}: producidas al ejecutar una instrucción \texttt{ebreak}.
         \item \textit{De llamadas al entorno}: producidas al ejecutar una instrucción \texttt{ecall}.
-        \item \textit{De instrucción ilegal}: ocurren si se decodifica un \textit{opcode} inválido.
+        \item \textit{De instrucción ilegal}: ocurren si se decodifica un \textit{\acrshort{opcode}} inválido.
         \item \textit{De dirección de instrucción desalineada}: ejecutada cuando la dirección efectiva no es divisible por el tamaño de acceso.
     \end{itemize}
     \item Luego están las \textbf{interrupciones}, sucesos externos que ocurren de forma independiente al flujo normal de ejecución de las instrucciones, como por ejemplo, un clic del ratón.
 \end{enumerate}
 
 Existen tres fuentes estándar de interrupciones: \textit{de software}, \textit{de temporizador} y \textit{externas}. 
-En las interrupciones de software se emplea el mecanismo \textbf{interrupción interprocesador}, mediante el cual un hart interrumpe a otro hart. 
+En las interrupciones de \textit{software} se emplea el mecanismo \textbf{interrupción interprocesador}, mediante el cual un \textit{hart} interrumpe a otro \textit{hart}. 
 En las interrupciones de temporizador se hace uso de dos registros: \texttt{mtimecmp} y \texttt{mtime}. El registro \texttt{mtime} es un contador de tiempo real,
-mientras que \texttt{mtimecmp} es un comparador de tiempo de un hart. Cuando este último excede al valor de \texttt{mtime}, se lanza la interrupción de temporizador. 
+mientras que \texttt{mtimecmp} es un comparador de tiempo de un \textit{hart}. Cuando este último excede al valor de \texttt{mtime}, se lanza la interrupción de temporizador. 
 Por último, las interrupciones externas son activadas por un controlador de interrupciones al cual se conectan la mayoría de dispositivos externos. 
 Cabe destacar que el manejo de las interrupciones difiere entre plataformas, ya que cada una tiene diferentes mapas de memoria y demanda distintas características de sus controladores de interrupciones.
 Para el manejo de interrupciones conviene conocer los registros usados y los pasos a seguir para ejecutarlas.
@@ -694,27 +692,27 @@ Para el manejo de interrupciones conviene conocer los registros usados y los pas
     \item \texttt{mcause}. \textit{Causa de excepción de máquina}. Indica qué excepción ocurrió.
     \item \texttt{mtvec}. \textit{Vector de interrupciones de máquina}. Contiene la dirección a la cual salta el procesador después de una interrupción.
     \item \texttt{mtval}. \textit{Valor de excepción de máquina}. Contiene información adicional de excepciones.
-    \item \texttt{mepc}. \textit{PC de excepción de máquina}. Apunta a la instrucción donde ocurrió la excepción.
+    \item \texttt{mepc}. \textit{\acrshort{pc} de excepción de máquina}. Apunta a la instrucción donde ocurrió la excepción.
     \item \texttt{mscratch}. \textit{Scratch de máquina}. Contiene una palabra de datos para almacenamiento temporal de manejadores de excepciones.
 \end{itemize}
 
 \subsubsection{Ejecución de una excepción}
-Cuando un hart toma una excepción, el hardware automáticamente pasa por varias transiciones:
+Cuando un \textit{hart} toma una excepción, el \textit{hardware} automáticamente pasa por varias transiciones:
 
 \begin{enumerate}
-    \item La dirección de memoria donde se causó la interrupción se guarda en \texttt{mepc} y el PC automáticamente salta a la que se almacena en \texttt{mtvec}.
+    \item La dirección de memoria donde se causó la interrupción se guarda en \texttt{mepc} y el \acrshort{pc} automáticamente salta a la que se almacena en \texttt{mtvec}.
     \item \texttt{mcause} recibe la causa de la excepción codificada y \texttt{mtval} recibe la dirección defectuosa.
     \item Para deshabilitar las interrupciones, el valor de \texttt{MIE} es preservado en \texttt{MPIE}, para posteriormente escribir 0 en el primero, en el campo \texttt{mstatus}.
     \item Finalmente, el modo privilegio pre-excepción se guarda en el campo \texttt{MPP} del mismo registro \texttt{mstatus} para cambiar el modo privilegio a M.
 \end{enumerate}
 
-El prólogo de un manejador de interrupción comienza intercambiando un registro entero con el CSR \texttt{mscratch} con el fin de no sobrescribir el contenido de estos. Para ello, el software prepara
+El prólogo de un manejador de interrupción comienza intercambiando un registro entero con el \acrshort{csr} \texttt{mscratch} con el fin de no sobrescribir el contenido de estos. Para ello, el \textit{software} prepara
 \texttt{mscratch} con el fin de que contenga un puntero que seleccione espacio adicional en memoria para guardarlos. Una vez acabado todo el proceso, se restauran los registros y se revierte la
 ejecución de los pasos anteriores, empezando por escribir \texttt{mepc} en el \acrshort{pc} mediante la instrucción \texttt{mret}. Otra interrupción a destacar del modo M es \texttt{wfi}, que tras ejecutarse,
 el procesador pasa a modo de bajo consumo esperando por cualquier interrupción al no haber trabajo útil que realizar; algunos procesadores RISC-V implementan esta función ejecutando \texttt{nop}.
 
 \subsection{Modo usuario}
-Como el modo máquina tiene acceso ilimitado a la plataforma hardware este mismamente debe ser limitado a través de otro modo de ejecución; el modo usuario, también llamado solamente U.
+Como el modo máquina tiene acceso ilimitado a la plataforma \textit{hardware} este mismamente debe ser limitado a través de otro modo de ejecución; el modo usuario, también llamado solamente U.
 Si una aplicación se ejecutara fuera de este modo podría llevar a cabo instrucciones con privilegio, o acceder a \acrshort{csr}s privilegiados, llevándola a tomar el control del sistema,
 lo cual se evita “generando una excepción de instrucción ilegal” si una aplicación intenta cualquiera de las 2 cosas, por tanto las instrucciones y registros tienen que estar diferenciadas para
 modo M y modo U. Para habilitarlo se debe asignar el valor U a \texttt{mstatus.MPP} a la codificación correspondiente de la tabla \ref{tab:modos_privilegio}.
@@ -734,7 +732,7 @@ y así evitar código de modo M por completo, mediante el \acrshort{csr} \texttt
 Los registros del modo S son exactamente iguales que su contraparte en el modo M, teniendo incluso la misma función y estructura, así como los pasos para llevar a cabo una interrupción:
 
 \begin{enumerate}
-    \item La dirección de memoria donde se causó la interrupción se guarda en \texttt{sepc} y el PC automáticamente salta a la que se almacena en \texttt{stvec}.
+    \item La dirección de memoria donde se causó la interrupción se guarda en \texttt{sepc} y el \acrshort{pc} automáticamente salta a la que se almacena en \texttt{stvec}.
     \item \texttt{scause} recibe la causa de la excepción codificada y \texttt{stval} recibe la dirección defectuosa.
     \item Para deshabilitar las interrupciones, el valor de \texttt{SIE} es preservado en \texttt{SPIE}, para posteriormente escribir 0 en el primero, en el campo \texttt{sstatus}.
     \item Finalmente, el modo privilegio pre-excepción se guarda en el campo \texttt{SPP} del mismo registro \texttt{sstatus} para cambiar el modo privilegio a S.
@@ -753,14 +751,14 @@ Los registros del modo S son exactamente iguales que su contraparte en el modo M
 \end{table}
 
 \section{Memoria}
-Cada hart en RISC-V cuenta con un único espacio de direcciones con acceso a nivel de byte. En esta arquitectura, una palabra de memoria o word
-corresponde a 4 bytes, una media palabra o halfword equivale a 2, una doble palabra o doubleword representa 8 bytes y una cuádruple palabra
-o quadword abarca 16 bytes. El espacio de direcciones de memoria es de tipo circular, lo que significa que el byte ubicado en la dirección más alta
-se encuentra contiguo al byte de la dirección cero. En consecuencia, los cálculos de direcciones realizados por el hardware omiten los desbordamientos
+Cada \textit{hart} en RISC-V cuenta con un único espacio de direcciones con acceso a nivel de byte. En esta arquitectura, una palabra de memoria o word
+corresponde a 4 bytes, una media palabra o halfword equivale a 2, una doble palabra o \textit{doubleword} representa 8 bytes y una cuádruple palabra
+o \textit{quadword} abarca 16 bytes. El espacio de direcciones de memoria es de tipo circular, lo que significa que el byte ubicado en la dirección más alta
+se encuentra contiguo al byte de la dirección cero. En consecuencia, los cálculos de direcciones realizados por el \textit{hardware} omiten los desbordamientos
 y continúan de forma modular, ajustando la dirección al rango permitido \cite{andrew_waterman_risc-v_2025}.
 
-El entorno de ejecución define cómo se asignan los distintos recursos de hardware dentro del espacio de direcciones de cada hart. Cada rango de
-memoria puede estar vacío, contener memoria principal o incluir uno o más dispositivos de entrada y salida. En sistemas con varios harts, los espacios
+El entorno de ejecución define cómo se asignan los distintos recursos de \textit{hardware} dentro del espacio de direcciones de cada \textit{hart}. Cada rango de
+memoria puede estar vacío, contener memoria principal o incluir uno o más dispositivos de entrada y salida. En sistemas con varios \textit{harts}, los espacios
 de memoria pueden ser completamente idénticos, completamente independientes o compartir parcialmente ciertos recursos, ya sea dentro de las mismas o de
 diferentes zonas de direcciones.
 
@@ -811,16 +809,16 @@ Cada campo presenta una funcionalidad distinta:
 
 \section{Ecosistema software}
 La organización RISC-V dispone de un listado que agrupa los proyectos más importantes del ecosistema \cite{riscv-ecosystem}, proporcionando una idea general del estado actual
-del software para esta arquitectura. A continuación, se muestra dicho listado con algunas incorporaciones adicionales.
+del \textit{software} para esta arquitectura. A continuación, se muestra dicho listado con algunas incorporaciones adicionales.
 
 \subsection{Emuladores y simuladores}
 
 \begin{itemize}
-    \item \textit{QEMU}. Es un emulador y virtualizador genérico que permite ejecutar software y sistemas operativos diseñados para una arquitectura diferente
-    de la del hardware anfitrión. El soporte completo para la arquitectura RISC-V fue introducido en la versión 2.12 publicada en 2018.
-    \item \textit{Spike}. El simulador oficial de RISC-V actúa como modelo de referencia (golden model) para la arquitectura. Es capaz de reproducir el
-    comportamiento de uno o varios núcleos a nivel de instrucciones. Puede funcionar en modo full-system, simulando un sistema completo con memoria y dispositivos simples,
-    o en modo proxy, en el cual las llamadas al sistema operativo son gestionadas por el host.
+    \item \textit{QEMU}. Es un emulador y virtualizador genérico que permite ejecutar \textit{software} y sistemas operativos diseñados para una arquitectura diferente
+    de la del \textit{hardware} anfitrión. El soporte completo para la arquitectura RISC-V fue introducido en la versión 2.12 publicada en 2018.
+    \item \textit{Spike}. El simulador oficial de RISC-V actúa como modelo de referencia (\textit{golden model}) para la arquitectura. Es capaz de reproducir el
+    comportamiento de uno o varios núcleos a nivel de instrucciones. Puede funcionar en modo \textit{full-system}, simulando un sistema completo con memoria y dispositivos simples,
+    o en modo \textit{proxy}, en el cual las llamadas al sistema operativo son gestionadas por el \textit{host}.
     \item \textit{Creator}. Simulador web creado por miembros de la Universidad Carlos III de Madrid que permite programar en el ensamblador de la arquitectura.
     Proporciona una interfaz en la que se puede visualizar los valores de los registros en cada momento de la simulación, así como las instrucciones a ejecutar,
     etiquetas, ciclos de reloj usados, etc. Con su versión actual, 5.0, tiene soporte para las extensiones I, M, F y D, además, también puede ser empleado para
