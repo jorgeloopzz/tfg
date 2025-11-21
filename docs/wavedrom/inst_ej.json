@@ -1,0 +1,9 @@
+{reg: [
+    	{bits: 2,  name: '11', type: 5},
+    	{bits: 5,  name: '01100', type: 5},
+  	{bits: 5, name: '01010', attr: ['', 'a0']},
+  	{bits: 3, name: '000', type: 3, attr: ['', 'add']},
+    	{bits: 5, name: '01011', attr: ['', 'a1']},
+  	{bits: 5, name: '01100', attr: ['', 'a2']},
+  	{bits: 7, name: '0100000', type: 6, attr: ['', 'sub']},
+]}

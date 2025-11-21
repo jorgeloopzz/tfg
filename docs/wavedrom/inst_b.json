@@ -1,0 +1,11 @@
+{reg: [
+    	{bits: 2,  name: '11', type: 5},
+    	{bits: 5,  name: 'opcode', type: 5},
+  	{bits: 1, name: 'im1', type: 1},
+  	{bits: 4, name: 'imm4', type: 1},
+  	{bits: 3, name: 'func3', type: 3},
+    	{bits: 5, name: 'rs1'},
+  	{bits: 5, name: 'rs2'},
+  	{bits: 6, name: 'imm6', type: 1},
+	{bits: 1, name: 'im1', type: 1}
+]}
