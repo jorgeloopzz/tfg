@@ -145,25 +145,25 @@ de la siguiente instrucción a ejecutar.
 Un ejemplo de uso de estos registros lo podemos encontrar en las llamadas al sistema, \texttt{ecall}, cuyos servicios usan el registro
 \texttt{a7} como código de llamada y el contenido sobre el que operan depende del tipo de dato con el que trabaje el servicio.
 
-\begin{listing}[H]
-    \caption{Ejemplo de uso de llamadas al sistema}
-    \begin{minted}[
-        linenos,
-        fontsize=\footnotesize,
-        frame=lines
-        ]{gas}
-            # Cargo un 5 en a7 para
-            # pedir un entero por teclado
-            # que se almacena en a0
-	    li a7, 5
-            ecall
+% \begin{listing}[H]
+%     \caption{Ejemplo de uso de llamadas al sistema}
+%     \begin{minted}[
+%         linenos,
+%         fontsize=\footnotesize,
+%         frame=lines
+%         ]{gas}
+%             # Cargo un 5 en a7 para
+%             # pedir un entero por teclado
+%             # que se almacena en a0
+% 	    li a7, 5
+%             ecall
     
-	    # Cargo un 1 en a7 para imprimir
-            # el entero almacenado en a0
-            li a7, 1
-            ecall
-    \end{minted}
-\end{listing}
+% 	    # Cargo un 1 en a7 para imprimir
+%             # el entero almacenado en a0
+%             li a7, 1
+%             ecall
+%     \end{minted}
+% \end{listing}
 
 Como se ha mencionado antes, existen muchas más opciones en las que se pueden emplear las llamadas al sistema,
 algunas ilustradas en la tabla \ref{tab:ecall}.
@@ -232,31 +232,31 @@ se muestran algunas de ellas junto con su funcionalidad.
 
 Los pasos restantes se pueden entender mejor con un código en lenguaje ensamblador que defina la estructura mínima de una función:
 
-\begin{listing}[H]
-    \caption{Estructura de una función en ensamblador de RISC-V}
-    \begin{minted}[
-        linenos,
-        fontsize=\footnotesize,
-        frame=lines
-        ]{gas}
-        etiqueta_rutina:
-        addi sp, sp, -framesize # Reservar espacio para el stack frame
-                                # ajustando el stack pointer
+% \begin{listing}[H]
+%     \caption{Estructura de una función en ensamblador de RISC-V}
+%     \begin{minted}[
+%         linenos,
+%         fontsize=\footnotesize,
+%         frame=lines
+%         ]{gas}
+%         etiqueta_rutina:
+%         addi sp, sp, -framesize # Reservar espacio para el stack frame
+%                                 # ajustando el stack pointer
 
-        # Almacenar la dirección de retorno
-        # y otros registros de ser necesario
-        sw ra, framesize-4(sp)
+%         # Almacenar la dirección de retorno
+%         # y otros registros de ser necesario
+%         sw ra, framesize-4(sp)
 
-        ... # cuerpo de la funcion
+%         ... # cuerpo de la funcion
 
-        # Restaurar registros del stack de ser necesario
-        lw ra, framesize-4(sp)  # Restaurar el registro con la
-                                # direccion de retorno
-        addi sp, sp, framesize  # Liberar el espacio del stack frame
-        ret
-    \end{minted}
-    \label{cod:1}
-\end{listing}
+%         # Restaurar registros del stack de ser necesario
+%         lw ra, framesize-4(sp)  # Restaurar el registro con la
+%                                 # direccion de retorno
+%         addi sp, sp, framesize  # Liberar el espacio del stack frame
+%         ret
+%     \end{minted}
+%     \label{cod:1}
+% \end{listing}
 
 Destacando la última línea del código anterior, nos podemos percatar del uso de una \textbf{pseudoinstrucción}. Las pseudoinstrucciones
 se podrían definir como instrucciones que simplifican otras. Por ejemplo \texttt{ret} es una reducción de '\texttt{jalr x0, x1, 0}', y como estas, existen
@@ -339,29 +339,29 @@ El set de instrucciones está dividido en instrucciones de \textcolor{red}{compu
 Las instrucciones de computación operan en registros y constantes, no en posiciones de memoria. Su formato suele ser de tipo R aunque también se
 puede trabajar con inmediatos.
 
-\begin{listing}[H]
-    \caption{Ejemplo de instrucciones de computación}
-    \begin{minted}[
-        linenos,
-        fontsize=\footnotesize,
-        frame=lines
-        ]{gas}
-    .text
-        main:
-        li t0, 10
-        li t1, 13
-        li t2, 45
-        li t3, 33
+% \begin{listing}[H]
+%     \caption{Ejemplo de instrucciones de computación}
+%     \begin{minted}[
+%         linenos,
+%         fontsize=\footnotesize,
+%         frame=lines
+%         ]{gas}
+%     .text
+%         main:
+%         li t0, 10
+%         li t1, 13
+%         li t2, 45
+%         li t3, 33
 
-        add t4, t0, t1  # 10+13
-        sub t4, t2, t3  # 45-33
-        mul t4, t3, t3  # 33*33
-        div t4, t2, t0  # 45/10
+%         add t4, t0, t1  # 10+13
+%         sub t4, t2, t3  # 45-33
+%         mul t4, t3, t3  # 33*33
+%         div t4, t2, t0  # 45/10
 
-        #return
-        jr ra
-    \end{minted}
-\end{listing}
+%         #return
+%         jr ra
+%     \end{minted}
+% \end{listing}
 
 \subsubsection{Control de flujo}
 Las instrucciones de control de flujo se diferencian entre \texttt{jumps} y \texttt{branches}.
@@ -373,38 +373,38 @@ Las instrucciones de control de flujo se diferencian entre \texttt{jumps} y \tex
         o \texttt{bge} (mayor o igual que) son ejemplos de este tipo de instrucciones.
 \end{itemize}
 
-\begin{listing}[H]
-    \caption{Ejemplo de instrucciones de control de flujo}
-    \begin{minted}[
-        linenos,
-        fontsize=\footnotesize,
-        frame=lines
-        ]{gas}
-    .text
-        main:
-        li  t0, 4
-        li  t1, 2
-        li  t3, 5
+% \begin{listing}[H]
+%     \caption{Ejemplo de instrucciones de control de flujo}
+%     \begin{minted}[
+%         linenos,
+%         fontsize=\footnotesize,
+%         frame=lines
+%         ]{gas}
+%     .text
+%         main:
+%         li  t0, 4
+%         li  t1, 2
+%         li  t3, 5
 
-        # Salta a 'jump1' si t3 >= t0
-        bge t3, t0, jump1
+%         # Salta a 'jump1' si t3 >= t0
+%         bge t3, t0, jump1
       
-        jump2: 
-        li t3, 34
-        li a7, 10
-        ecall
+%         jump2: 
+%         li t3, 34
+%         li a7, 10
+%         ecall
 
-        jump1:
-        li t4, 11
-        li t5, 555
+%         jump1:
+%         li t4, 11
+%         li t5, 555
 
-        # Salta a 'jump2' si x0 = x0
-        beq x0, x0, jump2
+%         # Salta a 'jump2' si x0 = x0
+%         beq x0, x0, jump2
 
-        #return
-        jr ra
-    \end{minted}
-\end{listing}
+%         #return
+%         jr ra
+%     \end{minted}
+% \end{listing}
 
 \subsubsection{Acceso a memoria}
 Estas instrucciones usan un modo de dirección "$base + displacemente$" en donde $base$ es un registro y $displacement$ una constante.
@@ -422,38 +422,38 @@ Aquí diferenciamos entre \texttt{loads} y \texttt{store}.
     los datos de los registros a memoria, como se ve en el código \ref{cod:mem_access}.
 \end{itemize}
 
-\begin{listing}[H]
-    \caption{Ejemplo de instrucciones de acceso a memoria}
-    \begin{minted}[
-        linenos,
-        fontsize=\footnotesize,
-        frame=lines
-        ]{gas}
-    .data
-        w1:     .word 14
-        b1:     .byte 120
+% \begin{listing}[H]
+%     \caption{Ejemplo de instrucciones de acceso a memoria}
+%     \begin{minted}[
+%         linenos,
+%         fontsize=\footnotesize,
+%         frame=lines
+%         ]{gas}
+%     .data
+%         w1:     .word 14
+%         b1:     .byte 120
 
-        .align 1
-        h1:     .half 22
+%         .align 1
+%         h1:     .half 22
 
-    .text
-        main:
+%     .text
+%         main:
     
-        la t0, w1         # dirección w1 -> t0
-        la t1, b1         # dirección b1 -> t1
-        la t2, h1         # dirección h1 -> t2
+%         la t0, w1         # dirección w1 -> t0
+%         la t1, b1         # dirección b1 -> t1
+%         la t2, h1         # dirección h1 -> t2
     
-        lw t3,  0(t0)     # Memory[t0] -> t3
+%         lw t3,  0(t0)     # Memory[t0] -> t3
     
-        lb t4,  0(t1)     # Memory[t1] -> t4
+%         lb t4,  0(t1)     # Memory[t1] -> t4
     
-        lh t5, 0 (t2)     # Memory[t2] -> t5
+%         lh t5, 0 (t2)     # Memory[t2] -> t5
     
-        # return 
-        jr ra
-    \end{minted}
-    \label{cod:mem_access}
-\end{listing}
+%         # return 
+%         jr ra
+%     \end{minted}
+%     \label{cod:mem_access}
+% \end{listing}
 
 La forma de almacenar los datos en memoria sigue el formato \textit{little endian},
 esto es, desde el bit menos significativo al más significativo, lo contrario a \textit{big endian} \cite{goossens_guide_2023}.
