@@ -14,11 +14,11 @@
         % Clean current page style
         \fancyhead{}
         \fancyfoot{}
-        \fancyhead[RO]{\includegraphics[width=3.5cm]{eite_logo}}
+        \renewcommand{\headrulewidth}{0pt}  % Remove default underline
         \fancyhead[RE]{\textit{\rightmark}}
         \fancyhead[LO]{\textit{\leftmark}}
-        \fancyhead[LE]{Jorge López Viera}
-        \fancyfoot[C]{\thepage}
+        \fancyfoot[RE, LO]{\includegraphics[width=3.5cm]{eite_logo}}
+        \fancyfoot[LE, RO]{\thepage}
     }
 
 % Support for images    -> https://ctan.org/pkg/graphicx
