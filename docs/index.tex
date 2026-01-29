@@ -38,7 +38,10 @@
     %---------------------------------------------
     % Table of acronyms
     \addcontentsline{toc}{chapter}{Siglas}
-    \printglossary[type=\acronymtype, nonumberlist]
+    \printacronyms[
+        name = Siglas,
+        template = tabular
+    ]
 
     \newpage
     %---------------------------------------------
