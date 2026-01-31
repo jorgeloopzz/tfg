@@ -43,7 +43,16 @@
 \usepackage[nottoc]{tocbibind}
 
 % Support to add code   -> https://ctan.org/pkg/listings
+\usepackage{xcolor}
 \usepackage{listings}
+    \lstset{
+        frame=lines,
+        numbers=left,
+        numberstyle=\tiny,
+        breaklines=true,                 % Romper líneas largas
+        showstringspaces=false,
+        basicstyle=\small\ttfamily
+    }
 
 \usepackage{minted}
     \renewcommand\lstlistingname{Código}

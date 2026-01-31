@@ -363,6 +363,26 @@ puede trabajar con inmediatos.
 %     \end{minted}
 % \end{listing}
 
+\begin{lstlisting}[
+    style=miRISCV,
+    caption={Ejemplo de instrucciones de control de flujo}
+]
+    .text
+        main:
+        li t0, 10
+        li t1, 13
+        li t2, 45
+        li t3, 33
+
+        add t4, t0, t1  # 10+13
+        sub t4, t2, t3  # 45-33
+        mul t4, t3, t3  # 33*33
+        div t4, t2, t0  # 45/10
+
+        #return
+        jr ra
+\end{lstlisting}
+
 \subsubsection{Control de flujo}
 Las instrucciones de control de flujo se diferencian entre \texttt{jumps} y \texttt{branches}.
 
@@ -373,38 +393,34 @@ Las instrucciones de control de flujo se diferencian entre \texttt{jumps} y \tex
         o \texttt{bge} (mayor o igual que) son ejemplos de este tipo de instrucciones.
 \end{itemize}
 
-% \begin{listing}[H]
-%     \caption{Ejemplo de instrucciones de control de flujo}
-%     \begin{minted}[
-%         linenos,
-%         fontsize=\footnotesize,
-%         frame=lines
-%         ]{gas}
-%     .text
-%         main:
-%         li  t0, 4
-%         li  t1, 2
-%         li  t3, 5
+\begin{lstlisting}[
+    style=miRISCV,
+    caption={Ejemplo de instrucciones de control de flujo}
+]
+    .text
+        main:
+        li  t0, 4
+        li  t1, 2
+        li  t3, 5
 
-%         # Salta a 'jump1' si t3 >= t0
-%         bge t3, t0, jump1
+        # Salta a 'jump1' si t3 >= t0
+        bge t3, t0, jump1
       
-%         jump2: 
-%         li t3, 34
-%         li a7, 10
-%         ecall
+        jump2: 
+        li t3, 34
+        li a7, 10
+        ecall
 
-%         jump1:
-%         li t4, 11
-%         li t5, 555
+        jump1:
+        li t4, 11
+        li t5, 555
 
-%         # Salta a 'jump2' si x0 = x0
-%         beq x0, x0, jump2
+        # Salta a 'jump2' si x0 = x0
+        beq x0, x0, jump2
 
-%         #return
-%         jr ra
-%     \end{minted}
-% \end{listing}
+        #return
+        jr ra
+\end{lstlisting}
 
 \subsubsection{Acceso a memoria}
 Estas instrucciones usan un modo de dirección "$base + displacemente$" en donde $base$ es un registro y $displacement$ una constante.
@@ -422,38 +438,34 @@ Aquí diferenciamos entre \texttt{loads} y \texttt{store}.
     los datos de los registros a memoria, como se ve en el código \ref{cod:mem_access}.
 \end{itemize}
 
-% \begin{listing}[H]
-%     \caption{Ejemplo de instrucciones de acceso a memoria}
-%     \begin{minted}[
-%         linenos,
-%         fontsize=\footnotesize,
-%         frame=lines
-%         ]{gas}
-%     .data
-%         w1:     .word 14
-%         b1:     .byte 120
+\begin{lstlisting}[
+    style=miRISCV,
+    label={cod:mem_access},
+    caption={Ejemplo de instrucciones de acceso a memoria}
+]
+    .data
+        w1:     .word 14
+        b1:     .byte 120
 
-%         .align 1
-%         h1:     .half 22
+        .align 1
+        h1:     .half 22
 
-%     .text
-%         main:
+    .text
+        main:
     
-%         la t0, w1         # dirección w1 -> t0
-%         la t1, b1         # dirección b1 -> t1
-%         la t2, h1         # dirección h1 -> t2
+        la t0, w1         # dirección w1 -> t0
+        la t1, b1         # dirección b1 -> t1
+        la t2, h1         # dirección h1 -> t2
     
-%         lw t3,  0(t0)     # Memory[t0] -> t3
+        lw t3,  0(t0)     # Memory[t0] -> t3
     
-%         lb t4,  0(t1)     # Memory[t1] -> t4
+        lb t4,  0(t1)     # Memory[t1] -> t4
     
-%         lh t5, 0 (t2)     # Memory[t2] -> t5
+        lh t5, 0 (t2)     # Memory[t2] -> t5
     
-%         # return 
-%         jr ra
-%     \end{minted}
-%     \label{cod:mem_access}
-% \end{listing}
+        # return 
+        jr ra
+\end{lstlisting}
 
 La forma de almacenar los datos en memoria sigue el formato \textit{little endian},
 esto es, desde el bit menos significativo al más significativo, lo contrario a \textit{big endian} \cite{goossens_guide_2023}.
