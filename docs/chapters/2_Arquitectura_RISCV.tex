@@ -232,31 +232,26 @@ se muestran algunas de ellas junto con su funcionalidad.
 
 Los pasos restantes se pueden entender mejor con un código en lenguaje ensamblador que defina la estructura mínima de una función:
 
-% \begin{listing}[H]
-%     \caption{Estructura de una función en ensamblador de RISC-V}
-%     \begin{minted}[
-%         linenos,
-%         fontsize=\footnotesize,
-%         frame=lines
-%         ]{gas}
-%         etiqueta_rutina:
-%         addi sp, sp, -framesize # Reservar espacio para el stack frame
-%                                 # ajustando el stack pointer
+\begin{lstlisting}[
+    style=miRISCV,
+    caption={Estructura de una función en ensamblador de RISC-V}
+]
+        etiqueta_rutina:
+        addi sp, sp, -framesize # Reservar espacio para el stack frame
+                                # ajustando el stack pointer
 
-%         # Almacenar la dirección de retorno
-%         # y otros registros de ser necesario
-%         sw ra, framesize-4(sp)
+        # Almacenar la dirección de retorno
+        # y otros registros de ser necesario
+        sw ra, framesize-4(sp)
 
-%         ... # cuerpo de la funcion
+        ... # cuerpo de la funcion
 
-%         # Restaurar registros del stack de ser necesario
-%         lw ra, framesize-4(sp)  # Restaurar el registro con la
-%                                 # direccion de retorno
-%         addi sp, sp, framesize  # Liberar el espacio del stack frame
-%         ret
-%     \end{minted}
-%     \label{cod:1}
-% \end{listing}
+        # Restaurar registros del stack de ser necesario
+        lw ra, framesize-4(sp)  # Restaurar el registro con la
+                                # direccion de retorno
+        addi sp, sp, framesize  # Liberar el espacio del stack frame
+        ret
+\end{lstlisting}
 
 Destacando la última línea del código anterior, nos podemos percatar del uso de una \textbf{pseudoinstrucción}. Las pseudoinstrucciones
 se podrían definir como instrucciones que simplifican otras. Por ejemplo \texttt{ret} es una reducción de '\texttt{jalr x0, x1, 0}', y como estas, existen
@@ -338,30 +333,6 @@ El set de instrucciones está dividido en instrucciones de \textcolor{red}{compu
 \subsubsection{Computación}
 Las instrucciones de computación operan en registros y constantes, no en posiciones de memoria. Su formato suele ser de tipo R aunque también se
 puede trabajar con inmediatos.
-
-% \begin{listing}[H]
-%     \caption{Ejemplo de instrucciones de computación}
-%     \begin{minted}[
-%         linenos,
-%         fontsize=\footnotesize,
-%         frame=lines
-%         ]{gas}
-%     .text
-%         main:
-%         li t0, 10
-%         li t1, 13
-%         li t2, 45
-%         li t3, 33
-
-%         add t4, t0, t1  # 10+13
-%         sub t4, t2, t3  # 45-33
-%         mul t4, t3, t3  # 33*33
-%         div t4, t2, t0  # 45/10
-
-%         #return
-%         jr ra
-%     \end{minted}
-% \end{listing}
 
 \begin{lstlisting}[
     style=miRISCV,
