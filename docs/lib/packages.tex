@@ -1,53 +1,104 @@
-% Customize chapters titles
-% \usepackage[Conny]{fncychap}
+% ------------------------------------
+%
+%      CUSTOMIZE CHAPTERS TITLES
+%
+% ------------------------------------
 \usepackage[Glenn]{fncychap}
 
-\usepackage[scaled]{helvet}
-    \renewcommand\familydefault{\sfdefault}
 
-% Avoid "`h' float specifier changed to `ht'" warning  -> https://ctan.org/pkg/float
+
+
+% ------------------------------------
+%
+%               IMAGES
+%
+% ------------------------------------
+\usepackage{graphicx}
+    \graphicspath{{images/}}
+
+% Customize captions
+\usepackage[font=normalsize,labelfont=bf]{caption}
+\usepackage{subcaption}
+
+
+
+
+% ------------------------------------
+%
+%            CUSTOMIZATION
+%
+% ------------------------------------
+% Spanish language support
+\usepackage[spanish, es-tabla]{babel}
+
+% Customize document size
+\usepackage[margin=1in]{geometry}
+
+% Include ToF, Acronyms, etc in the ToC
+\usepackage[nottoc]{tocbibind}
+
+% Avoid "`h' float specifier changed to `ht'" warning
 \usepackage{float}
 
 % Needed for the '\bigcirc' character
 \usepackage{amssymb}
 \usepackage{wasysym}
 
-% Customize headers and footers     -> https://ctan.org/pkg/fancyhdr
+% Custom colors
+\usepackage{xcolor}
+
+% Change font
+\usepackage[scaled]{helvet}
+    \renewcommand\familydefault{\sfdefault}
+
+% Make document outline, customize links, etc.
+\usepackage[hidelinks]{hyperref} % 'hidelinks' option remove ugly box around references.
+    \hypersetup{
+        % Document properties
+        pdftitle={Poner título},
+        pdfauthor={Jorge López Viera},
+        pdfsubject={Bachelor´s Degree Final Project},
+        pdfkeywords={RISC-V, FPGA, ISA, Linker},
+        % Bookmark settings
+        bookmarksnumbered=true,
+        urlcolor=black,
+    }
+
+% Customize headers and footers
 \usepackage[twoside]{fancyhdr}   
     \fancypagestyle{myStyle}{       % Make my own pages style
         % Clean current page style
         \fancyhead{}
         \fancyfoot{}
-        \renewcommand{\headrulewidth}{0pt}  % Remove default underline
+        % Remove default underline
+        \renewcommand{\headrulewidth}{0pt}
         \fancyhead[RE]{\textit{\rightmark}}
         \fancyhead[LO]{\textit{\leftmark}}
         \fancyfoot[RE, LO]{\includegraphics[width=3.5cm]{eite_logo}}
         \fancyfoot[LE, RO]{\thepage}
     }
 
-% Support for images    -> https://ctan.org/pkg/graphicx
-\usepackage{graphicx}
-    \graphicspath{{images/}}
 
-% Customize captions    -> https://ctan.org/pkg/caption
-\usepackage[font=normalsize,labelfont=bf]{caption}
-\usepackage{subcaption}
 
-\usepackage[spanish, es-tabla]{babel} % Spanish language support
-\usepackage[margin=1in]{geometry} % Customize document size
 
-% For setting the customized titlepage   -> https://ctan.org/pkg/pdfpages
-\usepackage{pdfpages}
-
-% Include acronyms  -> https://ctan.org/pkg/glossaries
+% ------------------------------------
+%
+%            ACRONYMS
+%
+% ------------------------------------
 \usepackage{acro}
-\usepackage{array} % Enable printing the list of acronyms
 
-% Include ToF, Acronyms, etc in the ToC -> https://ctan.org/pkg/tocbibind
-\usepackage[nottoc]{tocbibind}
+% Enable printing the list of acronyms
+\usepackage{array}
 
-% Support to add code   -> https://ctan.org/pkg/listings
-\usepackage{xcolor}
+
+
+
+% ------------------------------------
+%
+%              LISTINGS
+%
+% ------------------------------------
 \usepackage{listings}
     \lstset{
         frame=lines,
@@ -66,31 +117,28 @@
     }
 
 \usepackage{minted}
+    % Rename listings caption
     \renewcommand\lstlistingname{Código}
 
+% Define code styles in a external source
 \input{lib/code-styles.tex}
 
-% Make document outline, customize links... -> https://ctan.org/pkg/hyperref
-\usepackage[hidelinks]{hyperref} % 'hidelinks' option remove ugly box around references.
-    \hypersetup{
-        % Document properties
-        pdftitle={Poner título},
-        pdfauthor={Jorge López Viera},
-        pdfsubject={Bachelor´s Degree Final Project},
-        pdfkeywords={RISC-V, FPGA, ISA, Linker},
-        % Bookmark settings
-        bookmarksnumbered=true,
-        urlcolor=black,
-    }
 
-% Bibliography  -> https://ctan.org/pkg/biblatex
+
+
+% ------------------------------------
+%
+%            BIBLIOGRAPHY
+%
+% ------------------------------------
 \usepackage[
     defernumbers=true,
     sorting=none
 ]{biblatex}
+    % References file
     \addbibresource{bibliographies/cits.bib}
 
-    %% Package necessary to avoid warnings -> https://tex.stackexchange.com/a/229653
+    % Package necessary to avoid warnings
     \usepackage{csquotes}
 
 % Random text

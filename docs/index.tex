@@ -1,71 +1,123 @@
-% Specify the type of document, as well as font and paper size
 \documentclass[12pt]{report}
 
-% External sources
-\input{lib/packages.tex}    % Extra packages for additional features
-\input{lib/acronyms.tex}    % Acronyms
+% ------------------------------------
+%
+%           EXTERNAL SOURCES
+%
+% ------------------------------------
+% Extra packages for additional features
+\input{lib/packages.tex}
+% Acronyms
+\input{lib/acronyms.tex}
 
-%% Begin the body document
 \begin{document}
 
     % Command to insert blank page
     \newcommand{\bp}{\thispagestyle{empty} \, \newpage}
-    \setlength{\headheight}{28pt}   % Header height
 
-    %---------------------------------------------
-    % \includepdf{Chapters/0_titlepage.pdf} % Titlepage
-    %---------------------------------------------
+    % Header height
+    \setlength{\headheight}{28pt}
+
+    % ------------------------------------
+    %
+    %                 COVER 
+    %
+    % ------------------------------------
+    % \include{Chapters/0_cover.tex}
+
+    % Set Roman numbers for first pages
     \pagenumbering{Roman}
 
+    % ------------------------------------
+    %
+    %         ADD TABLE OF CONTENTS 
+    %
+    % ------------------------------------
     \tableofcontents
-
     \newpage
-    %---------------------------------------------
+
+    % ------------------------------------
+    %
+    %         ADD LIST OF FIGURES 
+    %
+    % ------------------------------------
     \listoffigures
-
     \newpage
-    %---------------------------------------------
-    \renewcommand\listtablename{Índice de tablas} % Change heading
+
+    % ------------------------------------
+    %
+    %         ADD LIST OF TABLES 
+    %
+    % ------------------------------------
+    % Change title
+    \renewcommand\listtablename{Índice de tablas} 
     \listoftables
-
     \newpage
-    %---------------------------------------------
+
+    % ------------------------------------
+    %
+    %         ADD LIST OF LISTINGS 
+    %
+    % ------------------------------------
+    % Add list of listings to the table of contents
     \addcontentsline{toc}{chapter}{Índice de códigos fuente}
+    % Change title
     \renewcommand\listoflistingscaption{Índice de códigos fuente}
-    \listoflistings % Now typeset the list
-
+    \listoflistings
     \newpage
-    %---------------------------------------------
-    % Table of acronyms
+
+    % ------------------------------------
+    %
+    %         ADD LIST OF LISTINGS 
+    %
+    % ------------------------------------
+    % Add list of acronyms to the table of contents
     \addcontentsline{toc}{chapter}{Índice de acrónimos}
     \printacronyms[
         name = Índice de acrónimos,
         template = tabular
     ]
-
     \newpage
-    %---------------------------------------------
-    \bp % Insert a blank page
-    %---------------------------------------------
 
-    % Here  the document starts
+    % ---------------------------------------------
+    \bp % Insert a blank page
+    % ---------------------------------------------
+
+    % Set my own style for the document
     \pagestyle{myStyle}
+
+    % Set arabic numbers for the rest of the document
     \pagenumbering{arabic}
 
+    % ------------------------------------
+    %
+    %             INTRODUCTION
+    %
+    % ------------------------------------
     \include{chapters/1_introduccion}
-
     \newpage
+
     %---------------------------------------------
     \bp % Insert a blank page
     %---------------------------------------------
 
+    % ------------------------------------
+    %
+    %         RISC-V ARCHITECTURE
+    %
+    % ------------------------------------
     \include{chapters/2_Arquitectura_RISCV}
-
     \newpage
+
     %---------------------------------------------
     \bp % Insert a blank page
     %---------------------------------------------
 
+    % ------------------------------------
+    %
+    %     SUSTAINABLE DEVELOPMENT GOALS
+    %
+    % ------------------------------------
     \include{chapters/0_ods}
 
     % Bibliography

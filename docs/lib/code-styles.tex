@@ -1,12 +1,17 @@
+% ------------------------------------
+%
+%            RISC-V STYLE
+%
+% ------------------------------------
 \definecolor{mauve}{rgb}{0.58,0,0.82}
 
 % ---------------------------------------------------------
-% PASO 1: Definición de la sintaxis del lenguaje RISC-V
+% STEP 1: RISC-V's syntax definition
 % ---------------------------------------------------------
 \lstdefinelanguage[RISC-V]{Assembler}{
   alsoletter={.}, 
   alsodigit={0x},
-  morekeywords=[1]{ % Instrucciones
+  morekeywords=[1]{ % Instructions
     lb, lh, lw, lbu, lhu, sb, sh, sw,
     sll, slli, srl, srli, sra, srai,
     add, addi, sub, lui, auipc,
@@ -16,11 +21,11 @@
     j, jr, jal, jalr, ret,
     scall, break, nop
   },
-  morekeywords=[2]{ % Directivas y secciones
+  morekeywords=[2]{ % Directives and sections
     .align, .ascii, .asciiz, .byte, .data, .double, .extern,
     .float, .globl, .half, .kdata, .ktext, .set, .space, .text, .word
   },
-  morekeywords=[3]{ % Registros
+  morekeywords=[3]{ % Registers
     zero, ra, sp, gp, tp, s0, fp,
     t0, t1, t2, t3, t4, t5, t6,
     s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11,
@@ -29,21 +34,21 @@
     fs0, fs1, fs2, fs3, fs4, fs5, fs6, fs7, fs8, fs9, fs10, fs11,
     fa0, fa1, fa2, fa3, fa4, fa5, fa6, fa7
   },
-  morecomment=[l]{;},   % Comentario de línea con ;
-  morecomment=[l]{\#},  % Comentario de línea con #
+  morecomment=[l]{;},   % Line comments with ;
+  morecomment=[l]{\#},  % Line comments with #
   morestring=[b]",      % Strings
   morestring=[b]'       
 }
 
 % ---------------------------------------------------------
-% PASO 2: Creación del estilo reutilizable "miRISCV"
+% PASO 2: Actual style creation
 % ---------------------------------------------------------
 \lstdefinestyle{miRISCV}{
-  language=[RISC-V]Assembler,      % <--- Activa el lenguaje automáticamente
+  language=[RISC-V]Assembler,
   commentstyle=\itshape\color{green!50!black},
-  keywordstyle=[1]\color{blue!80!black},    % Instrucciones en azul
-  keywordstyle=[2]\color{orange!80!black},  % Directivas en naranja
-  keywordstyle=[3]\color{red!50!black},     % Registros en rojo
+  keywordstyle=[1]\color{blue!80!black},    % Blue instructions
+  keywordstyle=[2]\color{orange!80!black},  % Orange directives
+  keywordstyle=[3]\color{red!50!black},     % Red registers
   stringstyle=\color{mauve},
   identifierstyle=\color{teal},
 }
