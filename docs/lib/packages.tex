@@ -158,10 +158,20 @@
 % ------------------------------------
 \usepackage[
     defernumbers=true,
+    style=ieee,
     sorting=none
 ]{biblatex}
     % References file
     \addbibresource{bibliographies/cits.bib}
+
+    % Fix some IEEE citation styles in spanish
+    \DefineBibliographyStrings{spanish}{%
+        url = {[En línea]. Disponible en:},
+        urlseen = {Accedido:},
+    }
+
+    % To mark [] between 'urldate' field
+    \DeclareFieldFormat{urldate}{\mkbibbrackets{\bibstring{urlseen}\addspace#1}}
 
     % Package necessary to avoid warnings
     \usepackage{csquotes}
