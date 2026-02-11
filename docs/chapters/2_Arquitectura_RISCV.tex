@@ -76,17 +76,16 @@ instrucciones, mostrados en la figura \ref{fig:format_rv32i}.
     \label{fig:format_rv32i}
 \end{figure}
 
-Apreciando la imagen, el lector se puede percatar de ciertas similitudes entre los distintos tipos de instrucción, empezando por los 2 bits menos
+Apreciando la imagen \ref{fig:format_rv32i}, el lector se puede percatar de ciertas similitudes entre los distintos tipos de instrucción, empezando por los 2 bits menos
 significativos, que siempre son '11', así como el campo del \texttt{\ac{opcode}},
 \footnote{En algunas bibliografías estos 2 campos se unen y forman en sí el \texttt{\ac{opcode}}.}
 que identifica el formato de la instrucción. Luego, \texttt{rd} es el registro donde se va a escribir el resultado de la operación. Los campos
-\texttt{func3} y \texttt{func7} indican la función a realizar, puede ser una suma, una resta, etc, y dicha función se realiza sobre los valores
-que se guardan en los registros \texttt{rs1} y \texttt{rs2}. En algunas instrucciones alguno de estos campos puede ser omitido, ya sea porque se
-trabaja con valores inmediatos
+El campo \texttt{func3} indica el tipo de dato con el que se opera, mientras que \texttt{func7} codifica el tipo de operación a realizar sobre los registros
+\texttt{rs1} y \texttt{rs2}. En algunas instrucciones alguno de estos campos puede ser omitido, ya sea porque se trabaja con valores inmediatos
 \footnote{Los campos inmediatos son extendidos en signo, siendo el bit de signo el más significativo de la instrucción.}
-o se escriba el resultado en memoria, como se hace en las instrucciones \textbf{S} (\textit{store}).
-Un ejemplo de como se codificaría una instrucción lo podemos ver en la siguiente imagen, donde se restan los valores del registro \texttt{a2} con \texttt{a1}
-y el resultado se almacena en \texttt{a0}.
+o se escriba el resultado en memoria, como se hace en las instrucciones \textbf{S} (\textit{store}). En la tabla \ref{tab:format_rv32i}
+se describen los tipos de instrucciones Un ejemplo de como se codificaría una instrucción lo podemos ver en la siguiente imagen,
+donde se restan los valores del registro \texttt{a2} con \texttt{a1} y el resultado se almacena en \texttt{a0}.
 
 \begin{figure}[H]
     \centering
@@ -95,7 +94,7 @@ y el resultado se almacena en \texttt{a0}.
     \label{fig:cod_ex}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[]
     \centering
     \caption{Tipos de instrucciones de \textbf{RV32I}}
     \begin{tabular}{c|c}
