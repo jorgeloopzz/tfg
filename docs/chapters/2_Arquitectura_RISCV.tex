@@ -57,11 +57,11 @@ instrucción entre corchetes.
 \begin{figure}[ht]
     \centering
     \includegraphics[width=0.8\linewidth]{representacion_grafica_RV32I.png}
-    \caption{Representación gráfica para el set de instrucciones base \textbf{RV32I} \cite{patterson_guipractica_2018}}
+    \caption{Representación gráfica para el set de instrucciones base RV32I \cite{patterson_guipractica_2018}}
     \label{fig:rv32i}
 \end{figure}
 
-Las instrucciones de \textit{Control Status Register} proveen acceso fácil a registros que ayudan a medir el rendimiento de un programa
+Las instrucciones de \ac{csr} proveen acceso fácil a registros que ayudan a medir el rendimiento de un programa
 (tiempo, ciclos ejecutados, etc...), por otro lado, las instrucciones \textit{misceláneas} coordinan accesos a dispositivos de entrada/salida y
 sincroniza el flujo de instrcciones.
 
@@ -72,11 +72,11 @@ instrucciones, mostrados en la figura \ref{fig:format_rv32i}.
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{formato_instrucciones_RISCV.png}
-    \caption{Formato de instrucciones de \textbf{RV32I}}
+    \caption{Formato de instrucciones de RV32I}
     \label{fig:format_rv32i}
 \end{figure}
 
-Apreciando la imagen \ref{fig:format_rv32i}, el lector se puede percatar de ciertas similitudes entre los distintos tipos de instrucción, empezando por los 2 bits menos
+Apreciando la imagen anterior, el lector se puede percatar de ciertas similitudes entre los distintos tipos de instrucción, empezando por los 2 bits menos
 significativos, que siempre son '11', así como el campo del \texttt{\ac{opcode}},
 \footnote{En algunas bibliografías estos 2 campos se unen y forman en sí el \texttt{\ac{opcode}}.}
 que identifica el formato de la instrucción. Luego, \texttt{rd} es el registro donde se va a escribir el resultado de la operación.
@@ -84,8 +84,8 @@ El campo \texttt{func3} indica el tipo de dato con el que se opera, mientras que
 \texttt{rs1} y \texttt{rs2}. En algunas instrucciones alguno de estos campos puede ser omitido, ya sea porque se trabaja con valores inmediatos
 \footnote{Los campos inmediatos son extendidos en signo, siendo el bit de signo el más significativo de la instrucción.}
 o se escriba el resultado en memoria, como se hace en las instrucciones \textbf{S} (\textit{store}). En la tabla \ref{tab:format_rv32i}
-se describen los tipos de instrucciones Un ejemplo de como se codificaría una instrucción lo podemos ver en la siguiente imagen,
-donde se restan los valores del registro \texttt{a2} con \texttt{a1} y el resultado se almacena en \texttt{a0}.
+se describen los tipos de instrucciones vistos en la figura \ref{fig:format_rv32i}, respectivamente. Un ejemplo de como se codificaría
+una instrucción lo podemos ver en la siguiente imagen, donde se restan los valores del registro \texttt{a2} con \texttt{a1} y el resultado se almacena en \texttt{a0}.
 
 \begin{figure}[H]
     \centering
@@ -123,20 +123,19 @@ de la siguiente instrucción a ejecutar.
     \caption{Registros de \textbf{RV32I}}
     \label{tab:registros}
     \begin{tabular}{c|c|c|c}
-        \textbf{Registro} & \textbf{Alias} & \textbf{Descripción}         & \textbf{Codificación}   \\ \hline
-        x0       & zero    & Siempre se encuentra a cero                  & 0                       \\
-        x1       & ra      & Dirección de retorno                         & 1                       \\
-        x2       & sp      & Stack pointer                                & 2                       \\
-        x3       & gp      & Global pointer                               & 3                       \\
-        x4       & tp      & Thread pointer                               & 4                       \\
-        x5       & t0      & Link register temporal                       & 5                       \\
-        x6-x7    & t1-t2   & Temporales                                   & 6-7                     \\
-        x8       & s0 / fp & Saved register / frame pointer               & 8                       \\
-        x9       & s1      & Saved register                               & 9                       \\
-        x10-x11  & a0-a1   & Argumentos de función / valores de retorno   & 10-11                   \\
-        x12-x17  & a2-a7   & Argumentos de función                        & 12-17                   \\
-        x18-x27  & s2-s11  & Saved registers                              & 18-27                   \\
-        x28-x31  & t3-t6   & Temporales                                   & 28-31                   \\
+        \textbf{Registro} & \textbf{Alias} & \textbf{Descripción}               & \textbf{Codificación}   \\ \hline
+        x0       & zero    & Siempre se encuentra a cero                        & 0                       \\
+        x1       & ra      & Dirección de retorno                               & 1                       \\
+        x2       & sp      & \textit{Stack pointer}                             & 2                       \\
+        x3       & gp      & \textit{Global pointer}                            & 3                       \\
+        x4       & tp      & \textit{Thread pointer}                            & 4                       \\
+        x5-x7    & t0-t2   & Registros temporales                               & 5-7                     \\
+        x8       & s0 / fp & \textit{Saved register} / \textit{frame pointer}   & 8                       \\
+        x9       & s1      & \textit{Saved register}                            & 9                       \\
+        x10-x11  & a0-a1   & Argumentos de función / valores de retorno         & 10-11                   \\
+        x12-x17  & a2-a7   & Argumentos de función                              & 12-17                   \\
+        x18-x27  & s2-s11  & \textit{Saved registers}                           & 18-27                   \\
+        x28-x31  & t3-t6   & Registros temporales                               & 28-31                   \\
         \hline
     \end{tabular}
 \end{table}
@@ -144,25 +143,22 @@ de la siguiente instrucción a ejecutar.
 Un ejemplo de uso de estos registros lo podemos encontrar en las llamadas al sistema, \texttt{ecall}, cuyos servicios usan el registro
 \texttt{a7} como código de llamada y el contenido sobre el que operan depende del tipo de dato con el que trabaje el servicio.
 
-% \begin{listing}[H]
-%     \caption{Ejemplo de uso de llamadas al sistema}
-%     \begin{minted}[
-%         linenos,
-%         fontsize=\footnotesize,
-%         frame=lines
-%         ]{gas}
-%             # Cargo un 5 en a7 para
-%             # pedir un entero por teclado
-%             # que se almacena en a0
-% 	    li a7, 5
-%             ecall
-    
-% 	    # Cargo un 1 en a7 para imprimir
-%             # el entero almacenado en a0
-%             li a7, 1
-%             ecall
-%     \end{minted}
-% \end{listing}
+\begin{lstlisting}[
+    style=miRISCV,
+    caption={Ejemplo de uso de llamadas al sistema}
+]
+        
+        # Cargo un 5 en a7 para
+        # pedir un entero por teclado
+        # que se almacena en a0
+        li a7, 5
+        ecall
+  
+        # Cargo un 1 en a7 para imprimir
+        # el entero almacenado en a0
+        li a7, 1
+        ecall
+\end{lstlisting}
 
 Como se ha mencionado antes, existen muchas más opciones en las que se pueden emplear las llamadas al sistema,
 algunas ilustradas en la tabla \ref{tab:ecall}.
@@ -171,13 +167,13 @@ algunas ilustradas en la tabla \ref{tab:ecall}.
     \centering
     \caption{Ejemplos de llamadas al sistema. Adaptado de \cite{garcia_carballeira_guireferencia_2022}}
     \begin{tabular}{c|c|c|c}
-        \textbf{Servicio} & \textbf{Código de llamada} & \textbf{Argumentos}       & \textbf{Resultado} \\ \hline
-        Imprime entero    & 1                          & \texttt{a0} = entero      &                    \\
-        Imprime float     & 2                          & \texttt{fa0} = float      &                    \\
-        Imprime string    & 4                          & \texttt{a0} = dirección del string &                    \\
-        Lee entero        & 5                          &                           & Entero en \texttt{a0}       \\
-        Exit              & 10                         &                           &                    \\
-        Imprime char      & 11                         & \texttt{a0} = código ASCII &                    \\
+        \textbf{Servicio}          & \textbf{Código de llamada} & \textbf{Argumentos}                         & \textbf{Resultado} \\ \hline
+        Imprime entero             & 1                          & \texttt{a0} = entero                        &                    \\
+        Imprime \textit{float}     & 2                          & \texttt{fa0} = \textit{float}               &                    \\
+        Imprime \textit{string}    & 4                          & \texttt{a0} = dirección del \textit{string} &                    \\
+        Lee entero                 & 5                          &                                    & Entero en \texttt{a0}       \\
+        \textit{Exit}              & 10                         &                                             &                    \\
+        Imprime \textit{char}      & 11                         & \texttt{a0} = código \acs{ascii} &                    \\
         \hline
     \end{tabular}
     \label{tab:ecall}
@@ -236,8 +232,9 @@ Los pasos restantes se pueden entender mejor con un código en lenguaje ensambla
     caption={Estructura de una función en ensamblador de RISC-V}
 ]
         etiqueta_rutina:
-        addi sp, sp, -framesize # Reservar espacio para el stack frame
-                                # ajustando el stack pointer
+        addi sp, sp, -framesize # Reservar espacio para el 
+                                # stack frame ajustando
+                                # el stack pointer
 
         # Almacenar la dirección de retorno
         # y otros registros de ser necesario
@@ -493,7 +490,7 @@ mediante \textit{relocation}, que es ese proceso en el que las direcciones de la
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.6\linewidth]{dynamic_linking.png}
-    \caption{Inclusión de librerías entre linking estático y dinámico \cite{difference_linking}}
+    \caption{Inclusión de librerías entre \textit{linking} estático y dinámico \cite{difference_linking}}
     \label{fig:dynam_linking}
 \end{figure}
 
@@ -751,7 +748,7 @@ o no tiene permisos suficientes resulta en un fallo de página. Un elemento de l
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{registro_PTE.png}
-    \caption{Una entrada de la tabla de páginas de \textbf{RV32}}
+    \caption{Una entrada de la tabla de páginas de RV32}
     \label{fig:PTE}
 \end{figure}
 
@@ -774,7 +771,7 @@ Todo este proceso tiene como base el registro \texttt{satp}, el cual controla la
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{registro_satp.png}
-    \caption{Registro \texttt{satp} de \textbf{RV32} \cite{andrew_waterman_risc-v_nodate}}
+    \caption{Registro \texttt{satp} de RV32 \cite{andrew_waterman_risc-v_nodate}}
     \label{fig:satp}
 \end{figure}
 
