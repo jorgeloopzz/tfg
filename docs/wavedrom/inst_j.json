@@ -1,9 +1,0 @@
-{reg: [
-    	{bits: 2,  name: '11', type: 5},
-    	{bits: 5,  name: 'opcode', type: 5},
-  	{bits: 5, name: 'rd'},
-    	{bits: 8, name: 'imm8', type: 1},
-  	{bits: 1, name: 'im1', type: 1},
-  	{bits: 10, name: 'imm10', type: 1},
-	{bits: 1, name: 'im1', type: 1}
-]}

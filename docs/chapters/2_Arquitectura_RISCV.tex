@@ -71,7 +71,130 @@ instrucciones, mostrados en la figura \ref{fig:format_rv32i}.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{formato_instrucciones_RISCV.png}
+
+    %-----------------------------
+    %
+    %     R TYPE INSTRUCTION
+    %
+    %-----------------------------
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 24, 25, 31} \\
+
+        % Second row
+        \bitbox{7}[bgcolor=reg-func]{\small func7}    &
+        \bitbox{5}{\small rs2}                        &
+        \bitbox{5}{\small rs1}                        &
+        \bitbox{3}[bgcolor=reg-func]{\small func3}        &
+        \bitbox{5}{\small rd}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{\small \acs{opcode}}    &
+        \bitbox{2}[bgcolor=reg-opcode]{\small 11}       & \\
+
+    \end{bytefield}
+
+    %-----------------------------
+    %
+    %     I TYPE INSTRUCTION
+    %
+    %-----------------------------
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 31} \\
+
+        % Second row
+        \bitbox{12}[bgcolor=reg-imm]{\small imm12}    &
+        \bitbox{5}{\small rs1}                        &
+        \bitbox{3}[bgcolor=reg-func]{\small func3}        &
+        \bitbox{5}{\small rd}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{\small \acs{opcode}}    &
+        \bitbox{2}[bgcolor=reg-opcode]{\small 11}       & \\
+
+    \end{bytefield}
+
+    %-----------------------------
+    %
+    %     S TYPE INSTRUCTION
+    %
+    %-----------------------------
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 24, 25, 31} \\
+
+        % Second row
+        \bitbox{7}[bgcolor=reg-imm]{\small imm7}    &
+        \bitbox{5}{\small rs2}                        &
+        \bitbox{5}{\small rs1}                        &
+        \bitbox{3}[bgcolor=reg-func]{\small func3}        &
+        \bitbox{5}[bgcolor=reg-imm]{\small imm5}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{\small \acs{opcode}}    &
+        \bitbox{2}[bgcolor=reg-opcode]{\small 11}       & \\
+
+    \end{bytefield}
+
+    %-----------------------------
+    %
+    %     U TYPE INSTRUCTION
+    %
+    %-----------------------------
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 31} \\
+
+        % Second row
+        \bitbox{20}[bgcolor=reg-imm]{\small imm20}    &
+        \bitbox{5}{\small rd}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{\small \acs{opcode}}    &
+        \bitbox{2}[bgcolor=reg-opcode]{\small 11}       & \\
+
+    \end{bytefield}
+
+    %-----------------------------
+    %
+    %     B TYPE INSTRUCTION
+    %
+    %-----------------------------
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 8, 11, 12, 14, 15, 19, 20, 24, 25, 30, 31} \\
+
+        % Second row
+        \bitbox{1}[bgcolor=reg-imm]{\small X}    &
+        \bitbox{6}[bgcolor=reg-imm]{\small imm6}    &
+        \bitbox{5}{\small rs2}                        &
+        \bitbox{5}{\small rs1}                        &
+        \bitbox{3}[bgcolor=reg-func]{\small func3}        &
+        \bitbox{4}[bgcolor=reg-imm]{\small imm4}    &
+        \bitbox{1}[bgcolor=reg-imm]{\small X}    &
+        \bitbox{5}[bgcolor=reg-opcode]{\small \acs{opcode}}    &
+        \bitbox{2}[bgcolor=reg-opcode]{\small 11}       & \\
+
+    \end{bytefield}
+
+    %-----------------------------
+    %
+    %     J TYPE INSTRUCTION
+    %
+    %-----------------------------
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 19, 20, 21, 30, 31} \\
+
+        % Second row
+        \bitbox{1}[bgcolor=reg-imm]{\small X}    &
+        \bitbox{10}[bgcolor=reg-imm]{\small imm10}    &
+        \bitbox{1}[bgcolor=reg-imm]{\small X}    &
+        \bitbox{8}[bgcolor=reg-imm]{\small imm8}    &
+        \bitbox{5}{\small rd}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{\small \acs{opcode}}    &
+        \bitbox{2}[bgcolor=reg-opcode]{\small 11}       & \\
+
+    \end{bytefield}
     \caption{Formato de instrucciones de RV32I}
     \label{fig:format_rv32i}
 \end{figure}
@@ -89,7 +212,30 @@ una instrucción lo podemos ver en la siguiente imagen, donde se restan los valo
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{codificacion_sub_RISCV.png}
+    \small
+
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 24, 25, 31} \\
+
+        % Second row
+        \bitbox{7}[bgcolor=reg-func]{0100000}    &
+        \bitbox{5}{01100}                        &
+        \bitbox{5}{01011}                        &
+        \bitbox{3}[bgcolor=reg-func]{000}        &
+        \bitbox{5}{01010}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{01100}    &
+        \bitbox{2}[bgcolor=reg-opcode]{11}       & \\
+
+        % Third row
+        \bitbox[]{7}{sub}    &
+        \bitbox[]{5}{a2}     &
+        \bitbox[]{5}{a1}     &
+        \bitbox[]{3}{add}    &
+        \bitbox[]{5}{a0}     &
+
+    \end{bytefield}
     \caption{Codificación de la instrucción '\texttt{sub a0, a1, a2}'}
     \label{fig:cod_ex}
 \end{figure}
@@ -439,16 +585,18 @@ esto es, desde el bit menos significativo al más significativo, lo contrario a 
     \centering
     \begin{subfigure}[c]{0.5\textwidth}
         \centering
+        \small
+
         \begin{bytefield}[bitwidth=0.8em]
 
             % First row
             \bitboxes{4}{{B3}{4A}{D7}{11}}  & \\
 
             % Second row
-            \bitbox[]{4}{\small 100}    &
-            \bitbox[]{4}{\small 101}    &
-            \bitbox[]{4}{\small 102}    &
-            \bitbox[]{4}{\small 103}    &
+            \bitbox[]{4}{100}    &
+            \bitbox[]{4}{101}    &
+            \bitbox[]{4}{102}    &
+            \bitbox[]{4}{103}    &
 
         \end{bytefield}
         \caption{\textit{Little endian}}
@@ -461,10 +609,10 @@ esto es, desde el bit menos significativo al más significativo, lo contrario a 
             \bitboxes{4}{{11}{D7}{4A}{B3}}       & \\
 
             % Second row
-            \bitbox[]{4}{\small 100}    &
-            \bitbox[]{4}{\small 101}    &
-            \bitbox[]{4}{\small 102}    &
-            \bitbox[]{4}{\small 103}    &
+            \bitbox[]{4}{100}    &
+            \bitbox[]{4}{101}    &
+            \bitbox[]{4}{102}    &
+            \bitbox[]{4}{103}    &
 
         \end{bytefield}
         \caption{\textit{Big endian}}
@@ -646,11 +794,78 @@ tales como “la llegada de paquetes de red; para soportar \textit{multitasking}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\linewidth]{formato_instrucciones_RV_privilegio.png}
+    \small
+
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 24, 25, 31} \\
+
+        % Second row
+        \bitbox{7}{0001000}    &
+        \bitbox{5}{00010}                        &
+        \bitbox{5}{00000}                        &
+        \bitbox{3}{000}        &
+        \bitbox{5}{00000}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{11100}    &
+        \bitbox{2}[bgcolor=reg-opcode]{11}       \\
+
+    \end{bytefield}
+
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 24, 25, 31} \\
+
+        % Second row
+        \bitbox{7}{0011000}    &
+        \bitbox{5}{00010}                        &
+        \bitbox{5}{00000}                        &
+        \bitbox{3}{000}        &
+        \bitbox{5}{00000}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{11100}    &
+        \bitbox{2}[bgcolor=reg-opcode]{11}       \\
+
+    \end{bytefield}
+
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 24, 25, 31} \\
+
+        % Second row
+        \bitbox{7}{0001000}    &
+        \bitbox{5}{00101}                        &
+        \bitbox{5}{00000}                        &
+        \bitbox{3}{000}        &
+        \bitbox{5}{00000}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{11100}    &
+        \bitbox{2}[bgcolor=reg-opcode]{11}       \\
+
+    \end{bytefield}
+
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 24, 25, 31} \\
+
+        % Second row
+        \bitbox{7}{0001001}    &
+        \bitbox{5}{rs2}                        &
+        \bitbox{5}{rs1}                        &
+        \bitbox{3}{000}        &
+        \bitbox{5}{00000}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{11100}    &
+        \bitbox{2}[bgcolor=reg-opcode]{11}
+
+    \end{bytefield}
     \caption{Estructura de instrucciones privilegiadas; \textit{\acp{opcode}}, formato y nombre}
+    \label{fig:ins_priv}
 \end{figure}
 
-Como es apreciable, la arquitectura privilegiada provee muy pocas instrucciones enfocadas en \ac{csr} que añaden funciones adicionales.
+Como es apreciable en la figura \ref{fig:ins_priv}, la arquitectura privilegiada provee muy pocas instrucciones
+enfocadas en \ac{csr} que añaden funciones adicionales, siendo estas \texttt{sret}, \texttt{mret}, \texttt{wfi}
+y \texttt{sfence.mva}, respectivamente.
 
 \subsection{Modo máquina}
 
@@ -768,7 +983,20 @@ o no tiene permisos suficientes resulta en un fallo de página. Un elemento de l
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{registro_PTE.png}
+    \small
+
+    \begin{bytefield}[bitwidth=1.4em, endianness=big]{32}
+
+        % First row
+        \bitheader{0-10, 19, 20, 31} \\
+
+        % Second row
+        \bitbox{12}{\acs{ppn}[1]}    &
+        \bitbox{10}{\acs{ppn}[0]}    &
+        \bitbox{2}{\acs{rsw}}        &
+        \bitboxes{1}{DAGUXWRV}
+
+    \end{bytefield}
     \caption{Una entrada de la tabla de páginas de RV32}
     \label{fig:PTE}
 \end{figure}
@@ -791,8 +1019,20 @@ Todo este proceso tiene como base el registro \texttt{satp}, el cual controla la
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{registro_satp.png}
-    \caption{Registro \texttt{satp} de RV32 \cite{andrew_waterman_risc-v_nodate}}
+    \small
+
+    \begin{bytefield}[endianness=big]{32}
+
+        % First row
+        \bitheader{0, 21, 22, 30, 31} \\
+
+        % Second row
+        \bitbox{1}{X}    &
+        \bitbox{9}{\acs{asid}}    &
+        \bitbox{22}{\acs{ppn}}        &
+
+    \end{bytefield}
+    \caption{Registro \texttt{satp} de RV32}
     \label{fig:satp}
 \end{figure}
 
