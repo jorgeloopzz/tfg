@@ -89,7 +89,28 @@ una instrucción lo podemos ver en la siguiente imagen, donde se restan los valo
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{codificacion_sub_RISCV.png}
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 24, 25, 31} \\
+
+        % Second row
+        \bitbox{7}[bgcolor=reg-func]{\small 0100000}    &
+        \bitbox{5}{\small 01100}                        &
+        \bitbox{5}{\small 01011}                        &
+        \bitbox{3}[bgcolor=reg-func]{\small 000}        &
+        \bitbox{5}{\small 01010}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{\small 01100}    &
+        \bitbox{2}[bgcolor=reg-opcode]{\small 11}       & \\
+
+        % Third row
+        \bitbox[]{7}{\small sub}    &
+        \bitbox[]{5}{\small a2}     &
+        \bitbox[]{5}{\small a1}     &
+        \bitbox[]{3}{\small add}    &
+        \bitbox[]{5}{\small a0}     &
+
+    \end{bytefield}
     \caption{Codificación de la instrucción '\texttt{sub a0, a1, a2}'}
     \label{fig:cod_ex}
 \end{figure}
