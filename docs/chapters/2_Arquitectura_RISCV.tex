@@ -617,22 +617,14 @@ esto es, desde el bit menos significativo al más significativo, lo contrario a 
     \label{fig:endiannes}
 \end{figure}
 
-\subsection{Linker}
-En esta sección se explicará el proceso de \textit{linking} a la hora de compilar un programa, el paso previo a ejecutar el mismo.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\linewidth]{compile_before_loading.jpeg}
-    \caption{Proceso de compilación de un programa. Adaptado de \cite{silberschatz_operating_2018}}
-\end{figure}
-
+\subsection{\textit{Linker} y \textit{loader}}
 Tras compilar un programa en lenguaje de alto nivel se obtienen los archivos objetos, donde las instrucciones máquina de
 la arquitectura del procesador son identificadas mediante etiquetas y se especifican las direcciones que ocupan. Los archivos objeto pueden
 ser archivos fuente del propio programa o librerías ya precompiladas de las que depende el mismo.
 El \textit{linker} se encarga de juntar todos estos archivos con los que se genera el ejecutable del programa. Este proceso de \textit{linking}
 descrito es la forma \textbf{estática}, lo contrario de lo que se realiza en los sistemas operativos modernos, que se hace de manera \textbf{dinámica}.
 
-\subsubsection{Linking estático VS Linking dinámico}
+\subsubsection{\textit{Linking} estático VS \textit{Linking} dinámico}
 En el \textit{linking} estático, todo el código de una librería se unifica con el programa y se carga a memoria antes de ejecutarse,
 forzando al programa a usar versiones antiguas que pueden tener bugs, además de producir ficheros más pesados, entre otras cosas.
 Una visualización de este proceso se puede contemplar en la figura \ref{fig:static_linking}.
@@ -658,19 +650,22 @@ mediante \textit{relocation}, que es ese proceso en el que las direcciones de la
     \label{fig:dynam_linking}
 \end{figure}
 
-\subsection{Loader}
-El \textit{loader} carga el archivo ejecutable generado por el linker a memoria y salta a la dirección de inicio, empezando la ejecución del programa. 
-Actualmente, el \textit{loader} por excelencia es el sistema operativo, y se ejecuta en 2 pasos \cite{silberschatz_operating_2018}.
+Finalmente, el \textit{loader} toma las riendas del proceso de compilación. Este carga el archivo ejecutable generado por el \textit{linker}
+a memoria y salta a la dirección de inicio, empezando la ejecución del programa. Actualmente, el \textit{loader} por excelencia es el \ac{os},
+y se ejecuta en 2 pasos \cite{silberschatz_operating_2018}.
 
 \begin{enumerate}
     \item El \ac{os} crea un proceso para el programa mediante la llamada al sistema $fork()$.
     \item El \textit{loader} es invocado mediante la función $exec()$, a la cuál se le pasa el nombre del ejecutable.
 \end{enumerate}
 
+Todo el proceso completo descrito hasta ahora, incluyendo la compilación del programa, se ve reflejado en la figura \ref{fig:compilation}
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{whole_compilation.jpeg}
     \caption{Proceso de compilación y ejecución de un programa \cite{silberschatz_operating_2018}}
+    \label{fig:compilation}
 \end{figure}
 
 \section{Instrucciones vectoriales (a desarrollar)}
