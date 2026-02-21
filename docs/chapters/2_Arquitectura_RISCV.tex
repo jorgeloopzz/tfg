@@ -1,6 +1,6 @@
-\chapter{Arquitectura RISC-V}
+\chapter{Arquitectura \acs{rv}}
 
-El objetivo de RISC-V es convertirse en un \ac{isa} universal \cite{patterson_guipractica_2018}.
+El objetivo de \acs{rv} es convertirse en un \ac{isa} universal \cite{patterson_guipractica_2018}.
 
 \begin{itemize}
     \item Debe acoplarse a todos los procesadores, desde microcontroladores hasta supercomputadores más potentes.
@@ -26,7 +26,7 @@ versiones anteriores para que sigan funcionando en procesadores recientes.
     \label{fig:ins_x86}
 \end{figure}
 
-En cambio, RISC-V es del tipo de \ac{isa} \textbf{modular}, lo que significa que tenemos un set de instrucciones estándar con funciones
+En cambio, \acs{rv} es del tipo de \ac{isa} \textbf{modular}, lo que significa que tenemos un set de instrucciones estándar con funciones
 específicas y a partir del mismo se pueden crear distintas variantes que añaden otras funcionalidades. El núcleo fundamental es
 el módulo \textbf{RV32I} para manejar enteros de 32 bits. También existen otras extensiones que dan soporte a diferentes operaciones comunes:
 
@@ -256,7 +256,7 @@ En la sección \ref{tit:ensamblador} se tratará más en detalle el
 conjunto de instrucciones dando ejemplos de aplicación a nivel máquina, así como su traducción a alto nivel.
 
 \subsection{Registros de \textbf{RV32I}}
-En la tabla \ref{tab:registros} se especifican los registros usados en la versión de 32 bits de RISC-V. A la misma habría que añadirle
+En la tabla \ref{tab:registros} se especifican los registros usados en la versión de 32 bits de \acs{rv}. A la misma habría que añadirle
 el registro del contador de programa (\ac{pc}), común en muchas otras arquitecturas, el cuál almacena la dirección de memoria
 de la siguiente instrucción a ejecutar.
 
@@ -344,7 +344,7 @@ se muestran algunas de ellas junto con su funcionalidad.
 
 \begin{table}[H]
     \centering
-    \caption{Directivas comunes en ensamblador de RISC-V}
+    \caption{Directivas comunes en ensamblador de \acs{rv}}
     \begin{tabular}{c|c}
         \textbf{Directiva} & \textbf{Descripción} \\ \hline
         \texttt{.text} & Sección donde se almacena el código ensamblador. \\
@@ -367,7 +367,7 @@ Los pasos restantes se pueden entender mejor con un código en lenguaje ensambla
 
 \begin{lstlisting}[
     style=miRISCV,
-    caption={Estructura de una función en ensamblador de RISC-V}
+    caption={Estructura de una función en ensamblador de \acs{rv}}
 ]
     etiqueta_rutina:
     addi sp, sp, -framesize # Reservar espacio para el 
@@ -460,7 +460,7 @@ El set de instrucciones está dividido en instrucciones de \textcolor{red}{compu
         \includegraphics[width=0.73\linewidth]{semantica_riscv.png}
         \caption{Semántica en alto nivel}
     \end{subfigure}
-    \caption{Set de instrucciones de RISC-V \cite{goossens_guide_2023}}
+    \caption{Set de instrucciones de \acs{rv} \cite{goossens_guide_2023}}
     \label{fig:instruccion_semantica}
 \end{figure}
 
@@ -747,7 +747,7 @@ tamaño de los datos, mientras que los dos bits de la izquierda determinan su ti
 \end{table}
 
 \subsection{Interrupciones vectorizadas}
-Cuando hablamos de interrupciones, los procesadores en RISC-V saltan a una serie de tareas para ejecutarla, como se verá en la siguiente sección.
+Cuando hablamos de interrupciones, los procesadores en \acs{rv} saltan a una serie de tareas para ejecutarla, como se verá en la siguiente sección.
 Sin embargo, en la extensión para vectores se salta directamente “a una dirección específica de la interrupción”, evitando así leer y decodificar
 ciertos registros, lo que agiliza el manejo de interrupciones.
 
@@ -762,7 +762,7 @@ el uso del \textit{hardware}, para manejar señales de interrupciones \ac{io}, p
 
 \begin{table}[H]
     \centering
-    \caption{Niveles de privilegio de RISC-V y su codificación \cite{andrew_waterman_risc-v_nodate}}
+    \caption{Niveles de privilegio de \acs{rv} y su codificación \cite{andrew_waterman_risc-v_nodate}}
     \begin{tabular}{c|c|c|c}
         \textbf{Nivel}  & \textbf{Codificación }    & \textbf{Nombre}   & \textbf{Abreviación } \\ \hline
         0               & 00                        & Usuario           & U           \\
@@ -906,7 +906,7 @@ Cuando un \textit{hart} toma una excepción, el \textit{hardware} automáticamen
 El prólogo de un manejador de interrupción comienza intercambiando un registro entero con el \ac{csr} \texttt{mscratch} con el fin de no sobrescribir el contenido de estos. Para ello, el \textit{software} prepara
 \texttt{mscratch} con el fin de que contenga un puntero que seleccione espacio adicional en memoria para guardarlos. Una vez acabado todo el proceso, se restauran los registros y se revierte la
 ejecución de los pasos anteriores, empezando por escribir \texttt{mepc} en el \ac{pc} mediante la instrucción \texttt{mret}. Otra interrupción a destacar del modo M es \texttt{wfi}, que tras ejecutarse,
-el procesador pasa a modo de bajo consumo esperando por cualquier interrupción al no haber trabajo útil que realizar; algunos procesadores RISC-V implementan esta función ejecutando \texttt{nop}.
+el procesador pasa a modo de bajo consumo esperando por cualquier interrupción al no haber trabajo útil que realizar; algunos procesadores \acs{rv} implementan esta función ejecutando \texttt{nop}.
 
 \subsection{Modo usuario}
 Como el modo máquina tiene acceso ilimitado a la plataforma \textit{hardware} este mismamente debe ser limitado a través de otro modo de ejecución; el modo usuario, también llamado solamente U.
@@ -922,7 +922,7 @@ Este modo proporciona un entorno controlado y seguro para la ejecución de proce
 como la protección de memoria, el cambio de contexto y la comunicación entre procesos. Es más privilegiado que el modo U, pero menos que el modo M. Al modo S también
 se le limita el uso de registros \acp{csr} e instrucciones del modo M, pero el manejo de interrupciones es similar, con distintos matices. Todas las excepciones transfieren el controlador
 al modo M independientemente del modo de ejecución. En el caso de un sistema Unix, en todas las excepciones se invoca al sistema operativo, que corre en modo S, por lo que cualquier excepción
-de modo M se debe reencaminar al supervisor. Eso conllevaría añadir código adicional para llevar a cabo el redireccionamiento. RISC-V permite delegar excepciones síncronas al modo S selectivamente,
+de modo M se debe reencaminar al supervisor. Eso conllevaría añadir código adicional para llevar a cabo el redireccionamiento. \acs{rv} permite delegar excepciones síncronas al modo S selectivamente,
 y así evitar código de modo M por completo, mediante el \ac{csr} \texttt{mideleg}, que se encarga de controlar qué interrupciones son pasadas al modo S.
 
 Los registros del modo S son exactamente iguales que su contraparte en el modo M, teniendo incluso la misma función y estructura, así como los pasos para llevar a cabo una interrupción:
@@ -947,7 +947,7 @@ Los registros del modo S son exactamente iguales que su contraparte en el modo M
 \end{table}
 
 \section{Memoria}
-Cada \textit{hart} en RISC-V cuenta con un único espacio de direcciones con acceso a nivel de byte. En esta arquitectura, una palabra de memoria o word
+Cada \textit{hart} en \acs{rv} cuenta con un único espacio de direcciones con acceso a nivel de byte. En esta arquitectura, una palabra de memoria o word
 corresponde a 4 bytes, una media palabra o halfword equivale a 2, una doble palabra o \textit{doubleword} representa 8 bytes y una cuádruple palabra
 o \textit{quadword} abarca 16 bytes. El espacio de direcciones de memoria es de tipo circular, lo que significa que el byte ubicado en la dirección más alta
 se encuentra contiguo al byte de la dirección cero. En consecuencia, los cálculos de direcciones realizados por el \textit{hardware} omiten los desbordamientos
@@ -1029,21 +1029,21 @@ Cada campo presenta una funcionalidad distinta:
 \end{itemize}
 
 \section{Ecosistema \textit{software}}
-La organización RISC-V dispone de un listado que agrupa los proyectos más importantes del ecosistema \cite{riscv-ecosystem}, proporcionando una idea general del estado actual
+La organización \acs{rv} dispone de un listado que agrupa los proyectos más importantes del ecosistema \cite{riscv-ecosystem}, proporcionando una idea general del estado actual
 del \textit{software} para esta arquitectura. A continuación, se muestra dicho listado con algunas incorporaciones adicionales.
 
 \subsection{Emuladores y simuladores}
 
 \begin{itemize}
     \item \textit{QEMU}. Es un emulador y virtualizador genérico que permite ejecutar \textit{software} y sistemas operativos diseñados para una arquitectura diferente
-    de la del \textit{hardware} anfitrión. El soporte completo para la arquitectura RISC-V fue introducido en la versión 2.12 publicada en 2018.
-    \item \textit{Spike}. El simulador oficial de RISC-V actúa como modelo de referencia (\textit{golden model}) para la arquitectura. Es capaz de reproducir el
+    de la del \textit{hardware} anfitrión. El soporte completo para la arquitectura \acs{rv} fue introducido en la versión 2.12 publicada en 2018.
+    \item \textit{Spike}. El simulador oficial de \acs{rv} actúa como modelo de referencia (\textit{golden model}) para la arquitectura. Es capaz de reproducir el
     comportamiento de uno o varios núcleos a nivel de instrucciones. Puede funcionar en modo \textit{full-system}, simulando un sistema completo con memoria y dispositivos simples,
     o en modo \textit{proxy}, en el cual las llamadas al sistema operativo son gestionadas por el \textit{host}.
     \item \textit{Creator}. Simulador web creado por miembros de la Universidad Carlos III de Madrid que permite programar en el ensamblador de la arquitectura.
     Proporciona una interfaz en la que se puede visualizar los valores de los registros en cada momento de la simulación, así como las instrucciones a ejecutar,
     etiquetas, ciclos de reloj usados, etc, y tiene soporte para las extensiones I, M, F y D.
-    \item \textit{Ripes}. Un simulador parecido a \textit{Creator} por su capacidad de modificar el lenguaje máquina de RISC-V, añadiendo una interfaz gráfica que
+    \item \textit{Ripes}. Un simulador parecido a \textit{Creator} por su capacidad de modificar el lenguaje máquina de \acs{rv}, añadiendo una interfaz gráfica que
     permite visualizar la arquitectura del procesador, pudiendo elegir distintas opciones con cierto número de etapas, a la vez que otras estadísticas relacionadas con el
     rendimiento de la \ac{cpu} como número de ciclos, \ac{cpi}, \ac{ipc}, etc.
 \end{itemize}
