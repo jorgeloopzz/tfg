@@ -14,12 +14,10 @@ El objetivo de RISC-V es convertirse en un \ac{isa} universal \cite{patterson_gu
 %%%%%%%%%%%%%%%
 % NEW SECTION %
 %%%%%%%%%%%%%%%
-\section{ISAS incrementales VS ISAS modulares}
+\section{\acsp{isa} incrementales VS \acsp{isa} modulares}
 El enfoque convencional en arquitectura de computadores es desarrollar \acp{isa} \textbf{incrementales}, estas son, las que no solo añaden
 nuevas extensiones, sino que además, tratan de mantener compatibilidad-binaria con los programas ya compilados y en formato binario de
 versiones anteriores para que sigan funcionando en procesadores recientes.
-
-\newpage
 
 \begin{figure}[H]
     \centering
@@ -44,8 +42,6 @@ el módulo \textbf{RV32I} para manejar enteros de 32 bits. También existen otra
 Estas extensiones no son aisladas una de la otra si no que se puede referir a un juego de instrucciones concreto que tenga soporte para,
 por ejemplo, multiplicación, funciones atómicas y vectores concatenando cada una de las letras: \textbf{RV32IMAV}
 \footnote{El orden para nombrar las extensiones está preestablecido siguiendo un orden canónico \cite{andrew_waterman_risc-v_2025}.}.
-
-\newpage
 
 %%%%%%%%%%%%%%%
 % NEW SECTION %
@@ -201,7 +197,7 @@ instrucciones, mostrados en la figura \ref{fig:format_rv32i}.
 
 Apreciando la imagen anterior, el lector se puede percatar de ciertas similitudes entre los distintos tipos de instrucción, empezando por los 2 bits menos
 significativos, que siempre son '11', así como el campo del \texttt{\ac{opcode}},
-\footnote{En algunas bibliografías estos 2 campos se unen y forman en sí el \texttt{\ac{opcode}}.}
+\footnote{En algunas bibliografías \cite{patterson_guipractica_2018} estos 2 campos se unen y forman en sí el \texttt{\ac{opcode}}.}
 que identifica el formato de la instrucción. Luego, \texttt{rd} es el registro donde se va a escribir el resultado de la operación.
 El campo \texttt{func3} indica el tipo de dato con el que se opera, mientras que \texttt{func7} codifica el tipo de operación a realizar sobre los registros
 \texttt{rs1} y \texttt{rs2}. En algunas instrucciones alguno de estos campos puede ser omitido, ya sea porque se trabaja con valores inmediatos
@@ -327,9 +323,9 @@ algunas ilustradas en la tabla \ref{tab:ecall}.
 %%%%%%%%%%%%%%%
 % NEW SECTION %
 %%%%%%%%%%%%%%%
-\section{Nivel máquina} \label{tit:ensamblador}
-Habiendo estudiado el núcleo de RISC-V, \textbf{RV32I}, podemos pasar a explicar la parte de ensamblador de la arquitectura.
-Primero, analizaremos las distintas etapas para llamar a una función:
+\section{Abstracción del \acs{isa}} \label{tit:ensamblador}
+Teniendo una idea básica de la arquitectura, podemos pasar a explicar la parte de ensamblador
+de la misma. Primero, analizaremos las distintas etapas para llamar a una función:
 
 \begin{enumerate}
     \item Poner los argumentos en algún lugar donde la función pueda llegar a ellos.
@@ -343,7 +339,6 @@ Primero, analizaremos las distintas etapas para llamar a una función:
 \end{enumerate}
 
 \subsection{Convención de llamadas}
-
 Para el primer paso, se utilizan las directivas, comandos que indican donde poner código y datos. En la tabla \ref{tab:directivas}
 se muestran algunas de ellas junto con su funcionalidad.
 
@@ -419,6 +414,7 @@ y pseudoinstrucciones independientes de \texttt{x0} (Figura \ref{tab:pseudoinstr
     \end{tabular}
     \label{tab:pseudoinstrucciones_dex0}
 \end{table}
+
 \begin{table}[H]
     \centering
     \caption{Pseudoinstrucciones independientes de \texttt{x0}}
@@ -443,7 +439,6 @@ y pseudoinstrucciones independientes de \texttt{x0} (Figura \ref{tab:pseudoinstr
 \end{table}
 
 \subsection{Set de instrucciones}
-
 El set de instrucciones está dividido en instrucciones de \textcolor{red}{computación},
 \textcolor{orange}{control de flujo} y \textcolor{green}{acceso a memoria}:
 
@@ -850,7 +845,7 @@ tales como “la llegada de paquetes de red; para soportar \textit{multitasking}
         \bitbox{2}[bgcolor=reg-opcode]{11}
 
     \end{bytefield}
-    \caption{Estructura de instrucciones privilegiadas; \textit{\acp{opcode}}, formato y nombre}
+    \caption{Estructura de instrucciones privilegiadas; \acsp{opcode}, formato y nombre}
     \label{fig:ins_priv}
 \end{figure}
 
@@ -859,7 +854,6 @@ enfocadas en \ac{csr} que añaden funciones adicionales, siendo estas \texttt{sr
 y \texttt{sfence.mva}, respectivamente.
 
 \subsection{Modo máquina}
-
 El modo más privilegiado en el que un \textit{Hart} (Hilo de ejecución en \textit{hardware}) puede operar es el M. 
 En este modo los \textit{harts} tienen acceso completo a memoria, dispositivos de \ac{io} y demás funciones de bajo nivel 
 relacionadas con el arranque y la configuración del sistema, pero la característica más importante 
@@ -923,7 +917,6 @@ Además, no toda la memoria tiene que estar disponible para las aplicaciones, re
 \footnote{Consiste en registros que otorgan permisos de escritura, lectura y ejecución} del modo M que especifica las direcciones a las que el modo usuario puede acceder.
 
 \subsection{Modo supervisor}
-
 El modo S o \textit{Supervisor} introduce el concepto de \textbf{memoria virtual}, permitiendo que los programas operen sobre espacios de direcciones lógicos en lugar de físicos.
 Este modo proporciona un entorno controlado y seguro para la ejecución de procesos del sistema operativo y de usuario. Además, da soporte a los sistemas operativos modernos, gestionando tareas
 como la protección de memoria, el cambio de contexto y la comunicación entre procesos. Es más privilegiado que el modo U, pero menos que el modo M. Al modo S también
@@ -1035,7 +1028,7 @@ Cada campo presenta una funcionalidad distinta:
     \item \textit{\acs{ppn}}. Contiene la dirección física de la tabla de páginas raíz, dividido entre el tamaño de página.
 \end{itemize}
 
-\section{Ecosistema software}
+\section{Ecosistema \textit{software}}
 La organización RISC-V dispone de un listado que agrupa los proyectos más importantes del ecosistema \cite{riscv-ecosystem}, proporcionando una idea general del estado actual
 del \textit{software} para esta arquitectura. A continuación, se muestra dicho listado con algunas incorporaciones adicionales.
 
