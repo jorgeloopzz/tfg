@@ -453,25 +453,28 @@ y pseudoinstrucciones independientes de \texttt{x0} (Figura \ref{tab:pseudoinstr
 El set de instrucciones está dividido en instrucciones de \textcolor{red}{computación},
 \textcolor{orange}{control de flujo} y \textcolor{green}{acceso a memoria}:
 
-%%%%%%%%%%%%%%%%%%%%%%
-%%%%
-%   Esta foto me da que la voy a quitar y la
-%   pondré yo mismo la semántica
-%%%%
-%%%%%%%%%%%%%%%%%%%%%%
 \begin{figure}[H]
     \centering
-    \begin{subfigure}[c]{0.4\textwidth}
-        \centering
-        \includegraphics[width=0.6\linewidth]{instrucciones_riscv.png}
-        \caption{Instrucciones ensamblador}
-    \end{subfigure}% Horizontal alignment
-    \begin{subfigure}[c]{0.4\textwidth}
-        \centering
-        \includegraphics[width=0.73\linewidth]{semantica_riscv.png}
-        \caption{Semántica en alto nivel}
-    \end{subfigure}
-    \caption{Set de instrucciones de \acs{rv} \cite{goossens_guide_2023}}
+    \begin{bytefield}[curlyshrinkage=10pt]{30}
+
+        \begin{leftwordgroup}{Computación}
+            \bitbox[lrt]{15}{\texttt{add a0, a1, a2}} & \bitbox[lrt]{15}{\texttt{x10 = x11 + x12}} \\
+            \bitbox[lrb]{15}{\texttt{addi x10, x11, 1}} & \bitbox[lrb]{15}{\texttt{a0 = a1 + 1}}
+        \end{leftwordgroup} \\
+
+        \begin{leftwordgroup}{Control de flujo}
+            \bitbox[lrt]{15}{\texttt{beq a0, a1, L1}} & \bitbox[lrt]{15}{\texttt{if (a0 == a1) goto L1}} \\
+            \bitbox[lr]{15}{\texttt{jal foo}} & \bitbox[lr]{15}{\texttt{ra = pc + 4; goto foo}} \\
+            \bitbox[lrb]{15}{\texttt{jr x6}} & \bitbox[lr]{15}{\texttt{goto x6}}
+        \end{leftwordgroup} \\
+
+        \begin{leftwordgroup}{Acceso a memoria}
+            \bitbox[lrt]{15}{\texttt{lw s0, 4(a0)}} & \bitbox[lrt]{15}{\texttt{s0 = ram[a0 + 4]}} \\
+            \bitbox[lrb]{15}{\texttt{sb t1, 1(zero)}} & \bitbox[lrb]{15}{\texttt{ram[1] = t1[0:7]}}
+        \end{leftwordgroup}
+
+    \end{bytefield}
+    \caption{Set de instrucciones de \acs{rv}}
     \label{fig:instruccion_semantica}
 \end{figure}
 
