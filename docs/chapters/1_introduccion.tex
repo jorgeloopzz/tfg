@@ -3,5 +3,24 @@
 \section{Estado del arte}
 \section{RISC-V}
 \section{Objetivos}
+
+El objetivo principal de este proyecto es la creación de una plataforma \ac{fpga} basada en \acs{rv}
+con soporte a extensiones para procesamiento masivo de datos organizados en matrices de datos.
+Para ello se considera la utilización de extensiones vectoriales, y otras de interés, que permitan
+incrementar las prestaciones de una aplicación en el entorno médico, en el contexto del proyecto
+de investigación OASIS-HARMONIE \cite{oasis}. Los objetivos operativos del proyecto son los siguientes:
+\begin{itemize}
+  \item[O1.] Analizar la arquitectura \acs{rv} y la capacidad para extender su juego de instrucción,
+  adaptándolo al problema a resolver. Se presta especial atención a las extensiones vectoriales y a su modelo de programación.
+  \item[O2.] Transformación de algoritmos representativos del problema al modelo de programación vectorial,
+  sirviendo como referencia funcional y de rendimiento.
+  \item[O3.] Implementar una plataforma hardware basada en \acs{rv} que incluye un acelerador \textit{hardware}
+  vectorial como \ac{ip}.
+  \item[O4.] Integración de la apliación en la plataforma, optimizando la comunicación \\
+  \textit{hardware}/\textit{software}.
+  \item[O5.] Validar funcionalmente el sistema completo, aportando métricas de rendimiento, área ocupada y consumo energético.
+  \item[O6.] Documentar el proceso de diseño y los resultados, elaborando la memoria final del TFG y presentación para su defensa.
+\end{itemize}
+
 \section{Peticionario}
 \section{Organización de la memoria}
