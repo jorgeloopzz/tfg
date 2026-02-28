@@ -331,6 +331,84 @@ algunas ilustradas en la tabla \ref{tab:ecall}.
     \label{tab:ecall}
 \end{table}
 
+\subsection{Registros de control de estado}
+Los registros vistos hasta ahora son de propósito general, usados para el flujo normal de instrucciones
+ejecutadas por el procesador, pero \acs{rv} establece otro tipo de registros, ya no para cómputo,
+si no para gestionar y monitorear el estado, la configuración y el comportamiento del mismo;
+los registros de control de estado (\ac{csr}). A diferencia de los de propósito general, los \acp{csr} están mapeados
+en memoria, conformando un espacio de direcciones separado de 4096 registros asociados de forma exclusiva a cada hilo
+de \textit{hardware}. La manipulación de los \acp{csr} está habilitado por la extensión \textbf{Zicsr},
+la cual provee las instrucciones básicas para manipular un \ac{csr} (tabla \ref{tab:csr_ins}):
+\acf{csrrw}, \acf{csrrs} y \acf{csrrc}. Estas operaciones tienen su variante para trabajar con inmediatos,
+codificando con '0' los 5 bits del campo \texttt{rs1} para ejecutar la instrucción correcta, y
+asignando el identificador del \ac{csr} a modificar en los primeros 12 bits, tal cómo muestra
+la figura \ref{fig:csr_cod}.
+
+\begin{figure}[H]
+    \centering
+    \small
+
+    \begin{bytefield}[bitwidth=1.1em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 31} \\
+
+        % Second row
+        \bitbox{12}{\small csr}    &
+        \bitbox{5}{\small rs1}                        &
+        \bitbox{3}[bgcolor=reg-func]{\small func3}        &
+        \bitbox{5}{\small rd}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{\small \acs{opcode}}    &
+        \bitbox{2}[bgcolor=reg-opcode]{\small 11} \\
+
+        % Third row
+        \bitbox[]{12}{12}   &
+        \bitbox[]{5}{5}     &
+        \bitbox[]{3}{3}     &
+        \bitbox[]{5}{5}     &
+        \bitbox[]{5}{5}     &
+        \bitbox[]{2}{2}
+
+    \end{bytefield}
+
+    \caption{Codificación de las instrucciones \acs{csr}}
+    \label{fig:csr_cod}
+\end{figure}
+
+A pesar de que los \acp{csr} son usados principalmente en la arquitectura privilegiada (sección \ref{tit:privilegio}),
+también existen registros de control de estado para niveles más bajos que no requieren de permisos mayores,
+permitiendo incluso que las extensiones tengan sus propios \acp{csr}. Algunos de estos registros se
+muestran en la tabla \ref{tab:csrs}.
+
+\begin{table}[]
+    \centering
+    \caption{Instrucciones \ac{csr}. Adaptado de \cite{andrew_waterman_risc-v_2025}}
+    \begin{tabular}{l|c|c|c|c}
+        \textbf{Instrucción} & \textbf{¿\texttt{rd} es \texttt{x0}?} & \textbf{¿\texttt{rs1} es \texttt{x0}?} &
+        \textbf{Lee \ac{csr}} & \textbf{Escribe \ac{csr}} \\ \hline
+        \ac{csrrw}              & Sí         & -           & No      & Sí          \\
+        \ac{csrrw}              & No         & -           & Sí      & Sí          \\
+        \ac{csrrs}/\ac{csrrc}   & -          & Sí          & Sí      & No          \\
+        \ac{csrrs}/\ac{csrrc}   & -          & No          & Sí      & Sí          \\ 
+        \hline
+    \end{tabular}
+    \label{tab:csr_ins}
+\end{table}
+
+\begin{table}[hb]
+    \centering
+    \caption{Registros de control de estado sin privilegio. Adaptado de \cite{andrew_waterman_risc-v_2025}}
+    \begin{tabular}{l|c|c|c|c}
+        \textbf{Dirección} & \textbf{Nombre}    & \textbf{Descripción} & \textbf{Extensión} \\ \hline
+        \texttt{0x001}     & \texttt{fflags}    & Excepciones acumuladas de coma flotante                    & \textbf{F}        \\
+        \texttt{0x011}     & \texttt{ssp}       & \textit{Shadow stack pointer}                              & \textbf{Zicfiss}  \\
+        \texttt{0xC00}     & \texttt{cycle}     & Contador de ciclos para la instrucción \texttt{RDCYCLE}    & -                 \\
+        \texttt{0xC22}     & \texttt{vlenb}     & Longitud en \textit{bytes} de un vector                    & \textbf{V}        \\
+        \hline
+    \end{tabular}
+    \label{tab:csrs}
+\end{table}
+
 %%%%%%%%%%%%%%%
 % NEW SECTION %
 %%%%%%%%%%%%%%%
@@ -766,7 +844,7 @@ Cuando hablamos de interrupciones, los procesadores en \acs{rv} saltan a una ser
 Sin embargo, en la extensión para vectores se salta directamente “a una dirección específica de la interrupción”, evitando así leer y decodificar
 ciertos registros, lo que agiliza el manejo de interrupciones.
 
-\section{Arquitectura privilegiada}
+\section{Arquitectura privilegiada} \label{tit:privilegio}
 Las extensiones vistas hasta ahora están disponibles a nivel de usuario, donde corre el código de aplicaciones y no se obtiene demasiado privilegio en
 el uso del \textit{hardware}, para manejar señales de interrupciones \ac{io}, por ejemplo, pero existen 2 niveles adicionales:
 
