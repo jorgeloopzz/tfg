@@ -4,6 +4,7 @@
     % when adding acronym in 'section' fields
     % See 'acro' documentation
     case-insensitive = true,
+    list/foreign/display = false,
     format/long = \itshape
 }
 
@@ -126,4 +127,27 @@
 \DeclareAcronym{warl}{
     short = WARL,
     long  = Write Any Values Reads Legal Values
+}
+
+\DeclareAcronym{csrrw}{
+    short = CSRRW,
+    long  = Read/Write CSR,
+    foreign = Lee/Escribe un CSR
+}
+
+\DeclareAcronym{csrrs}{
+    short = CSRRS,
+    long  = Read and Set Bits in CSR,
+    foreign = Lee y elimina bits de un CSR
+}
+
+\DeclareAcronym{csrrc}{
+    short = CSRRC,
+    long  = Read and Clear Bits in CSR,
+    foreign = Lee y configura bits de un CSR
+}
+
+\DeclareAcronym{ip}{
+    short = IP,
+    long  = Intellectual Property
 }
