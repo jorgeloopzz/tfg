@@ -49,17 +49,32 @@ la extensión \textbf{G} representa todos los modulos comentados hasta ahora, pu
 % NEW SECTION %
 %%%%%%%%%%%%%%%
 \section{RV32I: base para números enteros}
-La figura \ref{fig:rv32i} muestra el set de instrucciones para \textbf{RV32I}, mostrando las posibles variaciones que puede soportar cada
+La tabla \ref{fig:rv32i} muestra el set de instrucciones para \textbf{RV32I}, mostrando las posibles variaciones que puede soportar cada
 instrucción entre corchetes. Las instrucciones de \ac{csr} proveen acceso fácil a registros que ayudan a medir el rendimiento de un programa
-(tiempo, ciclos ejecutados, etc...), por otro lado, las instrucciones \textit{misceláneas} coordinan accesos a dispositivos de entrada/salida y
-sincroniza el flujo de instrcciones.
+(tiempo, ciclos ejecutados, etc...), por otro lado, las operaciones \textit{misceláneas} coordinan accesos a dispositivos de entrada/salida y
+sincroniza el flujo de instrucciones.
 
-\begin{figure}[ht]
+\begin{table}[]
     \centering
-    \includegraphics[width=0.8\linewidth]{representacion_grafica_RV32I.png}
-    \caption{Representación gráfica para el set de instrucciones base RV32I \cite{patterson_guipractica_2018}}
+    \caption{Representación gráfica para el set de instrucciones RV32I}
+    \footnotesize
+    \begin{tabular}{c|c|c|c}
+        \multicolumn{4}{c}{\textbf{Computación}}                                                                                                                                                                                                                                                                 \\ \hline
+        \textbf{Instrucción} & \textbf{Variantes}                                                              & \textbf{Formato}                                                            & \textbf{Semántica}                                                                                                \\ \hline
+        \texttt{add}                  & \begin{tabular}[c]{@{}c@{}}-\\ inmediato\end{tabular}                           & \begin{tabular}[c]{@{}c@{}}\texttt{add rd, rs1, rs2}\\ \texttt{addi rd, rs1, n}\end{tabular}  & \begin{tabular}[c]{@{}c@{}}$rd = rs1 + rs2$\\ $rd = rs1 + n$\end{tabular}                                               \\ \hline
+        \texttt{and}                  & \begin{tabular}[c]{@{}c@{}}-\\ inmediato\end{tabular}                           & \begin{tabular}[c]{@{}c@{}}\texttt{and rd, rs1, rs2}\\ \texttt{andi rd, rs1, n}\end{tabular}  & \begin{tabular}[c]{@{}c@{}}$rd = rs1 \& rs2$\\ $rd = rs1 \& n$\end{tabular}                                           \\ \hline
+        \multicolumn{4}{c}{\textbf{Control de flujo}}                                                                                                                                                                                                                                                            \\ \hline
+        \texttt{branch}               & \begin{tabular}[c]{@{}c@{}}\textit{equal}\\ \textit{not equal}\end{tabular}                       & \begin{tabular}[c]{@{}c@{}}\texttt{beq t0, t1, etiq}\\ \texttt{bne t0, t1, etiq}\end{tabular} & \begin{tabular}[c]{@{}c@{}}Salta a \texttt{etiq} si $t0 = t1$\\ Salta a \texttt{etiq} si $t0 \neq t1$\end{tabular}                       \\ \hline
+        \texttt{jump}                 & -                                                                               & \texttt{j etiq}                                                                      & Salta a \texttt{etiq}                                                                                                      \\ \hline
+        \multicolumn{4}{c}{\textbf{Transferencia de datos}}                                                                                                                                                                                                                                                      \\ \hline
+        \texttt{load}                 & \multirow{2}{*}{\begin{tabular}[c]{@{}c@{}}\textit{byte}\\ \textit{halfword}\\ \textit{word}\end{tabular}} & \begin{tabular}[c]{@{}c@{}}\texttt{lb rd, n(rs1)}\\ \texttt{lh rd, n(rs1)}\end{tabular}       & \begin{tabular}[c]{@{}c@{}}Carga \textit{byte} en \texttt{rd}\\ Carga \textit{halfword} en \texttt{rd}\end{tabular}                                   \\ \cline{1-1} \cline{3-4}
+        \texttt{store}                &                                                                                 & \begin{tabular}[c]{@{}c@{}}\texttt{sb rd, n(rs1)}\\ \texttt{sw rd, n(rs1)}\end{tabular}       & \begin{tabular}[c]{@{}c@{}}Almacena \textit{byte} en la dirección $rs1 + n$\\ Almacena \textit{word} en la dirección $rs1 + n$\end{tabular} \\ \hline
+        \multicolumn{4}{c}{\textbf{Intrucciones misceláneas}}                                                                                                                                                                                                                                                    \\ \hline
+        \texttt{csr}                  & \begin{tabular}[c]{@{}c@{}}read\\ write\end{tabular}                            & \begin{tabular}[c]{@{}c@{}}csrr rd, csr\\ csrw csr, rs1\end{tabular}        & \begin{tabular}[c]{@{}c@{}}$rd = csr$\\ $csr = rs1$\end{tabular}                                                      \\
+        \hline
+    \end{tabular}
     \label{fig:rv32i}
-\end{figure}
+\end{table}
 
 \subsection{Formato de instrucciones}
 Como ya se ha mencionado anteriormente, \textbf{RV32I} trabaja con palabras de 32 bits, donde podemos diferenciar 6 formatos básicos de
@@ -758,12 +773,22 @@ Todo el proceso completo descrito hasta ahora, incluyendo la compilación del pr
 
 \section{Instrucciones vectoriales (a desarrollar)}
 
-\begin{figure}[ht]
+\begin{table}[]
     \centering
-    \includegraphics[width=0.8\linewidth]{representacion_grafica_RV32V.png}
-    \caption{Representación gráfica para la extensión vectorial \cite{patterson_guipractica_2018}}
+    \caption{Representación gráfica para la extensión vectorial}
+    \footnotesize
+    \begin{tabular}{c|c|c|c}
+        \multicolumn{4}{c}{\textbf{Computación}}                                                                                                                                                                                                                                                                 \\ \hline
+        \textit{Instrucción} & \textit{Variantes}                                                              & \textit{Formato}                                                            & \textit{Semántica}                                                                                                \\ \hline
+        \texttt{vector}                  & \begin{tabular}[c]{@{}c@{}}add\\ mul\\ and\end{tabular}                           & \begin{tabular}[c]{@{}c@{}}\texttt{vadd vd, vs1, vs2}\\ \texttt{vmul vd, vs1, vs2}\\ \texttt{vand vd, vs1, vs2}\end{tabular}  & \begin{tabular}[c]{@{}c@{}}$vd = vs1 + vs2$\\ $vd = vs1 * vs2$\\ $vd = vs1 \& vs2$\end{tabular}                                               \\ \hline
+        \multicolumn{4}{c}{\textbf{Transferencia de datos}}                                                                                                                                                                                                                                                      \\ \hline
+        \texttt{vector}                 & \begin{tabular}[c]{@{}c@{}}\textit{load}\\ \textit{store}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\texttt{vle8.v vd, n(rs1)}\\ \texttt{vse8.v vd, n(rs1)}\end{tabular}       & \begin{tabular}[c]{@{}c@{}}Carga elementos de 1 \textit{byte} en \texttt{vd}\\ Carga segmentos de 1 \textit{byte} en \texttt{vd}\end{tabular}                                   \\ \hline
+        \multicolumn{4}{c}{\textbf{Intrucciones misceláneas}}                                                                                                                                                                                                                                                    \\ \hline
+        \texttt{vector set length}                  & \begin{tabular}[c]{@{}c@{}}-\\ inmediato \end{tabular}                            & \begin{tabular}[c]{@{}c@{}}\texttt{vsetvl rd, rs1 rs2}\\ \texttt{vsetivli rd, rs1, imm} \end{tabular}        & \begin{tabular}[c]{@{}c@{}}Configura registros vectoriales\end{tabular}                                                      \\
+        \hline
+    \end{tabular}
     \label{fig:rv32v}
-\end{figure}
+\end{table}
 
 Las instrucciones vectoriales se aplican cuando los programas manejan datos que se pueden computar simultáneamente. Los arreglos son
 ejemplos de vectores, usados para aplicaciones científicas y multimedia. La arquitectura más conocida para paralelizar datos es \ac{simd},
@@ -790,7 +815,7 @@ se conocen como procesadores vectoriales donde existen 2 tipos de operandos: esc
     \caption{Esquema de un procesador vectorial básico \cite{era_ingenieria_arquitectura_2021}}
 \end{figure}
 
-La figura \ref{fig:rv32v} hereda operaciones de \textbf{RV32I}, \textbf{RV32M}, \textbf{RV32D}, y \textbf{RV32A}. Los tipos de instrucciones
+La tabla \ref{fig:rv32v} hereda operaciones de \textbf{RV32I}, \textbf{RV32M}, \textbf{RV32D}, y \textbf{RV32A}. Los tipos de instrucciones
 depende si los operandos son:
 
 \begin{table}[H]
