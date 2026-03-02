@@ -48,7 +48,7 @@ la extensión \textbf{G} representa todos los modulos comentados hasta ahora, pu
 %%%%%%%%%%%%%%%
 % NEW SECTION %
 %%%%%%%%%%%%%%%
-\section{RV32I: base para números enteros}
+\section{RV32I: base para números enteros} \label{tit:rv32i}
 La tabla \ref{fig:rv32i} muestra el set de instrucciones para \textbf{RV32I}, mostrando las posibles variaciones que puede soportar cada
 instrucción entre corchetes. Las instrucciones de \ac{csr} proveen acceso fácil a registros que ayudan a medir el rendimiento de un programa
 (tiempo, ciclos ejecutados, etc...), por otro lado, las operaciones \textit{misceláneas} coordinan accesos a dispositivos de entrada/salida y
@@ -505,10 +505,10 @@ y pseudoinstrucciones independientes de \texttt{x0} (Tabla \ref{tab:pseudoinstru
         nop                 & addi x0, x0, 0        & Ninguna operación \\
         neg rd, rs          & sub  rd, x0, rs       & Complemento a 2 \\
         negw rd, rs         & subw rd, x0, rs       & Complemento a 2 (\textit{word}) \\
-        snez rd, rs         & sltu rd, x0, rs       & Poner 1 si $\neq 0$ \\
-        sltz rd, rs         & slt  rd, rs, x0       & Poner 1 si $< 0$ \\
         sgtz rd, rs         & slt  rd, x0, rs       & Poner 1 si $> 0$ \\
-        beqz rs, offset     & beq  rs, x0, offset   & Salto si $=0$ \\
+        csrr rd, csr        & csrrs rd, csr, x0     & Lee csr \\
+        csrw csr, rs        & csrrw x0, rs, csr     & Escribe csr \\
+        csrwi csr, imm      & csrrwi x0, rs, imm    & Escribe csr \\
         bnez rs, offset     & bne  rs, x0, offset   & Salto si $\neq 0$ \\
         blez rs, offset     & bge  x0, rs, offset   & Salto si $\leq 0$ \\
         j offset            & jal  x0, offset       & Salto incondicional \\
@@ -526,16 +526,13 @@ y pseudoinstrucciones independientes de \texttt{x0} (Tabla \ref{tab:pseudoinstru
         \textbf{Pseudoinstrucción} & \textbf{Instrucción} & \textbf{Significado} \\
         \hline
         fmv.s rd, rs        & fsgnj.s rd, rs, rs   & Copiar registro de precisión simple \\
-        fabs.s rd, rs       & fsgnjx.s rd, rs, rs  & Valor absoluto de precisión simple \\
-        fneg.s rd, rs       & fsgnjn.s rd, rs, rs  & Negación de precisión simple \\
         fmv.d rd, rs        & fsgnj.d rd, rs, rs   & Copiar registro de precisión doble \\
+        fabs.s rd, rs       & fsgnjx.s rd, rs, rs  & Valor absoluto de precisión simple \\
         fabs.d rd, rs       & fsgnjx.d rd, rs, rs  & Valor absoluto de precisión doble \\
+        fneg.s rd, rs       & fsgnjn.s rd, rs, rs  & Negación de precisión simple \\
         fneg.d rd, rs       & fsgnjn.d rd, rs, rs  & Negación de precisión doble \\
         bgt rs, rt, offset  & blt rt, rs, offset   & Branch si $>$ \\
         ble rs, rt, offset  & bge rt, rs, offset   & Branch si $\leq$ \\
-        bgtu rs, rt, offset & bltu rt, rs, offset  & Branch si $>$, \textit{unsigned} \\
-        bleu rs, rt, offset & bgeu rt, rs, offset  & Branch si $\leq$, \textit{unsigned} \\
-        call offset         & jal x1, offset       & Salto y \textit{link} \\
         jalr rs             & jalr x1, rs, 0       & Salto y \textit{link} a registro \\
         \hline
     \end{tabular}
@@ -639,11 +636,6 @@ Las instrucciones de control de flujo se diferencian entre \texttt{jumps} y \tex
 Estas instrucciones usan un modo de dirección "$base + displacemente$" en donde $base$ es un registro y $displacement$ una constante.
 Aquí diferenciamos entre \texttt{loads} y \texttt{store}.
 
-%%%%%%%%%%%%%%%%%%%%%%
-%%%%
-%   Desarrollar como en los apuntes
-%%%%
-%%%%%%%%%%%%%%%%%%%%%%
 \begin{itemize}
     \item Las instrucciones \texttt{load} leen de memoria a registros, como '\texttt{lw a0, 4(a1)}', en donde \texttt{a0} es el registro destino
     y \texttt{4(a1)} es la posición de memoria que se lee.
@@ -719,6 +711,39 @@ esto es, desde el bit menos significativo al más significativo, lo contrario a 
     \caption{Almacenamiento de la palabra \textbf{11D74AB3} en la dirección 100}
     \label{fig:endiannes}
 \end{figure}
+
+\subsubsection{Misceláneas}
+Aunque no salgan representadas en la figura \ref{fig:instruccion_semantica}, tal y como se comentó en la sección \ref{tit:rv32i},
+existen las instrucciones misceláneas, principalmente destinadas a manipular los registros de control de estado. 
+
+\begin{lstlisting}[
+    style=miRISCV,
+    label={cod:miscelaneas},
+    caption={Ejemplo de instrucciones misceláneas}
+]
+    .text
+        main:
+    
+            # Leer el contador de ciclos al registro a0
+            csrr a0, cycle
+
+            # Leer el valor actual de mstatus y
+            # escribir el valor de t0 en él
+            # x10 = valor antiguo de mstatus, mstatus = t0
+            csrrw x10, mstatus, t0
+
+            # Habilitar interrupciones externas
+            # (fijar el bit MIE en mstatus)
+            # El registro x0 indica que no nos importa
+            # el valor anterior
+            csrrs x0, mstatus, 0x8 
+
+            # Deshabilitar interrupciones (limpiar el bit)
+            csrrc x0, mstatus, 0x8
+    
+            # Return 
+            jr ra
+\end{lstlisting}
 
 \subsection{\textit{Linker} y \textit{loader}}
 Tras compilar un programa en lenguaje de alto nivel se obtienen los archivos objetos, donde las instrucciones máquina de
