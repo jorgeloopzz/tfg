@@ -281,6 +281,42 @@ una instrucción lo podemos ver en la siguiente imagen, donde se restan los valo
 En la sección \ref{tit:ensamblador} se tratará más en detalle el
 conjunto de instrucciones dando ejemplos de aplicación a nivel máquina, así como su traducción a alto nivel.
 
+\subsubsection{Extensiones \textit{Greenfield} y \textit{Brownfield}}
+
+Aunque las extensiones no suelen diferenciarse por alguna cualidad en específico, se suelen usar los términos
+\textit{Greenfield} y \textit{Brownfield} para categorizar a cada una en función del formato de sus instrucciones
+\cite[p.~621]{andrew_waterman_risc-v_2025}. Las extensiones \textit{Greenfield} son aquellas que definen un nuevo
+espacio de codificación de instrucciones teniendo su propio \ac{opcode}, como la extensión \textbf{A} (figura \ref{fig:exA_cod}).
+Por otra parte, las \textit{Brownfield} se adaptan a una codificación existente cambiando alguno de sus campos,
+pero mantiendo el mismo campo de operación. La extensión para multiplicación \textbf{M} es de tipo \textit{Brownfield}
+ya que se construye en base al formato de instrucciones de \textbf{RV32I}, adaptándose a ella simplemente
+estableciendo el valor \texttt{0000001} en el campo \texttt{func7} \cite[p.~611]{andrew_waterman_risc-v_2025}.
+
+\begin{figure}[h]
+    \centering
+    \small
+
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{31, 27, 26, 25, 24, 20, 19, 15, 14, 12, 11, 7, 6, 0} \\
+
+        % Second row
+        \bitbox{5}[bgcolor=reg-func]{\small func5}    &
+        \bitbox{1}{\tiny aq}    &
+        \bitbox{1}{\tiny rl}    &
+        \bitbox{5}{\small rs2}                        &
+        \bitbox{5}{\small rs1}                        &
+        \bitbox{3}[bgcolor=reg-func]{\small func3}        &
+        \bitbox{5}{\small rd}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{\small 01011}    &
+        \bitbox{2}[bgcolor=reg-opcode]{\small 11}       & \\
+
+    \end{bytefield}
+    \caption{Codificación de instrucciones atómicas de acceso a memoria}
+    \label{fig:exA_cod}
+\end{figure}
+
 \subsection{Registros de RV32I}
 En la tabla \ref{tab:registros} se especifican los registros usados en la versión de 32 bits de \acs{rv}. A la misma habría que añadirle
 el registro del contador de programa (\ac{pc}), común en muchas otras arquitecturas, el cuál almacena la dirección de memoria
@@ -330,7 +366,7 @@ Un ejemplo de uso de estos registros lo podemos encontrar en las llamadas al sis
 Como se ha mencionado antes, existen muchas más opciones en las que se pueden emplear las llamadas al sistema,
 algunas ilustradas en la tabla \ref{tab:ecall}.
 
-\begin{table}[H]
+\begin{table}[h]
     \centering
     \caption{Ejemplos de llamadas al sistema. Adaptado de \cite{garcia_carballeira_guireferencia_2022}}
     \begin{tabular}{c|c|c|c}
@@ -395,7 +431,7 @@ también existen registros de control de estado para niveles más bajos que no r
 permitiendo incluso que las extensiones tengan sus propios \acp{csr}. Algunos de estos registros se
 muestran en la tabla \ref{tab:csrs}.
 
-\begin{table}[]
+\begin{table}[h]
     \centering
     \caption{Instrucciones \ac{csr}. Adaptado de \cite{andrew_waterman_risc-v_2025}}
     \begin{tabular}{l|c|c|c|c}
@@ -410,7 +446,7 @@ muestran en la tabla \ref{tab:csrs}.
     \label{tab:csr_ins}
 \end{table}
 
-\begin{table}[hb]
+\begin{table}[h]
     \centering
     \caption{Registros de control de estado sin privilegio. Adaptado de \cite{andrew_waterman_risc-v_2025}}
     \begin{tabular}{l|c|c|c|c}
