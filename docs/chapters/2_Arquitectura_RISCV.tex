@@ -224,7 +224,7 @@ instrucciones, mostrados en la figura \ref{fig:format_rv32i}.
 Apreciando la imagen anterior, el lector se puede percatar de ciertas similitudes entre los distintos tipos de instrucción, empezando por los 2 bits menos
 significativos, que siempre son '11', así como el campo del \texttt{\ac{opcode}},
 \footnote{En algunas bibliografías \cite{patterson_guipractica_2018} estos 2 campos se unen y forman en sí el \texttt{\ac{opcode}}.}
-que identifica el formato de la instrucción. Luego, \texttt{rd} es el registro donde se va a escribir el resultado de la operación.
+que identifica el espacio de codificación de instrucciones. Luego, \texttt{rd} es el registro donde se va a escribir el resultado de la operación.
 El campo \texttt{func3} indica el tipo de dato con el que se opera, mientras que \texttt{func7} codifica el tipo de operación a realizar sobre los registros
 \texttt{rs1} y \texttt{rs2}. En algunas instrucciones alguno de estos campos puede ser omitido, ya sea porque se trabaja con valores inmediatos
 \footnote{Los campos inmediatos son extendidos en signo, siendo el bit de signo el más significativo de la instrucción.}
