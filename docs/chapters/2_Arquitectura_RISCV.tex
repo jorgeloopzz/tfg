@@ -22,7 +22,7 @@ versiones anteriores para que sigan funcionando en procesadores recientes.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{set_instrucciones_x86.png}
-    \caption{Crecimiento del set de instrucciones para la arquitectura x86 \cite{patterson_guipractica_2018}}
+    \caption{Crecimiento del set de instrucciones para la arquitectura x86 \cite[p.~4]{patterson_guipractica_2018}}
     \label{fig:ins_x86}
 \end{figure}
 
@@ -258,7 +258,7 @@ una instrucción lo podemos ver en la siguiente imagen, donde se restan los valo
         \bitbox[]{5}{a0}     &
 
     \end{bytefield}
-    \caption{Codificación de la instrucción '\texttt{sub a0, a1, a2}'}
+    \caption{Codificación de la instrucción '\texttt{sub a0, a1, a2}'. Adaptado de \cite[p.~110]{goossens_guide_2023}}
     \label{fig:cod_ex}
 \end{figure}
 
@@ -313,7 +313,7 @@ estableciendo el valor \texttt{0000001} en el campo \texttt{func7} \cite[p.~611]
         \bitbox{2}[bgcolor=reg-opcode]{\small 11}       & \\
 
     \end{bytefield}
-    \caption{Codificación de instrucciones atómicas de acceso a memoria}
+    \caption{Codificación de instrucciones atómicas de acceso a memoria. Adaptado de \cite[p.~72]{andrew_waterman_risc-v_2025}}
     \label{fig:exA_cod}
 \end{figure}
 
@@ -422,7 +422,7 @@ la figura \ref{fig:csr_cod}.
 
     \end{bytefield}
 
-    \caption{Codificación de las instrucciones \acs{csr}}
+    \caption{Codificación de las instrucciones \acs{csr}. Adaptado de \cite[p.~49]{andrew_waterman_risc-v_2025}}
     \label{fig:csr_cod}
 \end{figure}
 
@@ -433,7 +433,7 @@ muestran en la tabla \ref{tab:csrs}.
 
 \begin{table}[h]
     \centering
-    \caption{Instrucciones \ac{csr}. Adaptado de \cite{andrew_waterman_risc-v_2025}}
+    \caption{Instrucciones \ac{csr}. Adaptado de \cite[p.~50]{andrew_waterman_risc-v_2025}}
     \begin{tabular}{l|c|c|c|c}
         \textbf{Instrucción} & \textbf{¿\texttt{rd} es \texttt{x0}?} & \textbf{¿\texttt{rs1} es \texttt{x0}?} &
         \textbf{Lee \ac{csr}} & \textbf{Escribe \ac{csr}} \\ \hline
@@ -448,7 +448,7 @@ muestran en la tabla \ref{tab:csrs}.
 
 \begin{table}[h]
     \centering
-    \caption{Registros de control de estado sin privilegio. Adaptado de \cite{andrew_waterman_risc-v_2025}}
+    \caption{Registros de control de estado sin privilegio. Adaptado de \cite[p.~15]{andrew_waterman_risc-v_nodate}}
     \begin{tabular}{l|c|c|c|c}
         \textbf{Dirección} & \textbf{Nombre}    & \textbf{Descripción} & \textbf{Extensión} \\ \hline
         \texttt{0x001}     & \texttt{fflags}    & Excepciones acumuladas de coma flotante                    & \textbf{F}        \\
@@ -484,7 +484,7 @@ se muestran algunas de ellas junto con su funcionalidad.
 
 \begin{table}[H]
     \centering
-    \caption{Directivas comunes en ensamblador de \acs{rv}}
+    \caption{Directivas comunes en ensamblador de \acs{rv}. Adaptado de \cite[p.~43]{patterson_guipractica_2018}}
     \begin{tabular}{c|c}
         \textbf{Directiva} & \textbf{Descripción} \\ \hline
         \texttt{.text} & Sección donde se almacena el código ensamblador. \\
@@ -497,7 +497,6 @@ se muestran algunas de ellas junto con su funcionalidad.
         \texttt{.string "str"} & Almacena una cadena en memoria y termina con \textit{null}. \\
         \texttt{.option pic} & Las instrucciones subsiguientes son \textit{position-independent code}. \\
         \texttt{.option nopic} & Las instrucciones subsiguientes son \textit{position-dependent code}. \\
-        \texttt{.option push} & Hacer \textit{push} de las opciones que se han hecho antes. \\
         \hline
     \end{tabular}
     \label{tab:directivas}
@@ -534,7 +533,7 @@ y pseudoinstrucciones independientes de \texttt{x0} (Tabla \ref{tab:pseudoinstru
 
 \begin{table}[H]
     \centering
-    \caption{Pseudoinstrucciones dependientes de \texttt{x0}}
+    \caption{Pseudoinstrucciones dependientes de \texttt{x0}. Adaptado de \cite[p.~38]{patterson_guipractica_2018}}
     \begin{tabular}{c|c|c}
         \textbf{Pseudoinstrucción} & \textbf{Instrucción} & \textbf{Significado} \\
         \hline
@@ -557,7 +556,7 @@ y pseudoinstrucciones independientes de \texttt{x0} (Tabla \ref{tab:pseudoinstru
 
 \begin{table}[H]
     \centering
-    \caption{Pseudoinstrucciones independientes de \texttt{x0}}
+    \caption{Pseudoinstrucciones independientes de \texttt{x0} Adaptado de \cite[p.~39]{patterson_guipractica_2018}}
     \begin{tabular}{c|c|c}
         \textbf{Pseudoinstrucción} & \textbf{Instrucción} & \textbf{Significado} \\
         \hline
@@ -828,7 +827,7 @@ Todo el proceso completo descrito hasta ahora, incluyendo la compilación del pr
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{whole_compilation.jpeg}
-    \caption{Proceso de compilación y ejecución de un programa \cite{silberschatz_operating_2018}}
+    \caption{Proceso de compilación y ejecución de un programa \cite[p.~76]{silberschatz_operating_2018}}
     \label{fig:compilation}
 \end{figure}
 
@@ -941,7 +940,7 @@ el uso del \textit{hardware}, para manejar señales de interrupciones \ac{io}, p
 
 \begin{table}[H]
     \centering
-    \caption{Niveles de privilegio de \acs{rv} y su codificación \cite{andrew_waterman_risc-v_nodate}}
+    \caption{Niveles de privilegio de \acs{rv} y su codificación \cite[p.~10]{andrew_waterman_risc-v_nodate}}
     \begin{tabular}{c|c|c|c}
         \textbf{Nivel}  & \textbf{Codificación }    & \textbf{Nombre}   & \textbf{Abreviación } \\ \hline
         0               & 00                        & Usuario           & U           \\
@@ -1110,8 +1109,8 @@ Los registros del modo S son exactamente iguales que su contraparte en el modo M
 
 \begin{table}[H]
     \centering
-    \caption{Tipos de sistemas y modos de ejecución asociados \cite{patterson_guipractica_2018}}
-    \begin{tabular}{l|c}
+    \caption{Tipos de sistemas y modos de ejecución asociados. Adaptado de \cite[p.~18]{andrew_waterman_risc-v_nodate}}
+    \begin{tabular}{l|l}
         \textbf{Combinación} & \textbf{Descripción}                                \\ \hline
         \textbf{M}           & Sistemas empotrados simples                         \\
         \textbf{M, U}        & Sistemas empotrados con protección de memoria       \\
@@ -1159,7 +1158,7 @@ o no tiene permisos suficientes resulta en un fallo de página. Un elemento de l
     \label{fig:PTE}
 \end{figure}
 
-Cada campo de la figura \ref{fig:PTE} se define como:
+Cada campo de la figura \ref{fig:PTE} \cite[p.~116]{patterson_guipractica_2018} se define como:
 
 \begin{itemize}
     \item El bit \textbf{V} si el resto de la \ac{pte} es válido si está a 1, en caso contrario, cualquier traducción que paso por esta \ac{pte} resulta en un fallo de página.
@@ -1173,7 +1172,7 @@ Cada campo de la figura \ref{fig:PTE} se define como:
     \item El campo \textbf{\ac{ppn}} contiene el número de página física que es parte de una dirección física.
 \end{itemize}
 
-Todo este proceso tiene como base el registro \texttt{satp}, el cual controla la protección y la traducción en modo supervisor \cite{andrew_waterman_risc-v_nodate}:
+Todo este proceso tiene como base el registro \texttt{satp}, el cual controla la protección y la traducción en modo supervisor \cite[p.~127]{andrew_waterman_risc-v_nodate}:
 
 \begin{figure}[H]
     \centering
