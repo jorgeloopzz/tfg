@@ -446,7 +446,7 @@ muestran en la tabla \ref{tab:csrs}.
     \label{tab:csr_ins}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[hb]
     \centering
     \caption{Registros de control de estado sin privilegio. Adaptado de \cite[p.~15]{andrew_waterman_risc-v_nodate}}
     \begin{tabular}{l|c|c|c|c}
@@ -850,9 +850,8 @@ Todo el proceso completo descrito hasta ahora, incluyendo la compilación del pr
     \label{fig:rv32v}
 \end{table}
 
-Las instrucciones vectoriales se aplican cuando los programas manejan datos que se pueden computar simultáneamente. Los arreglos son
-ejemplos de vectores, usados para aplicaciones científicas y multimedia. La arquitectura más conocida para paralelizar datos es \ac{simd},
-donde los registros de 64 bits se dividen en muchas partes de 8, 16 o 32 bits y sobre 
+Las instrucciones vectoriales se aplican cuando los programas manejan datos que se pueden computar simultáneamente. La arquitectura
+más conocida para paralelizar datos es \ac{simd}, donde los registros de 64 bits se dividen en muchas partes de 8, 16 o 32 bits y sobre 
 esos registros se ejecuta la misma instrucción de manera simultánea, controlado por una única unidad de control.
 
 \begin{figure}[H]
@@ -862,72 +861,354 @@ esos registros se ejecuta la misma instrucción de manera simultánea, controlad
 \end{figure}
 
 A pesar de esa capacidad de particionar los registros, \ac{simd} pertenece al tipo de \ac{isa} incremental, y muchos
-diseñadores de \textit{hardware} prefieren trabajar con paralelismo a nivel de datos con la arquitectura \textbf{vectorizada}. En esta arquitectura
-se ejecuta el paradigma \ac{simd}, pero extendiendo el \textit{hardware} con registros vectorizados que proporcionan soporte para computar
-paralelamente. Los datos que se almacenan en esos registros son extraidos de memoria para ser procesados por diversas unidades
-de ejecución \textit{pipelined}. Los resultados generados son esparcidos posteriormente a memoria. El punto crucial de la arquitectura
-vectorizada es que separa la longitud del vector y la cantidad máxima de \ac{ipc}. Los procesadores que se rigen bajo esta arquitectura
-se conocen como procesadores vectoriales donde existen 2 tipos de operandos: escalares y vectoriales. 
+diseñadores de \textit{hardware} prefieren trabajar con paralelismo a nivel de datos con la arquitectura \textbf{vectorizada}.
+x86 y \acs{arm} han adoptado esta capacidad de cómputo a través de sus extensiones para operar con vectores,
+\ac{avx} \cite{avx_introduction} y \ac{sve} \cite{sve_arm}, ampliamente usadas para \ac{hpc} y aplicaciones de \textit{data science}
+\cite{8324097, 11333831, 9852983}. El punto crucial de ambas extensiones es que permite definir el ancho de los registros vectoriales
+\footnote{Los registros vectoriales, a diferencia de los de propósito general (escalares), es que están divididos en distintas partes para
+guardar más de un valor y así operar a la vez en ellos.}
+dependiendo de la implementación, hasta 512 y 2048 \textit{bits}, respectivamente. Cuando los procesadores son adaptados para operar
+con vectores, a estos simplemente se le añaden los registros vectoriales que acompañan al resto de la implementación.
 
-\begin{figure}[H]
+\begin{figure}[h]
     \centering
     \includegraphics[width=0.8\linewidth]{procesador_vectorial.png}
     \caption{Esquema de un procesador vectorial básico \cite{era_ingenieria_arquitectura_2021}}
+    \label{fig:proc_vec}
 \end{figure}
 
-La tabla \ref{fig:rv32v} hereda operaciones de \textbf{RV32I}, \textbf{RV32M}, \textbf{RV32D}, y \textbf{RV32A}. Los tipos de instrucciones
-depende si los operandos son:
+\subsection{\ac{rvv}}
 
-\begin{table}[H]
-    \centering
-    \caption{Posibles operandos en la arquitectura vectorial}
-    \begin{tabular}{c|c}
-        \textbf{Sufijo}                 & \textbf{Descripción}                          \\ \hline
-        \textbf{.vv}                    & Todos los operandos son vectores              \\
-        \textbf{.vs}                    & Un vector operado con un escalar              \\
-        \textbf{.sv}                    & Operaciones asimétricas para resta y división \\
-        \textbf{.vvv .vvs .vsv .vss} & Instrucciones de multiplicación-suma          \\ 
-        \hline
-    \end{tabular}
-\end{table}
-
-Independientemente de los operandos usados en la operación, el resultado siempre será un vector \cite{demonics_procesadores_2016}.
-
-\subsection{Registros vectorizados y tipado dinámico}
-\textbf{RV32V} agrega 32 registros vectorizados cuyos elementos varían dependiendo del ancho de las operaciones y la memoria dedicada a los mismos registros.
-Para mantener cierta flexibilidad en el \ac{isa}, un procesador vectorizado hace uso de 2 parámetros:
+De manera similar que x86 y \acs{arm}, \acs{rv} introduce su propia extensión vectorial pudiendo definir el ancho de los registros
+hasta 8192 \textit{bytes} (65536 \textit{bits}). El motivo por el que se permite una capacidad bastante superior es que \ac{rvv}
+desacopla el código con la anchura de los registros. Mientras que x86 adapta las instrucciones vectoriales dependiendo si la
+capacidad de los registros es de 128 o 256 \textit{bits}, las instrucciones de \ac{rvv} funcionarán igual para 64 o 65536 \textit{bits},
+permitiendo que un mismo binario se ejecute con eficiencia tanto en un microcontrolador de bajo consumo como en un supercomputador.
+La extensión vectorial de \acs{rv} añade 32 registros vectoriales (\texttt{v0} ... \texttt{v31}) definidos por 2 parámetros:
 
 \begin{itemize}
-    \item \textbf{Longitud máxima del vector} (mvl): es asignada por el procesador. La usan los programas para ejecutarse en él.
-    \item \textbf{Registro de longitud del vector} (vl): indica la cantidad de elementos a almacenar en un vector para ejecutar una operación.
+    \item \texttt{VLEN}. Establece el ancho de los registros en \textit{bits} pudiendo ser modificado por las extensiones de
+    longitud de vector (tabla \ref{tab:vl_ex}).
+    \item \texttt{ELEN}. Tamaño \textbf{máximo} en \textit{bits} que un dato puede tener dentro del registro vectorial.
 \end{itemize}
 
-Como se comentó anteriormente, el tipo de dato y el tamaño de los registros se asocia a los propios registros. Ambas cosas son especificadas por los
-programas antes de ejecutar las instrucciones vectorizadas. Esto se conoce como tipado dinámico de registros. Una ventaja destacable de esta forma de
-operación es que los programas deshabilitan registros vectoriales no utilizados. Por ejemplo, si 2 registros \textit{floats} de 64 bits son los únicos habilitados
-y la memoria para registros vectorizados es de 1024 bytes, el procesador asigna a cada registro la mitad de la memoria, resultando en 512 bytes para cada uno.
-En la tabla \ref{tab:cod_vector} se enseña la codificación de los tipos de datos en registros vectoriales; los tres bits de la derecha indican el
-tamaño de los datos, mientras que los dos bits de la izquierda determinan su tipo, además, al escribir '00000' en \texttt{vtype}, se desactivan los registros vectoriales.
+\begin{table}[h]
+    \centering
+    \caption{Extensiones de longitud de vector. Adaptado de \cite[p.~390]{andrew_waterman_risc-v_2025}}
+    \begin{tabular}{c|c}
+        \textbf{Extensión}  & \textbf{\texttt{VLEN} mínimo (en \textit{bits})}  \\ \hline
+        \textbf{Zvl32b}     & 32    \\
+        \textbf{Zvl256b}    & 128   \\
+        \textbf{Zvl1024b}   & 1024  \\
+        \hline
+    \end{tabular}
+    \label{tab:vl_ex}
+\end{table}
+
+Con esto, lo primero para empezar una implementación con \ac{rvv} es configurar los registros mediante la instrucción
+\texttt{vsetvl} vista en la tabla \ref{fig:rv32v}. Con ella queda definido el número de datos con el que los registros
+van a operar finalmente, definido por el \ac{csr} \texttt{vl}. Una explicación más detallada la podemos ver
+en el siguiente fragmento de código:
+
+\begin{lstlisting}[
+    style=miRISCV,
+    label={cod:vsetvl},
+    caption={Aplicación de la instrucción \texttt{vsetvl}}
+]
+    .text
+        main:
+    
+            # rd -> registro en el que se guarda el valor de vl
+            #
+            # rs1 -> número de elementos que se desea operar
+            #
+            # SEW -> define el tamaño de los elementos que se van a cargar en los registros
+            #
+            # LMUL -> especifica la agrupación de los registros
+            #
+            # t{a}{u} -> establece el comportamiento de los elementos tail
+            #
+            # m{a}{u} -> establece el comportamiento de las operaciones de enmascaramiento
+            vset{i}vl{i} rd, rs1, SEW, LMUL, t{a}{u}, m{a}{u}
+\end{lstlisting}
+
+LLegados a este punto es importante aclarar 2 conceptos que suelen llegar a confundirse con facilidad. La instrucción \texttt{vsetvl}
+establece el número de elementos que los registros pueden operar a la vez (en la industria se conoce a este número como \texttt{VLMAX}),
+mientras que \texttt{vl} es el número de datos que finalmente se van a computar. Es importante destacar esta diferencia porque si
+en una implementación tenemos capacidad para operar con 16 elementos, es posible que a lo mejor querramos trabajar solo con 6,
+siendo este el valor que finalmente se establezca en \texttt{vl}. \texttt{VLMAX} se calcula mediante la siguiente fórmula:
+
+\[ VLMAX\left( LMUL, SEW \right)=\frac{\left( VLEN \ast LMUL \right)}{SEW} \]
+
+\subsubsection{Tamaño de los elementos y agrupación}
+
+De la ecuación anterior definiremos 2 parámetros clave para configurar los registros:
+
+\begin{itemize}
+    \item \ac{sew}. Tamaño de los elementos que vamos a guardar en los registros. Este debe encontrarse en el rango de
+    $8 \leqslant SEW\leqslant VLMAX$.
+    \item LMUL. Los registros vectoriales pueden ser agrupados aumentando así la capacidad de cómputo. Los posibles valores son:
+\end{itemize}
+
+Un ejemplo de configuración de los registros vectoriales lo podemos ver en la figura \ref{fig:reg_vec_conf}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{vect_conf.png}
+    \caption{Distintas configuraciones de los registros vectoriales \cite[p.~20]{rvv_bsc}}
+    \label{fig:reg_vec_conf}
+\end{figure}
+
+\subsubsection{Elementos \textit{tail} y operaciones de enmascaramiento}
+
+Tal y como muestra la figura \ref{fig:reg_vec_conf}, se puede dar el caso en el que valores guardados dentro de los registros
+queden inoperables por el valor de \texttt{vl}; a estos valores se les conoce como \textit{elementos tail}, y se definen
+2 políticas respecto a ellos:
+
+\begin{itemize}
+    \item \textit{Undisturbed (tu)}. Los elementos \textit{tail} no se modifican en el registro destino.
+    \item \textit{Agnostic (ta)}. El procesador elige si aplicar una política \textit{undisturbed} o sustituir esos valores
+    por puros 1s lógicos, liberando al procesador de operaciones pesadas de copiar o leer valores antiguos.
+\end{itemize}
+
+Las operaciones de enmascaramiento (también conocidas como predicación) son una técnica empleada para manejar el flujo
+de control de un programa al ejecutar instrucciones vectoriales. En lugar de hacer saltos condicionales en el código,
+el flujo de control se transforma en flujo de datos, representándolo como un valor almacenado dentro de un vector.
+Aunque todos los registros se pueden usar como máscaras, el registro \texttt{v0} puede utilizarse como el operando
+de máscara implícito para enmascarar una instrucción vectorial, teniendo una filosofía similar al registro \texttt{x0}.
+Respecto a los datos que no se computan, se sigue la misma política descrita anteriormente. La política aplicada, así
+como los parametros configurables de los registros, se recogen en el \ac{csr} \texttt{vtype}.
+
+\subsection{\acsp{csr} vectoriales}
+
+\begin{table}[ht]
+    \centering
+    \caption{Registros de control de estado vectoriales. Adaptado de \cite[p.~15]{andrew_waterman_risc-v_nodate}}
+    \begin{tabular}{c|c|c}
+        \textbf{Dirección} & \textbf{Nombre}    & \textbf{Descripción}  \\ \hline
+        \texttt{0x008}     & \texttt{vstart}    & Índice a partir del que se aplica la operación     \\
+        \texttt{0x009}     & \texttt{vxsat}     & Indica si ha habido saturación     \\
+        \texttt{0x00A}     & \texttt{vxrm}      & Establece la política de redondeo     \\
+        \texttt{0x00F}     & \texttt{vcsr}      & Longitud en \textit{bytes} de un vector     \\
+        \texttt{0xC20}     & \texttt{vl}        & Número de elementos que se va a computar     \\
+        \texttt{0xC21}     & \texttt{vtype}     & Configuración de los registros vectoriales     \\
+        \texttt{0xC22}     & \texttt{vlenb}     & Longitud en \textit{bytes} de un vector     \\
+        \hline
+    \end{tabular}
+    \label{tab:vec_csrs}
+\end{table}
+
+\ac{rvv} añade 7 \acsp{csr} definidos en la tabla \ref{tab:vec_csrs}. A continuación se describirá cada uno.
+
+\subsubsection{vtype}
+
+Este registro de solo lectura define los contenidos de los vectores mediante los parámetros descritos anteriormente,
+y solo puede ser modificado por la instrucción \texttt{vsetvl}. El primer campo, \texttt{vill}, se activa en caso de
+que se ejecute alguna instrucción ilegal. Los campos \texttt{vma} y \texttt{vta} recogen la política a aplicar a los
+elementos del vector sobre los que no se operan, a 1 en caso de ser \textit{agnostic}. Finalmente, el campo
+\texttt{vsew} muestra el tamaño de los elementos en los registros, y \texttt{vlmul} la agrupación de estos.
+La codificación se muestra en las tablas \ref{tab:vsew_cod} y \ref{tab:vlmul_cod}, respectivamente.
+
+%-----------------------------
+%
+%     VTYPE CODIFICATION
+%
+%-----------------------------
+\begin{figure}[hp]
+    \centering
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{31, 30, 8, 7, 6, 5, 3, 2, 0} \\
+
+        % Second row
+        \bitbox{1}{\rotatebox{90}{\tiny VILL}}  &
+        \bitbox{23}{RESERVADO}                  &
+        \bitbox{1}{\rotatebox{90}{\tiny VMA}}   &
+        \bitbox{1}{\rotatebox{90}{\tiny VTA}}   &
+        \bitbox{3}{\scriptsize vsew[2:0]}       &
+        \bitbox{3}{\scriptsize vlmul[2:0]}
+
+    \end{bytefield}
+    \caption{Codificación del registro \texttt{vtype}}
+\end{figure}
 
 \begin{table}[H]
     \centering
-    \caption{Codificación de datos en registros vectorizados. Adaptado de \cite{patterson_guipractica_2018}}
-    \begin{tabular}{c|cc|cc}
-        \textbf{Tipo}    & \multicolumn{2}{c|}{\textbf{Punto Flotante}} & \multicolumn{2}{c}{\textbf{Entero Signed}} \\ \hline
-        \textbf{Ancho}   & \textbf{Nombre}      & \textbf{vetype}      & \textbf{Nombre}      & \textbf{vetype}     \\
-        \textbf{8 bits}  & -                    & -                    & X8                   & 10100               \\
-        \textbf{16 bits} & F16                  & 01101                & X16                  & 10101               \\
-        \textbf{32 bits} & F32                  & 01110                & X32                  & 10110               \\
-        \textbf{64 bits} & F64                  & 01111                & X64                  & 10111               \\
+    \caption{Codificación del campo \texttt{vsew} del registro \texttt{vtype} \cite[p.~297]{andrew_waterman_risc-v_2025}}
+    \begin{tabular}{c|c}
+        \textbf{vsew[2:0]}  & \textbf{\acs{sew} (en \textit{bits})}  \\ \hline
+        \texttt{000}        & 8            \\
+        \texttt{001}        & 16           \\
+        \texttt{010}        & 32           \\
+        \texttt{011}        & 64           \\
+        \texttt{100}        & Reservado    \\
         \hline
     \end{tabular}
-    \label{tab:cod_vector}
+    \label{tab:vsew_cod}
 \end{table}
+
+\begin{table}[h]
+    \centering
+    \caption{Codificación del campo \texttt{vlmul} del registro \texttt{vtype} \cite[p.~299]{andrew_waterman_risc-v_2025}}
+    \begin{tabular}{c|c|c|c}
+        \textbf{vlmul[2:0]}  & \textbf{LMUL} & \textbf{Grupos} & \textbf{Vectores por grupo} \\ \hline
+        \texttt{100}        & Reservado    & - & -  \\
+        \texttt{101}        & 1/8    & 32 & 1       \\
+        \texttt{110}        & 1/4   & 32 & 1        \\
+        \texttt{111}        & 1/2   & 32 & 1        \\
+        \texttt{000}        & 1     & 32 & 1        \\
+        \texttt{001}        & 2     & 16 & 2        \\
+        \texttt{010}        & 4     & 8 & 4         \\
+        \texttt{011}        & 8     & 4 & 8         \\
+        \hline
+    \end{tabular}
+    \label{tab:vlmul_cod}
+\end{table}
+
+\subsubsection{vl, vlenb y vstart}
+
+Estos 3 registros usan la misma manera de codificación; un registro de \texttt{XLEN} \textit{bits} en el que se almacena el
+dato oportuno. Cabe destacar que el registro \texttt{vstart} puede ser modificado con las instrucciones \ac{csr} para
+empezar a trabajar a partir de un elemento en concreto, pero su uso determinado se destina a fallos de ejecución.
+Cuando ocurre una interrupción o una excepción, el \textit{hardware} escribe en \texttt{vstart} la posición del elemento
+en el que se produjo el evento, para una vez resuelto el incidente, reanudar la instrucción a partir de ese dato.
+Todas las instrucciones destinadas a operar con vectores ponen este registro a 0.
+
+\subsubsection{vxrm}
+
+Los 2 bits menos significativos de este registro (\texttt{vxrm[1:0]}) determinan el modo de redondeo a aplicar a los
+resultados de las operaciones, determinado por la codificación que se muestra en la tabla \ref{tab:round_cod}.
+El resto de bits deben estar a 0.
+
+\begin{table}[h]
+    \centering
+    \caption{Políticas de redondeo determinadas por el registro \texttt{vxrm}}
+    \begin{tabular}{c|c|c}
+        \textbf{vxrm[2:0]} & \textbf{Abreviación}   & \textbf{Función}                      \\ \hline
+        \texttt{00}        & \acs{rnu}              & Redondeo al más cercano hacia arriba  \\
+        \texttt{01}        & \acs{rne}              & Redondeo al par más cercano           \\
+        \texttt{10}        & \acs{rdn}              & Truncamiento                          \\
+        \texttt{11}        & \acs{rod}              & Redondeo al impar                     \\
+        \hline
+    \end{tabular}
+    \label{tab:round_cod}
+\end{table}
+
+\subsubsection{vxsat}
+
+\ac{csr} que utiliza el \textit{bit} menos significativo para indicar si ha habido saturación al hacer algún cálculo,
+es decir, si el elemento resultante excede el \ac{sew} indicado en la implementación. Cuando ocurre, el resultado es
+\textit{reemplazado por el valor representable más cercano} \cite[p~349]{andrew_waterman_risc-v_2025} y pone a 1
+\texttt{vxsat[0]}. El resto de \texttt{bits} (\texttt{vxsat[XLEN-1:1]}) deben estar a 0.
+
+\subsubsection{vcsr}
+
+Los 2 \ac{csr} descritos anteriormente pueden ser accedidos también por los campos de este registro con la codificación
+mostrada en la figura \ref{fig:vcsr}.
+
+%-----------------------------
+%
+%     VCSR CODIFICATION
+%
+%-----------------------------
+\begin{figure}[h]
+    \centering
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{31, 3, 2, 1, 0} \\
+
+        % Second row
+        \bitbox{29}{RESERVADO}                  &
+        \bitbox{2}{\tiny vlmul[2:1]}      &
+        \bitbox{1}{\rotatebox{90}{\tiny VXSAT}}
+
+    \end{bytefield}
+    \caption{Codificación del registro \texttt{vcsr}}
+    \label{fig:vcsr}
+\end{figure}
 
 \subsection{Interrupciones vectorizadas}
 Cuando hablamos de interrupciones, los procesadores en \acs{rv} saltan a una serie de tareas para ejecutarla, como se verá en la siguiente sección.
 Sin embargo, en la extensión para vectores se salta directamente “a una dirección específica de la interrupción”, evitando así leer y decodificar
 ciertos registros, lo que agiliza el manejo de interrupciones.
+
+\subsection{Abstracción del \acs{isa}}
+
+A continuación se muestra un ejemplo sencillo de instrucciones vectoriales, en el que se suman 2 vectores. Algunas de las
+muchas instrucciones de esta extensión se muestran en el apéndice \ref{ap}. Nótese que en el código \ref{lst:vec_op} no
+se han especificado las políticas a aplicar para los elementos \textit{tail} y las operaciones de enmascaramiento, por lo
+cuál por defecto se establece un comportamiento \textit{agnostic}. De la misma forma, no se agrupan los registros.
+
+\begin{lstlisting}[
+    style=miRISCV,
+    label=lst:vec_op,
+    caption={Suma de 2 vectores en \acs{rvv} en bajo nivel}
+]
+    .data
+    	vec1: .byte 1, 2, 3, 4
+    	vec2: .byte 1, 2, 3, 4
+    	# Almacena 8 bytes para guardar el resultado final
+    	result: .zero 8
+
+    main:
+    	vsetivli zero, 4, e8
+
+    	# Carga el contenido de 'vec1'
+    	la a0, vec1
+    	vle8.v v1, (a0)
+
+    	# Carga el contenido de 'vec2'
+    	la a0, vec2
+    	vle8.v v2, (a0)
+
+    	# Ejecuta la operación en 'v0'
+    	vadd.vv v0, v1, v2
+
+    	# Guarda el resultado en memoria
+    	la a0, result
+    	vse8.v v0, (a0)
+\end{lstlisting}
+
+La traducción a alto nivel del código \ref{lst:vec_op} se puede ver en el código \ref{lst:vec_op_hl}, en el que se usan
+las funciones intrínsecas de vectores en C/C++. En el apéndice \ref{ap} se muestran más funciones.
+
+\begin{lstlisting}[
+    style=cppstyle,
+    label=lst:vec_op_hl,
+    caption={Suma de 2 vectores en \acs{rvv} en alto nivel}
+]
+    #include <riscv_vector.h>
+
+    // Número de elementos con los que quiero trabajar
+    #define AVL 4
+
+    int main() {
+        // Reservo espacio en memoria para guardar el resultado
+        uint8_t result[AVL];
+
+        // Defino 2 enteros de 32 bits como arrays con 4 enteros de 8 bits
+        uint8_t vec1[AVL] = {1, 2, 3, 4};
+        uint8_t vec2[AVL] = {1, 2, 3, 4};
+
+        // Establezco vl indicando el número de
+        // elementos con los que quiero trabajar
+        size_t vl = __riscv_vsetvl_e8m1(AVL);
+        
+        // Cargo los contenidos de cada array como vectores
+        vuint8m1_t vec_num1 = __riscv_vle8_v_u8m1(vec1, vl);
+        vuint8m1_t vec_num2 = __riscv_vle8_v_u8m1(vec2, vl);
+
+        // Realizo la suma
+        vuint8m1_t vec_result = __riscv_vadd_vv_u8m1(vec_num1, vec_num2, vl);
+
+        // Guardo el resultado en memoria
+        __riscv_vse8_v_u8m1(result, vec_result, vl);
+
+        return 0;
+    }
+\end{lstlisting}
 
 \section{Arquitectura privilegiada} \label{tit:privilegio}
 Las extensiones vistas hasta ahora están disponibles a nivel de usuario, donde corre el código de aplicaciones y no se obtiene demasiado privilegio en
