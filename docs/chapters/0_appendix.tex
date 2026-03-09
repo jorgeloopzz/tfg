@@ -1,0 +1,76 @@
+\begin{appendices}
+    \chapter{Instrucciones vectoriales} \label{ap}
+
+    %-----------------------------
+    %
+    %    ASSEMBLY INSTRUCTIONS
+    %
+    %-----------------------------
+    \begin{lstlisting}[
+        style=miRISCV,
+        caption={Instrucciones vectoriales en bajo nivel}
+    ]
+# Cargas y almacenamientos vectoriales
+vle32.v    vd, (rs1), vm      # Carga de paso unitario de 32 bits
+vse32.v    vs3, (rs1), vm     # Almacenamiento de paso unitario de 32 bits
+vlse32.v   vd, (rs1), rs2, vm # Carga con salto (strided) de 32 bits
+
+# Aritmética entera vectorial
+vadd.vv    vd, vs2, vs1, vm   # Suma vector-vector
+vadd.vx    vd, vs2, rs1, vm   # Suma vector-escalar
+vwadd.vv   vd, vs2, vs1, vm   # Suma de enteros con signo con ensanchamiento
+vmacc.vv   vd, vs1, vs2, vm   # Multiplicación-suma entera, sobrescribe el sumando
+vmerge.vvm vd, vs2, vs1, v0   # vd[i] = v0.mask[i] ? vs1[i] : vs2[i]
+
+# Aritmética vectorial de coma fija
+vsadd.vv   vd, vs2, vs1, vm   # Suma saturada de enteros con signo
+vnclip.wv  vd, vs2, vs1, vm   # Recorte (clip) con signo y estrechamiento
+
+# Coma flotante vectorial
+vfadd.vv   vd, vs2, vs1, vm   # Suma en coma flotante
+vfmacc.vv  vd, vs1, vs2, vm   # Multiplicación-acumulación (FP), sobrescribe el sumando
+vfrsqrt7.v vd, vs2, vm        # Estimación recíproca de raíz cuadrada en coma flotante
+
+# Operaciones de reducción vectorial
+vredsum.vs vd, vs2, vs1, vm   # vd = sum( vs1 , vs2[*] )
+vfredmax.vs vd, vs2, vs1, vm  # Reducción de valor máximo
+
+# Instrucciones de máscara vectorial
+vmand.mm   vd, vs2, vs1       # vd.mask[i] = vs2.mask[i] && vs1.mask[i]
+vcpop.m    rd, vs2, vm        # Cuenta de población vectorial en la máscara
+vfirst.m   rd, vs2, vm        # Encuentra el primer bit a 1 de la máscara
+viota.m    vd, vs2, vm        # Iota vectorial (suma de prefijos paralela)
+    \end{lstlisting}
+
+    %-----------------------------
+    %
+    %   High-Level INSTRUCTIONS
+    %
+    %-----------------------------
+    \begin{lstlisting}[
+        style=cppstyle,
+        caption={Instrucciones vectoriales en alto nivel}
+    ]
+// Cargas y almacenamientos vectoriales
+vint32m1_t vle32_v_i32m1(const int32_t *base, size_t vl);       // Carga de paso unitario de 32 bits
+void vse32_v_i32m1(int32_t *base, vint32m1_t value, size_t vl); // Almacenamiento de 32 bits
+
+// Aritmética entera vectorial
+vint32m1_t vadd_vv_i32m1(vint32m1_t op1, vint32m1_t op2, size_t vl); // Suma vector-vector
+vint32m1_t vadd_vx_i32m1(vint32m1_t op1, int32_t op2, size_t vl);    // Suma vector-escalar
+vint32m1_t vmacc_vv_i32m1(vint32m1_t vd, vint32m1_t op1, vint32m1_t op2, size_t vl); // Multiplicación-suma, sobrescribe vd
+
+// Coma flotante vectorial
+vfloat32m1_t vfadd_vv_f32m1(vfloat32m1_t op1, vfloat32m1_t op2, size_t vl); // Suma en coma flotante
+vfloat32m1_t vfmacc_vv_f32m1(vfloat32m1_t vd, vfloat32m1_t op1, vfloat32m1_t op2, size_t vl); // Mult-acumulación FP
+
+// Operaciones de reducción vectorial
+vint32m1_t vredsum_vs_i32m1_i32m1(vint32m1_t vector, vint32m1_t scalar, size_t vl); // Reducción de suma
+vint32m1_t vfredmax_vs_f32m1_f32m1(vfloat32m1_t vector, vfloat32m1_t scalar, size_t vl); // Reducción de valor máximo
+
+// Instrucciones de máscara vectorial
+vbool32_t vmand_mm_b32(vbool32_t op1, vbool32_t op2, size_t vl); // op1 && op2 en máscaras
+long vcpop_m_b32(vbool32_t op1, size_t vl);                      // Cuenta de población vectorial
+long vfirst_m_b32(vbool32_t op1, size_t vl);                     // Encuentra el primer bit a 1 de la máscara
+    \end{lstlisting}
+\end{appendices}
