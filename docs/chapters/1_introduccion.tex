@@ -1,7 +1,56 @@
 \chapter{Introducción}
-\lipsum[2]
+
+En este capítulo
+
 \section{Estado del arte}
-\section{RISC-V}
+
+En el campo de los procesadores, la \ac{isa} es un factor importante a considerar~\cite{arm-ltd}. Mientras que existen diversas
+especificaciones \acp{isa}, hay dos que se han convertido en estándar del mercado: x86 como arquitectura \acs{cisc}  y \acs{arm}
+como arquitectura \acs{risc}. Es en este tipo de arquitecturas, donde ha surgido la especificación \acs{rv}, una \acs{isa} abierta
+que se rige bajo el concepto de especificación modular y escalable, que se ha convertido en el motor de la innovación
+para la creación de \acp{soc} optimizado para cada dominio de aplicación. En el último lustro presenta un crecimiento notable,
+con una previsión de aceptación futura por parte del mercado (figura \ref{fig:market}).
+
+\begin{figure}[hb]
+  \centering
+  \includegraphics[width=0.8\linewidth]{riscv-market.png}
+  \caption{Evolución de la penetración de \ac{rv} en distintos mercados \cite{risc-v-market}}
+  \label{fig:market}
+\end{figure}
+
+\subsection{\acsp{isa} incrementales VS \acsp{isa} modulares}
+
+La forma convencional de desarrollar un \ac{isa} a lo largo de los años consiste en incorporar de manera incremental, nuevas
+instrucciones o ``capacidades'' de la arquitectura tengan compatibilidad con las instrucciones de versiones anteriores,
+incrementando el número de instrucciones~(figura \ref{fig:ins_x86}).
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{set_instrucciones_x86.png}
+    \caption{Crecimiento del set de instrucciones para la arquitectura x86 \cite[p.~4]{patterson_guipractica_2018}}
+    \label{fig:ins_x86}
+\end{figure}
+
+En cambio, \acs{rv} es del tipo de \ac{isa} \textbf{modular}, aportando un set de instrucciones estándar con funciones
+específicas y a partir del mismo se pueden crear distintas variantes que añaden otras funcionalidades. El núcleo fundamental es
+la extensión \textbf{RV32I} para manejar enteros de 32 bits, pudiendo extenderse a 64 bits
+\footnote{El número de bits que soporte la implementación viene dado por el parámetro \textit{XLEN}.}.
+También existen otras extensiones que dan soporte a diferentes operaciones comunes:
+
+\begin{itemize}
+    \item \textbf{RV32M}: Instrucciones para Multiplicación y División
+    \item \textbf{RV32A}: Instrucciones Atómicas
+    \item \textbf{RV32F}: Instrucciones para Punto Flotante de Precisión Simple
+    \item \textbf{RV32D}: Instrucciones para Punto Flotante de Precisión Doble
+\end{itemize}
+
+Estas extensiones no son aisladas una de la otra, si no que se puede referir a un juego de instrucciones concreto que tenga soporte para
+extensiones concatenando cada una de las letras: \textbf{RV32IMAFD}.
+\footnote{El orden para nombrar las extensiones está preestablecido siguiendo un orden canónico \cite{andrew_waterman_risc-v_2025}.}.
+Este \ac{isa} en concreto se puede referenciar mediante la letra \textbf{G}.
+
+\subsection{RISC-V}
+
 \section{Objetivos}
 
 El objetivo principal de este proyecto es la creación de una plataforma \ac{fpga} basada en \acs{rv}

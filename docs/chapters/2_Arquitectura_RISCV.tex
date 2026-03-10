@@ -14,40 +14,6 @@ El objetivo de \acs{rv} es convertirse en un \ac{isa} universal \cite{patterson_
 %%%%%%%%%%%%%%%
 % NEW SECTION %
 %%%%%%%%%%%%%%%
-\section{\acsp{isa} incrementales VS \acsp{isa} modulares}
-El enfoque convencional en arquitectura de computadores es desarrollar \acp{isa} \textbf{incrementales}, estas son, las que no solo añaden
-nuevas extensiones, sino que además, tratan de mantener compatibilidad-binaria con los programas ya compilados y en formato binario de
-versiones anteriores para que sigan funcionando en procesadores recientes.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\linewidth]{set_instrucciones_x86.png}
-    \caption{Crecimiento del set de instrucciones para la arquitectura x86 \cite[p.~4]{patterson_guipractica_2018}}
-    \label{fig:ins_x86}
-\end{figure}
-
-En cambio, \acs{rv} es del tipo de \ac{isa} \textbf{modular}, aportando un set de instrucciones estándar con funciones
-específicas y a partir del mismo se pueden crear distintas variantes que añaden otras funcionalidades. El núcleo fundamental es
-la extensión \textbf{RV32I} para manejar enteros de 32 bits, pudiendo extenderse a 64 bits
-\footnote{El número de bits que soporte la implementación viene dado por el parámetro \textit{XLEN}.}.
-También existen otras extensiones que dan soporte a diferentes operaciones comunes:
-
-\begin{itemize}
-    \item \textbf{RV32M}: Instrucciones para Multiplicación y División
-    \item \textbf{RV32A}: Instrucciones Atómicas
-    \item \textbf{RV32F}: Instrucciones para Punto Flotante de Precisión Simple
-    \item \textbf{RV32D}: Instrucciones para Punto Flotante de Precisión Doble
-\end{itemize}
-
-Estas extensiones no son aisladas una de la otra, si no que se puede referir a un juego de instrucciones concreto que tenga soporte para
-extensiones concatenando cada una de las letras: \textbf{RV32IMAFD}
-\footnote{El orden para nombrar las extensiones está preestablecido siguiendo un orden canónico \cite{andrew_waterman_risc-v_2025}.}.
-Con este enfoque, existen extensiones que funcionan como una abreviación de un conjunto de las mismas; por ejemplo,
-la extensión \textbf{G} representa todos los modulos comentados hasta ahora, pudiendo renombrar \textbf{RV32IMAFD} a simplemente \textbf{RV32G}.
-
-%%%%%%%%%%%%%%%
-% NEW SECTION %
-%%%%%%%%%%%%%%%
 \section{RV32I: base para números enteros} \label{tit:rv32i}
 La tabla \ref{fig:rv32i} muestra el set de instrucciones para \textbf{RV32I}, mostrando las posibles variaciones que puede soportar cada
 instrucción entre corchetes. Las instrucciones de \ac{csr} proveen acceso fácil a registros que ayudan a medir el rendimiento de un programa
