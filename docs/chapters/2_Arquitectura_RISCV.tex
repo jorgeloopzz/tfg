@@ -16,9 +16,8 @@ El objetivo de \acs{rv} es convertirse en un \ac{isa} universal \cite{patterson_
 %%%%%%%%%%%%%%%
 \section{RV32I: base para números enteros} \label{tit:rv32i}
 La tabla \ref{fig:rv32i} muestra el set de instrucciones para \textbf{RV32I}, mostrando las posibles variaciones que puede soportar cada
-instrucción entre corchetes. Las instrucciones de \ac{csr} proveen acceso fácil a registros que ayudan a medir el rendimiento de un programa
-(tiempo, ciclos ejecutados, etc...), por otro lado, las operaciones \textit{misceláneas} coordinan accesos a dispositivos de entrada/salida y
-sincroniza el flujo de instrucciones.
+instrucción entre corchetes. Las instrucciones de \ac{csr} o \textit{misceláneas} proveen acceso fácil a registros que ayudan a medir el rendimiento de un programa
+(tiempo, ciclos ejecutados, etc...), además de coordinar el acceso a dispositivos de entrada/salida.
 
 \begin{table}[]
     \centering
@@ -194,9 +193,9 @@ que identifica el espacio de codificación de instrucciones. Luego, \texttt{rd} 
 El campo \texttt{func3} indica el tipo de dato con el que se opera, mientras que \texttt{func7} codifica el tipo de operación a realizar sobre los registros
 \texttt{rs1} y \texttt{rs2}. En algunas instrucciones alguno de estos campos puede ser omitido, ya sea porque se trabaja con valores inmediatos
 \footnote{Los campos inmediatos son extendidos en signo, siendo el bit de signo el más significativo de la instrucción.}
-o se escriba el resultado en memoria, como se hace en las instrucciones \textbf{S} (\textit{store}). En la tabla \ref{tab:format_rv32i}
-se describen los tipos de instrucciones vistos en la figura \ref{fig:format_rv32i}. Un ejemplo de como se codificaría
-una instrucción lo podemos ver en la siguiente imagen, donde se restan los valores del registro \texttt{a2} con \texttt{a1} y el resultado se almacena en \texttt{a0}.
+o se escriba el resultado en memoria. En la tabla \ref{tab:format_rv32i} se describen los tipos de instrucciones vistos en la figura \ref{fig:format_rv32i}.
+Un ejemplo de como se codifica una instrucción lo podemos ver en la siguiente imagen, donde se restan los valores del registro \texttt{a1} con \texttt{a2}
+y el resultado se almacena en \texttt{a0}.
 
 \begin{figure}[H]
     \centering
@@ -285,8 +284,9 @@ estableciendo el valor \texttt{0000001} en el campo \texttt{func7} \cite[p.~611]
 
 \subsection{Registros de RV32I}
 En la tabla \ref{tab:registros} se especifican los registros usados en la versión de 32 bits de \acs{rv}. A la misma habría que añadirle
-el registro del contador de programa (\ac{pc}), común en muchas otras arquitecturas, el cuál almacena la dirección de memoria
-de la siguiente instrucción a ejecutar.
+el registro del contador de programa \ac{pc}, común en muchas otras arquitecturas para almacenar la dirección de memoria
+de la siguiente instrucción a ejecutar. Aunque se pueden usar todos los registros de igual forma, el \ac{abi} define un uso específico
+para cada uno como se muestra en la tabla.
 
 \begin{table}[H]
     \centering
@@ -329,24 +329,8 @@ Un ejemplo de uso de estos registros lo podemos encontrar en las llamadas al sis
     ecall
 \end{lstlisting}
 
-Como se ha mencionado antes, existen muchas más opciones en las que se pueden emplear las llamadas al sistema,
-algunas ilustradas en la tabla \ref{tab:ecall}.
-
-\begin{table}[h]
-    \centering
-    \caption{Ejemplos de llamadas al sistema. Adaptado de \cite{garcia_carballeira_guireferencia_2022}}
-    \begin{tabular}{c|c|c|c}
-        \textbf{Servicio}          & \textbf{Código de llamada} & \textbf{Argumentos}                         & \textbf{Resultado} \\ \hline
-        Imprime entero             & 1                          & \texttt{a0} = entero                        &                    \\
-        Imprime \textit{float}     & 2                          & \texttt{fa0} = \textit{float}               &                    \\
-        Imprime \textit{string}    & 4                          & \texttt{a0} = dirección del \textit{string} &                    \\
-        Lee entero                 & 5                          &                                    & Entero en \texttt{a0}       \\
-        \textit{Exit}              & 10                         &                                             &                    \\
-        Imprime \textit{char}      & 11                         & \texttt{a0} = código \acs{ascii} &                    \\
-        \hline
-    \end{tabular}
-    \label{tab:ecall}
-\end{table}
+Existen muchas más opciones en las que se pueden emplear las llamadas al sistema como
+se ve en \cite{garcia_carballeira_guireferencia_2022}.
 
 \subsection{Registros de control de estado}
 Los registros vistos hasta ahora son de propósito general, usados para el flujo normal de instrucciones
@@ -412,7 +396,7 @@ muestran en la tabla \ref{tab:csrs}.
     \label{tab:csr_ins}
 \end{table}
 
-\begin{table}[hb]
+\begin{table}[h]
     \centering
     \caption{Registros de control de estado sin privilegio. Adaptado de \cite[p.~15]{andrew_waterman_risc-v_nodate}}
     \begin{tabular}{l|c|c|c|c}
@@ -494,8 +478,8 @@ Los pasos restantes se pueden entender mejor con un código en lenguaje ensambla
 
 Destacando la última línea del código anterior, nos podemos percatar del uso de una \textbf{pseudoinstrucción}. Las pseudoinstrucciones
 se podrían definir como instrucciones que simplifican otras. Por ejemplo \texttt{ret} es una reducción de '\texttt{jalr x0, x1, 0}', y como estas, existen
-muchas otras más que se clasifican en 2 tipos: pseudoinstrucciones dependientes de \texttt{x0} (Tabla \ref{tab:pseudoinstrucciones_dex0})
-y pseudoinstrucciones independientes de \texttt{x0} (Tabla \ref{tab:pseudoinstrucciones_index0}).
+muchas otras más que se clasifican en 2 tipos: dependientes (Tabla \ref{tab:pseudoinstrucciones_dex0}) e
+independientes (Tabla \ref{tab:pseudoinstrucciones_index0}) del registro \texttt{x0}.
 
 \begin{table}[H]
     \centering
@@ -1300,7 +1284,7 @@ Cabe destacar que el manejo de las interrupciones difiere entre plataformas, ya 
 Para el manejo de interrupciones conviene conocer los registros usados y los pasos a seguir para ejecutarlas.
 
 \subsubsection{Registros \ac{csr}}
-8 registros de control y estado son integrales para el manejo de excepciones en modo máquina. La codificación de cada uno se puede ver en \cite{andrew_waterman_risc-v_nodate}:
+8 registros de control y estado son integrales para el manejo de excepciones en modo máquina \cite[pp. 24-55]{andrew_waterman_risc-v_nodate}.
 
 \begin{itemize}
     \item \texttt{mstatus}. \textit{Estado de máquina}. Contiene el habilitador global de interrupciones.
@@ -1379,7 +1363,7 @@ de memoria pueden ser completamente idénticos, completamente independientes o c
 diferentes zonas de direcciones.
 
 \subsection{Memoria virtual}
-El modo supervisor proporciona un sistema de memoria virtual, igual que en ARM y x86 \cite{armstrong_isa_2019}, donde la memoria se divide en páginas de
+El modo supervisor proporciona un sistema de memoria virtual, igual que en \acs{arm} y x86 \cite{armstrong_isa_2019}, donde la memoria se divide en páginas de
 tamaño fijo (4 KiB). La mayoría de las direcciones son virtuales y deben ser traducidas para acceder a la memoria física. Esa traducción se realiza
 por medio del recorrido de un árbol conocido como la \textit{tabla de páginas}. Un nodo hoja indica si la dirección virtual está mapeada a una física,
 obteniendo información acerca de los modos de privilegio y tipos de acceso tienen permiso para acceder a la página. Si una página no está mapeada
