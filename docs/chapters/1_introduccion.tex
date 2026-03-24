@@ -49,7 +49,76 @@ extensiones concatenando cada una de las letras: \textbf{RV32IMAFD}.
 \footnote{El orden para nombrar las extensiones está preestablecido siguiendo un orden canónico \cite{andrew_waterman_risc-v_2025}.}.
 Este \ac{isa} en concreto se puede referenciar mediante la letra \textbf{G}.
 
-\subsection{RISC-V}
+\section{RISC-V}
+
+La arquitectura \acs{rv} se ha consolidado en 2025 como una infraestructura digital compartida de importancia estratégica global.
+En un panorama tecnológico que rechaza cada vez más las bases comerciales cerradas, \acs{rv} emerge como la alternativa soberana
+definitiva, permitiendo a naciones y empresas mitigar riesgos de dependencia mediante un estándar abierto, neutral y colaborativo.
+Su evolución no solo representa un hito técnico, sino un cambio de paradigma hacia la gobernanza abierta del \textit{hardware},
+situándose hoy como una base para cualquier nuevo desarrollo en computación de alto rendimiento, automoción y defensa.
+
+\subsection{Origenes y estandarización}
+
+La génesis de \acs{rv} se remonta a 2010 en la Universidad de California, Berkeley. Concebida por Krste Asanović junto a los
+estudiantes Andrew Waterman y Yunsup Lee, bajo la mentoría del pionero David Patterson, la arquitectura nació de la necesidad
+de un \ac{isa} "limpia" frente a las restricciones de las arquitecturas propietarias. El artículo seminal de 2014,
+\textit{Instruction Sets Should Be Free} \cite{Asanović:EECS-2014-146} marcó un punto de inflexión al equiparar la necesidad
+de un estándar de \textit{hardware} abierto con protocolos fundamentales como \textit{ethernet} o \acs{tcp}/\acs{ip}.
+
+La transición institucional ha sido el catalizador de su madurez comercial. La fundación de la \textit{\acs{rv} Foundation} en 2015
+fue seguida por su traslado estratégico a Suiza en 2020 para conformar \textit{\acs{rv} International} \cite{rv_switzerland},
+garantizando una gobernanza global independiente de tensiones geopolíticas. Otro hito fundamental para su estandarización
+internacional es su reconocimiento como \textbf{\textit{ISO/IEC JTC 1 PAS Submitter}} por parte del Comité Técnico Conjunto
+para tecnología de la información \cite[p. 4]{riscv_annual_report}, permitiendo que la arquitectura se integre en marcos de contratación
+pública, políticas nacionales y normativas de evaluación de conformidad al mismo nivel que tecnologías establecidas hace décadas.
+
+\subsection{Perfiles}
+
+Debido a la fragmentación arquitectónica que supone un estándar abierto, existen diversos perfiles técnicos que definen conjuntos
+consistentes de extensiones obligatorias para mercados específicos.
+
+\subsubsection{RVA23}
+
+Ratificado a finales de 2024, el perfil \textbf{RVA23} se ha convertido en el objetivo unificado para procesadores de aplicaciones
+de alto rendimiento en 2025. A diferencia de versiones anteriores donde muchas capacidades eran opcionales, \textbf{RVA23} establece
+como obligatorias las extensiones \textbf{V}, \textbf{H} y criptografía binaria \cite{riscv_rva23}. Esta estabilidad arquitectónica proporciona una base
+predecible para desarrolladores de sistemas operativos y compiladores, garantizando la portabilidad del \textit{software} en un
+ecosistema diverso.
+
+\subsubsection{RVM}
+
+Un perfil para microcontroladores cuyo objetivo es crear un entorno estandarizado y amigable para microcontroladores \acs{rv}
+embebidos \cite{rvm_github}. Aborda desafíos clave como la latencia de interrupciones y la compatibilidad con C/C++,
+promoviendo un \ac{abi} ligero, apilamiento/desapilamiento por \textit{hardware} de los contextos de interrupción y modos
+de seguridad simplificados.
+
+\subsection{Avances}
+
+En 2025, \ac{rv} se ha posicionado no solo como una alternativa a las arquitecturas comerciales, si no ya como un estándar para
+los desarrollos de la industria, tales como \ac{hpc}, \ac{ia} o la propia industria automotriz \cite{riscv_annual_report} (tabla \ref{tab:riscv_milestones})
+con especial atracción en el sector europeo, que busca conseguir una mayor soberanía digital (figura \ref{fig:riscv_europe}).
+
+\begin{table}[h]
+    \centering
+    \caption{Análisis sectorial de \ac{rv} en 2025}
+    \begin{tabular}{c|c|c}
+      \textbf{Sector}           & \textbf{Iniciativas}                        & \textbf{Hito}                    \\ \hline
+      \textbf{Automotriz}       & Infineon                                    & Seguridad funcional              \\
+      \textbf{Centros de datos} & \textit{Scaleway}                           & Arranque \acs{uefi} nativo       \\
+      \textbf{\ac{hpc}}         & DARE                                        & Escalabilidad de extensiones     \\
+      \textbf{Espacio}          & Proyectos con la \acs{nasa} y la \acs{esa}  & Soberanía de suministro          \\
+      \hline
+    \end{tabular}
+    \label{tab:riscv_milestones}
+\end{table}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{riscv_europe.png}
+    \caption*{\scriptsize Fuente: \url{https://www.youtube.com/watch?v=azIk6dGWrOU}}
+    \caption{Hoja de ruta de \acs{rv} en Europa}
+    \label{fig:riscv_europe}
+\end{figure}
 
 \section{Objetivos}
 
