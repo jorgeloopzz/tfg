@@ -1,15 +1,11 @@
 \chapter{Arquitectura \acs{rv}}
 
-El objetivo de \acs{rv} es convertirse en un \ac{isa} universal \cite{patterson_guipractica_2018}.
-
-\begin{itemize}
-    \item Debe acoplarse a todos los procesadores, desde microcontroladores hasta supercomputadores más potentes.
-    \item Debe funcionar con gran variedad de \textit{software} y lenguajes de programación populares.
-    \item Debe poder implementarse en todo tipo de tecnologías; \textit{\ac{asic}}, \textit{\ac{fpga}}, etc.
-    \item Debe ser eficiente para todo tipo de microarquitecturas; \textit{pipelines}, \textit{hardwired}, etc.
-    \item Debe permitir un alto grado de especialización para utilizarse como base en aceleradores personalizados.
-    \item El \ac{isa} base no debe cambiarse.
-\end{itemize}
+Si bien en el capítulo anterior hablamos de \acs{rv}, como una tecnología emergente haciéndose un hueco en el mercado, en este capítulo se realiza una revisión
+técnica profunda de la arquitectura y sus fundamentos operativos para proporcionar la base teórica necesaria del proyecto.
+Se exploran los diferentes formatos de instrucción, el uso de los registros de propósito general y los registros de control y estado (CSR) para la gestión del
+procesador. Asimismo, se detalla el funcionamiento de la memoria bajo el formato \textit{little-endian}, los mecanismos de excepciones e interrupciones,
+y se profundiza en las particularidades de la extensión vectorial, cuya capacidad de procesamiento paralelo es clave para el acelerador \textit{hardware}
+desarrollado en este trabajo.
 
 %%%%%%%%%%%%%%%
 % NEW SECTION %
