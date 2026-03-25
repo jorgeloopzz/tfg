@@ -14,8 +14,8 @@
  -->
 <div>
 	<picture>
-		<img src="https://img.shields.io/badge/State-In_progress-E65100?style=flat-square&logo=devbox">
-		<img src="https://img.shields.io/badge/University-ULPGC-0066A1?style=flat-square&logo=googlescholar&logoColor=ffffff">
+		<img src="https://img.shields.io/badge/In_progress-E65100?style=flat-square&logo=devbox">
+		<img src="https://img.shields.io/badge/ULPGC-0066A1?style=flat-square&logo=googlescholar&logoColor=ffffff">
 		<a href="https://codeberg.org/jorgeloopzz/tfg">
 			<img src="https://img.shields.io/badge/Mirror-144B49?style=flat-square&logo=codeberg&logoColor=ffffff">
 		</a>
