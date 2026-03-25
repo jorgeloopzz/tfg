@@ -1,7 +1,189 @@
 \chapter{Introducción}
-\lipsum[2]
+
+Este capítulo establece el contexto y la motivación de este trabajo, centrándose en la creciente necesidad de capacidad de
+cómputo eficiente para aplicaciones modernas como la \ac{ia}. Se presenta a \acs{rv} como un \ac{isa} abierto y modular que
+permite la personalización mediante extensiones, destacando especialmente su extensión vectorial. El capítulo detalla los
+objetivos del proyecto, que incluyen la integración de un acelerador \textit{hardware} optimizado en un sistema
+\ac{soc} \ac{fpga}, y describe la metodología de diseño y las herramientas empleadas para validar la implementación
+en un entorno de \textit{hardware} real.
+
 \section{Estado del arte}
+
+En el campo de los procesadores, la \ac{isa} es un factor importante a considerar~\cite{arm-ltd}. Mientras que existen diversas
+especificaciones \acp{isa}, hay dos que se han convertido en estándar del mercado: x86 como arquitectura \acs{cisc}  y \acs{arm}
+como arquitectura \acs{risc}. Es en este tipo de arquitecturas, donde ha surgido la especificación \acs{rv}, una \acs{isa} abierta
+que se rige bajo el concepto de especificación modular y escalable, que se ha convertido en el motor de la innovación
+para la creación de \acp{soc} optimizado para cada dominio de aplicación. En el último lustro presenta un crecimiento notable,
+con una previsión de aceptación futura por parte del mercado (figura \ref{fig:market}).
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{riscv-market.png}
+  \caption{Evolución de la penetración de \acs{rv} en distintos mercados \cite{risc-v-market}}
+  \label{fig:market}
+\end{figure}
+
+\subsection{\acsp{isa} incrementales VS \acsp{isa} modulares}
+
+La forma convencional de desarrollar un \ac{isa} a lo largo de los años consiste en incorporar de manera incremental, nuevas
+instrucciones o ``capacidades'' de la arquitectura tengan compatibilidad con las instrucciones de versiones anteriores,
+incrementando el número de instrucciones~(figura \ref{fig:ins_x86}).
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{set_instrucciones_x86.png}
+    \caption{Crecimiento del set de instrucciones para la arquitectura x86 \cite[p.~4]{patterson_guipractica_2018}}
+    \label{fig:ins_x86}
+\end{figure}
+
+En cambio, \acs{rv} es del tipo de \ac{isa} \textbf{modular}, aportando un set de instrucciones estándar con funciones
+específicas y a partir del mismo se pueden crear distintas variantes que añaden otras funcionalidades. El núcleo fundamental es
+la extensión \textbf{RV32I} para manejar enteros de 32 bits, pudiendo extenderse a 64 bits
+\footnote{El número de bits que soporte la implementación viene dado por el parámetro \textit{XLEN}.}.
+También existen otras extensiones que dan soporte a diferentes operaciones comunes:
+
+\begin{itemize}
+    \item \textbf{RV32M}: Instrucciones para Multiplicación y División
+    \item \textbf{RV32A}: Instrucciones Atómicas
+    \item \textbf{RV32F}: Instrucciones para Punto Flotante de Precisión Simple
+    \item \textbf{RV32D}: Instrucciones para Punto Flotante de Precisión Doble
+\end{itemize}
+
+Estas extensiones no son aisladas una de la otra, si no que se puede referir a un juego de instrucciones concreto que tenga soporte para
+extensiones concatenando cada una de las letras: \textbf{RV32IMAFD}.
+\footnote{El orden para nombrar las extensiones está preestablecido siguiendo un orden canónico \cite{andrew_waterman_risc-v_2025}.}.
+Este \ac{isa} en concreto se puede referenciar mediante la letra \textbf{G}.
+
 \section{RISC-V}
+
+La arquitectura \acs{rv} se ha consolidado en 2025 como una infraestructura digital compartida de importancia estratégica global.
+En un panorama tecnológico que rechaza cada vez más las bases comerciales cerradas, \acs{rv} emerge como la alternativa soberana
+definitiva, permitiendo a naciones y empresas mitigar riesgos de dependencia mediante un estándar abierto, neutral y colaborativo.
+Su evolución no solo representa un hito técnico, sino un cambio de paradigma hacia la gobernanza abierta del \textit{hardware},
+situándose hoy como una base para cualquier nuevo desarrollo en computación de alto rendimiento, automoción y defensa.
+
+\subsection{Origenes y estandarización}
+
+La génesis de \acs{rv} se remonta a 2010 en la Universidad de California, Berkeley. Concebida por Krste Asanović junto a los
+estudiantes Andrew Waterman y Yunsup Lee, bajo la mentoría del pionero David Patterson, la arquitectura nació de la necesidad
+de un \ac{isa} "limpia" frente a las restricciones de las arquitecturas propietarias. El artículo seminal de 2014,
+\textit{Instruction Sets Should Be Free} \cite{Asanović:EECS-2014-146} marcó un punto de inflexión al equiparar la necesidad
+de un estándar de \textit{hardware} abierto con protocolos fundamentales como \textit{ethernet} o \acs{tcp}/\acs{ip}.
+
+La transición institucional ha sido el catalizador de su madurez comercial. La fundación de la \textit{\acs{rv} Foundation} en 2015
+fue seguida por su traslado estratégico a Suiza en 2020 para conformar \textit{\acs{rv} International} \cite{rv_switzerland},
+garantizando una gobernanza global independiente de tensiones geopolíticas. Otro hito fundamental para su estandarización
+internacional es su reconocimiento como \textbf{\textit{ISO/IEC JTC 1 PAS Submitter}} por parte del Comité Técnico Conjunto
+para tecnología de la información \cite[p. 4]{riscv_annual_report}, permitiendo que la arquitectura se integre en marcos de contratación
+pública, políticas nacionales y normativas de evaluación de conformidad al mismo nivel que tecnologías establecidas hace décadas.
+
+\subsection{Perfiles}
+
+Debido a la fragmentación arquitectónica que supone un estándar abierto, existen diversos perfiles técnicos que definen conjuntos
+consistentes de extensiones obligatorias para mercados específicos.
+
+\subsubsection{RVA23}
+
+Ratificado a finales de 2024, el perfil \textbf{RVA23} se ha convertido en el objetivo unificado para procesadores de aplicaciones
+de alto rendimiento en 2025. A diferencia de versiones anteriores donde muchas capacidades eran opcionales, \textbf{RVA23} establece
+como obligatorias las extensiones \textbf{V}, \textbf{H} y criptografía binaria \cite{riscv_rva23}. Esta estabilidad arquitectónica proporciona una base
+predecible para desarrolladores de sistemas operativos y compiladores, garantizando la portabilidad del \textit{software} en un
+ecosistema diverso.
+
+\subsubsection{RVM}
+
+Un perfil para microcontroladores cuyo objetivo es crear un entorno estandarizado y amigable para microcontroladores \acs{rv}
+embebidos \cite{rvm_github}. Aborda desafíos clave como la latencia de interrupciones y la compatibilidad con C/C++,
+promoviendo un \ac{abi} ligero, apilamiento/desapilamiento por \textit{hardware} de los contextos de interrupción y modos
+de seguridad simplificados.
+
+\subsection{Avances}
+
+En 2025, \ac{rv} se ha posicionado no solo como una alternativa a las arquitecturas comerciales, si no ya como un estándar para
+los desarrollos de la industria, tales como \ac{hpc}, \ac{ia} o la propia industria automotriz \cite{riscv_annual_report} (tabla \ref{tab:riscv_milestones})
+con especial atracción en el sector europeo, que busca conseguir una mayor soberanía digital (figura \ref{fig:riscv_europe}).
+
+\begin{table}[h]
+    \centering
+    \caption{Análisis sectorial de \ac{rv} en 2025}
+    \begin{tabular}{c|c|c}
+      \textbf{Sector}           & \textbf{Iniciativas}                        & \textbf{Hito}                    \\ \hline
+      \textbf{Automotriz}       & Infineon                                    & Seguridad funcional              \\
+      \textbf{Centros de datos} & \textit{Scaleway}                           & Arranque \acs{uefi} nativo       \\
+      \textbf{\ac{hpc}}         & DARE                                        & Escalabilidad de extensiones     \\
+      \textbf{Espacio}          & Proyectos con la \acs{nasa} y la \acs{esa}  & Soberanía de suministro          \\
+      \hline
+    \end{tabular}
+    \label{tab:riscv_milestones}
+\end{table}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{riscv_europe.png}
+    \caption*{\scriptsize Fuente: \url{https://www.youtube.com/watch?v=azIk6dGWrOU}}
+    \caption{Hoja de ruta de \acs{rv} en Europa}
+    \label{fig:riscv_europe}
+\end{figure}
+
+\subsection{Ecosistema \textit{software}}
+La organización \acs{rv} dispone de un listado que agrupa los proyectos más importantes del ecosistema \cite{riscv-ecosystem}, proporcionando una idea general del estado actual
+del \textit{software} para esta arquitectura. A continuación, se muestra dicho listado con algunas incorporaciones adicionales.
+
+\subsubsection{\textit{Toolchains}}
+
+\begin{itemize}
+    \item \textit{Binutils}. Colección de herramientas de parte de \ac{gnu} (ensamblador, enlazador, objdump, etc). Tiene soporte completo
+    \textit{upstream} desde la versión 2.28, lanzada en 2017, implementa las extensiones base \textbf{G} y \textbf{C} para 32 y 64 bits.
+    \item \textit{\ac{gcc}}. Compilador que tiene \textit{frontends} para diversos lenguajes de alto nivel y sys bibliotecas estándar. Tiene soporte
+    completo para las \acp{isa} estándar e integró soporte para \acs{rv} a partir de la versión 7.1 (2017).
+    \item \textit{\ac{gnu}}. Depurador del proyecto \ac{gnu}, con soporte básico para \ac{rv} a partir de la versión 8.3 (2019).
+    \item \textit{\ac{glibc}}. Biblioteca estándar de C utilizada en diversos sistemas Unix para mediar en las llamadas al sistema y funciones comunes de C.
+    La arquitectura \ac{rv} fue añadida en \ac{glibc} en la versión 2.27 (2018), con soporte para los \acsp{abi} ilp32, ilp32d, lp64 y lp64d.
+    \item \textit{\ac{llvm}}. Infraestructura que provee un conjunto de herramientas y bibliotecas para construir compiladores, depuradores y otras
+    herramientas \textit{software}. En la actualidad integra soporte completo para \ac{rv} y de forma experimental desde \ac{llvm} 9.0 (2019).
+\end{itemize}
+
+\subsubsection{Sistemas operativos}
+
+\begin{itemize}
+    \item \textit{FreeBSD}. \ac{os} basado en Unix derivado de \ac{bsd}. A partir de la versión 13.0 (2021), \ac{rv} pasa a \textit{Tier-2}, teniendo así soporte oficial
+    con menor nivel de garantía que las arquitecturas \textit{Tier-1}. Previamente pertenecía al \textit{Tier-3}, experimental.
+    \item \textit{Linux}. Es un \textit{kernel} de \ac{os} tipo Unix con soporte desde 2017 con la versión 4.15, con soporte para 32 y 64 bits.
+    Además, varias distribuciones como Debian o OpenSUSE tienen versiones oficiales para \ac{rv}.
+    \item \textit{OpenBSD}. \ac{os} basado en Unix de la familia \ac{bsd} enfocado en la seguridad y simplicidad. Dispone de una versión oficial para \ac{rv}
+    de 64 bits desde la versión 7.3.
+\end{itemize}
+
+\subsubsection{Emuladores y simuladores}
+
+\begin{itemize}
+    \item \textit{QEMU}. Es un emulador y virtualizador genérico que permite ejecutar \textit{software} y sistemas operativos diseñados para una arquitectura diferente
+    de la del \textit{hardware} anfitrión. El soporte completo para la arquitectura \acs{rv} fue introducido en la versión 2.12 publicada en 2018.
+    \item \textit{Spike}. El simulador oficial de \acs{rv} actúa como modelo de referencia (\textit{golden model}) para la arquitectura. Es capaz de reproducir el
+    comportamiento de uno o varios núcleos a nivel de instrucciones. Puede funcionar en modo \textit{full-system}, simulando un sistema completo con memoria y dispositivos simples,
+    o en modo \textit{proxy}, en el cual las llamadas al sistema operativo son gestionadas por el \textit{host}.
+    \item \textit{Creator}. Simulador web creado por miembros de la Universidad Carlos III de Madrid que permite programar en el ensamblador de la arquitectura.
+    Proporciona una interfaz en la que se puede visualizar los valores de los registros en cada momento de la simulación, así como las instrucciones a ejecutar,
+    etiquetas, ciclos de reloj usados, etc, y tiene soporte para las extensiones I, M, F y D.
+    \item \textit{Ripes}. Un simulador parecido a \textit{Creator} por su capacidad de modificar el lenguaje máquina de \acs{rv}, añadiendo una interfaz gráfica que
+    permite visualizar la arquitectura del procesador, pudiendo elegir distintas opciones con cierto número de etapas, a la vez que otras estadísticas relacionadas con el
+    rendimiento de la \ac{cpu} como número de ciclos, \ac{cpi}, \ac{ipc}, etc.
+\end{itemize}
+
+\subsubsection{Entornos de ejecución de ejecución de lenguajes}
+
+La multitud de entornos de ejecución tienen soporte, entre ellos: Dart, GHC, Go, OpenJDK, PHP, Rust, V7 y .Net.
+
+\subsubsection{Herramientas}
+
+\begin{itemize}
+    \item \textit{\ac{ocd}}. Herramienta de código abierto para la depuración y programación de microcontroladores y \acp{soc} a bajo nivel mediante interfaces
+    \ac{jtag}, \ac{swd}, etc. Es común su utilización junto a \ac{gdb} y adaptadores de interfaz para la de \acp{cpu} empotradas. Soporte de forma oficial la arquitectura e
+    implementa su estándar de depuración.
+    \item \textit{Valgrind}. Conjunto de herramientas de análisis dinámico de programas, que incluye mecanismos para la detección de errores en memoria y multitud de
+    otros errores que pueden surgir durante el desarrollo de programas, en tiempo de ejecución. Integró la compatibilidad con \ac{rv} en 2025.
+\end{itemize}
+
 \section{Objetivos}
 
 El objetivo principal de este proyecto es la creación de una plataforma \ac{fpga} basada en \acs{rv}
@@ -16,11 +198,26 @@ de investigación OASIS-HARMONIE \cite{oasis}. Los objetivos operativos del proy
   sirviendo como referencia funcional y de rendimiento.
   \item[O3.] Implementar una plataforma hardware basada en \acs{rv} que incluye un acelerador \textit{hardware}
   vectorial como \ac{ip}.
-  \item[O4.] Integración de la apliación en la plataforma, optimizando la comunicación \\
+  \item[O4.] Integración de la aplicación en la plataforma, optimizando la comunicación \\
   \textit{hardware}/\textit{software}.
   \item[O5.] Validar funcionalmente el sistema completo, aportando métricas de rendimiento, área ocupada y consumo energético.
   \item[O6.] Documentar el proceso de diseño y los resultados, elaborando la memoria final del TFG y presentación para su defensa.
 \end{itemize}
 
 \section{Peticionario}
+
+El presente TFG surge a propuesta del \ac{iuma}, entidad pertenenciente a la \acs{ulpgc} referente en la investigación
+y desarrollo de sistemas integrados y microelectrónica. El interés del instituto radica en la exploración de
+arquitecturas abiertas y escalables basadas en el estándar \acs{rv}, alineándose con las tendencias actuales de
+soberanía tecnológica y personalización de \textit{hardware}. En este contexto, el IUMA busca fortalecer sus líneas
+de investigación en sistemas embebidos de alta eficiencia, identificando la necesidad de desarrollar soluciones que
+optimicen el procesamiento de datos masivos mediante el uso de extensiones vectoriales.
+
+Para la ejecución de este proyecto, el alumno contará con la supervisión directa del Dr. Pedro Pérez Carballo,
+cuya dirección técnica asegura el alineamiento del trabajo con los estándares de excelencia investigadora del
+instituto. Bajo esta tutela, el trabajo se orienta a la obtención de una plataforma validada que permita evaluar
+mejoras en la eficiencia energética y la capacidad de cómputo paralelo. De este modo, el peticionario busca consolidar
+herramientas y conocimientos técnicos que sean aplicables a futuros desarrollos en ámbitos como el procesamiento de
+señal y la \ac{ia}.
+
 \section{Organización de la memoria}
