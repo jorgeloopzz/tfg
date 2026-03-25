@@ -48,4 +48,4 @@ tfg							- Project home folder
  -->
 # :page_facing_up: License
 
-Te content of this project itself is licensed under the [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) license.
+The content of this project itself is licensed under the [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) license.
