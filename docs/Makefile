@@ -1,4 +1,4 @@
-clear: index.tex
+clean: index.tex
 	rm chapters/*.aux
 	mv $< ../
 	rm index*
