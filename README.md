@@ -48,4 +48,6 @@ tfg							- Project home folder
  -->
 # :page_facing_up: License
 
-The content of this project itself is licensed under the [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) license.
+The content of this project itself is licensed under the [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/), although different licenses are applied for different parts of the project as specified below.
+
+- [LaTeX Project Public License](https://git.iuma.ulpgc.es:8300/jlviera/tfg/-/blob/main/docs/LICENSE): for LaTeX source code
