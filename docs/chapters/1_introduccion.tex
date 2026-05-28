@@ -158,18 +158,18 @@ del \textit{software} para esta arquitectura. A continuación, se muestra dicho 
 
 \begin{itemize}
     \item \textit{QEMU}. Es un emulador y virtualizador genérico que permite ejecutar \textit{software} y sistemas operativos diseñados para una arquitectura diferente
-    de la del \textit{hardware} anfitrión. El soporte completo para la arquitectura \acs{rv} fue introducido en la versión 2.12 publicada en 2018.
+    de la del \textit{hardware} anfitrión. El soporte completo para la arquitectura \acs{rv} fue introducido en la versión 2.12 publicada en 2018~\cite{qemu}.
     \item \textit{Spike}. El simulador oficial de \acs{rv} actúa como modelo de referencia (\textit{golden model}) para la arquitectura. Es capaz de reproducir el
     comportamiento de uno o varios núcleos a nivel de instrucciones. Puede funcionar en modo \textit{full-system}, simulando un sistema completo con memoria y dispositivos simples,
-    o en modo \textit{proxy}, en el cual las llamadas al sistema operativo son gestionadas por el \textit{host}.
+    o en modo \textit{proxy}, en el cual las llamadas al sistema operativo son gestionadas por el \textit{host}~\cite{spike}.
     \item \textit{Creator}. Simulador web creado por miembros de la Universidad Carlos III de Madrid que permite programar en el ensamblador de la arquitectura.
     Proporciona una interfaz en la que se puede visualizar los valores de los registros en cada momento de la simulación, así como las instrucciones a ejecutar,
-    etiquetas, ciclos de reloj usados, etc, y tiene soporte para las extensiones I, M, F y D.
+    etiquetas, ciclos de reloj usados, etc, y tiene soporte para las extensiones I, M, F y D~\cite{creator}.
     \item \textit{Ripes}. Un simulador parecido a \textit{Creator} por su capacidad de modificar el lenguaje máquina de \acs{rv}, añadiendo una interfaz gráfica que
     permite visualizar la arquitectura del procesador, pudiendo elegir distintas opciones con cierto número de etapas, a la vez que otras estadísticas relacionadas con el
-    rendimiento de la \ac{cpu} como número de ciclos, \ac{cpi}, \ac{ipc}, etc.
+    rendimiento de la \ac{cpu} como número de ciclos, \ac{cpi}, \ac{ipc}, etc~\cite{Ripes}.
     \item \textit{Gem5}. Es una plataforma modular configurada en Python para la investigación en arquitectura de sistemas electrónicos, que abarca tanto la arquitectura a nivel
-    de sistema como la microarquitectura de procesadores.
+    de sistema como la microarquitectura de procesadores~\cite{gem5}.
 \end{itemize}
 
 \subsubsection{Entornos de ejecución de ejecución de lenguajes}
