@@ -826,10 +826,9 @@ con vectores, a estos simplemente se le añaden los registros vectoriales que ac
 \subsection{\ac{rvv}}
 
 De manera similar que x86 y \acs{arm}, \acs{rv} introduce su propia extensión vectorial pudiendo definir el ancho de los registros
-hasta 8192 \textit{bytes} (65536 \textit{bits}). El motivo por el que se permite una capacidad bastante superior es que \ac{rvv}
-desacopla el código con la anchura de los registros. Mientras que x86 adapta las instrucciones vectoriales dependiendo si la
-capacidad de los registros es de 128 o 256 \textit{bits}, las instrucciones de \ac{rvv} funcionarán igual para 64 o 65536 \textit{bits},
-permitiendo que un mismo binario se ejecute con eficiencia tanto en un microcontrolador de bajo consumo como en un supercomputador.
+hasta 8192 \textit{bytes} (65536 \textit{bits}). El motivo por el que se permite una capacidad bastante superior es porque \ac{rvv}
+es \textit{Vector-Length Agnostic}, permitiendo especificar el número de valores que se van a computar en un registro
+en tiempo de ejecución, mientras que en las otras \acp{isa} ese número es fijo, y debe ser declarado antes de una implementación.
 La extensión vectorial de \acs{rv} añade 32 registros vectoriales (\texttt{v0} ... \texttt{v31}) definidos por 2 parámetros:
 
 \begin{itemize}
@@ -878,11 +877,12 @@ en el siguiente fragmento de código:
             vset{i}vl{i} rd, rs1, SEW, LMUL, t{a}{u}, m{a}{u}
 \end{lstlisting}
 
-LLegados a este punto es importante aclarar 2 conceptos que suelen llegar a confundirse con facilidad. La instrucción \texttt{vsetvl}
-establece el número de elementos que los registros pueden operar a la vez (en la industria se conoce a este número como \texttt{VLMAX}),
-mientras que \texttt{vl} es el número de datos que finalmente se van a computar. Es importante destacar esta diferencia porque si
-en una implementación tenemos capacidad para operar con 16 elementos, es posible que a lo mejor querramos trabajar solo con 6,
-siendo este el valor que finalmente se establezca en \texttt{vl}. \texttt{VLMAX} se calcula mediante la siguiente fórmula:
+LLegados a este punto es importante aclarar 2 conceptos que son confundidos fácilmente. La instrucción \texttt{vsetvl}
+establece el número de elementos que los registros operan a la vez, indicando esa cantidad en el registro \texttt{vl},
+mientras que \texttt{VLMAX} es el número total de elementos que se pueden computar. Es importante destacar esta diferencia porque si
+en una implementación tenemos capacidad para operar con 16 elementos, es posible que necesitemos trabajar solo con 4,
+ahorrándonos así cálculos superficiales. Cabe destacar que \texttt{VLMAX} es solamente un parámetro obtenido por el procesador
+siguiendo la siguiente fórmula:
 
 \[ VLMAX\left( LMUL, SEW \right)=\frac{\left( VLEN \ast LMUL \right)}{SEW} \]
 
