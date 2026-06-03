@@ -905,6 +905,11 @@ Un ejemplo de configuración de los registros vectoriales lo podemos ver en la f
     \label{fig:reg_vec_conf}
 \end{figure}
 
+De esa misma imagen se aprecia, para el primer caso, un \texttt{\ac{sew}} de 16 \textit{bits} sin agrupación de registros
+(\texttt{LMUL=1}), por lo tanto, el registro el número \textbf{máximo} de elementos en un vector puede ser de hasta 8.
+Sin embargo, la cantidad de elementos que finalmente se van a computar (\texttt{vl}) es de 6. Tal y como se comentó
+anteriormente, este valor se modifica dinámicamente en tiempo de ejecución.
+
 \subsubsection{Elementos \textit{tail} y operaciones de enmascaramiento}
 
 Tal y como muestra la figura \ref{fig:reg_vec_conf}, se puede dar el caso en el que valores guardados dentro de los registros
