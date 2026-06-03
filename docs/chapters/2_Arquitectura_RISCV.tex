@@ -852,8 +852,8 @@ La extensión vectorial de \acs{rv} añade 32 registros vectoriales (\texttt{v0}
 
 Con esto, lo primero para empezar una implementación con \ac{rvv} es configurar los registros mediante la instrucción
 \texttt{vsetvl} vista en la tabla \ref{fig:rv32v}. Con ella queda definido el número de datos con el que los registros
-van a operar finalmente, definido por el \ac{csr} \texttt{vl}. Una explicación más detallada la podemos ver
-en el siguiente fragmento de código:
+van a operar finalmente, definido por el \ac{csr} \texttt{vl}. Una explicación más detallada la podemos ver en el código
+\ref{cod:vsetvl}.
 
 \begin{lstlisting}[
     style=miRISCV,
