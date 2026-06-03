@@ -160,7 +160,7 @@ del \textit{software} para esta arquitectura. A continuación, se muestra dicho 
     \item \textit{QEMU}. Es un emulador y virtualizador genérico que permite ejecutar \textit{software} y sistemas operativos diseñados para una arquitectura diferente
     de la del \textit{hardware} anfitrión (o \textit{host}). Actuando como emulador, aplica el método de traducción binaria, donde, mediante \textit{software}, las instrucciones
     de la máquina emulada (\textit{guest}) son traducidas a las equivalentes del \textit{host} (figura \ref{fig:qemu_emulator}), mientras que en modo virtualizador, trabaja conjuntamente con
-    el hipervisor \ac{kvm} para virtualizar un sistema completo (figura \ref{fig:qemu_virt}). El soporte completo para la arquitectura \acs{rv} fue introducido en la versión
+    el hipervisor \ac{kvm} para virtualizar un sistema completo (figura \ref{fig:qemu_virt}) \cite[pp.~33-34]{qemu-kvm}. El soporte completo para la arquitectura \acs{rv} fue introducido en la versión
     2.12 publicada en 2018~\cite{qemu}.
     \item \textit{Spike}. El simulador oficial de \acs{rv} actúa como modelo de referencia (\textit{golden model}) para la arquitectura. Es capaz de reproducir el
     comportamiento de uno o varios núcleos a nivel de instrucciones. Puede funcionar en modo \textit{full-system}, simulando un sistema completo con memoria y dispositivos simples,
@@ -178,14 +178,14 @@ del \textit{software} para esta arquitectura. A continuación, se muestra dicho 
 \begin{figure}[h]
     \centering
     \includegraphics[width=0.2\linewidth]{qemu-emulator.png}
-    \caption{Arquitectura de QEMU como emulador \cite{qemu-kvm}}
+    \caption{Arquitectura de QEMU como emulador \cite[p.~33]{qemu-kvm}}
     \label{fig:qemu_emulator}
 \end{figure}
 
 \begin{figure}[h]
     \centering
     \includegraphics[width=0.7\linewidth]{qemu-virt.png}
-    \caption{Arquitectura de QEMU como virtualizador \cite{qemu-kvm}}
+    \caption{Arquitectura de QEMU como virtualizador \cite[p.~34]{qemu-kvm}}
     \label{fig:qemu_virt}
 \end{figure}
 
