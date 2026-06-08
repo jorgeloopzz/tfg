@@ -12,8 +12,8 @@ en un entorno de \textit{hardware} real.
 En el campo de los procesadores, la \ac{isa} es un factor importante a considerar~\cite{arm-ltd}. Mientras que existen diversas
 especificaciones \acp{isa}, hay dos que se han convertido en estándar del mercado: x86 como arquitectura \acs{cisc}  y \acs{arm}
 como arquitectura \acs{risc}. Es en este tipo de arquitecturas, donde ha surgido la especificación \acs{rv}, una \acs{isa} abierta
-que se rige bajo el concepto de especificación modular y escalable, que se ha convertido en el motor de la innovación
-para la creación de \acp{soc} optimizado para cada dominio de aplicación. En el último lustro presenta un crecimiento notable,
+que se rige bajo el concepto de especificación modular y escalable, la cual se ha convertido en el motor de la innovación
+para la creación de \acp{soc} optimizados para cada dominio de aplicación. En el último lustro presenta un crecimiento notable,
 con una previsión de aceptación futura por parte del mercado (figura \ref{fig:market}).
 
 \begin{figure}[h]
@@ -25,9 +25,9 @@ con una previsión de aceptación futura por parte del mercado (figura \ref{fig:
 
 \subsection{\acsp{isa} incrementales VS \acsp{isa} modulares}
 
-La forma convencional de desarrollar un \ac{isa} a lo largo de los años consiste en incorporar de manera incremental, nuevas
-instrucciones o ``capacidades'' de la arquitectura tengan compatibilidad con las instrucciones de versiones anteriores,
-incrementando el número de instrucciones~(figura \ref{fig:ins_x86}).
+La forma convencional de desarrollar un \ac{isa} a lo largo de los años consiste en incorporar de manera incremental nuevas
+instrucciones o ``capacidades'' de la arquitectura que tengan compatibilidad con las instrucciones de versiones anteriores,
+incrementando significativamente el \ac{isa}~(figura \ref{fig:ins_x86}).
 
 \begin{figure}[h]
     \centering
@@ -37,10 +37,10 @@ incrementando el número de instrucciones~(figura \ref{fig:ins_x86}).
 \end{figure}
 
 En cambio, \acs{rv} es del tipo de \ac{isa} \textbf{modular}, aportando un set de instrucciones estándar con funciones
-específicas y a partir del mismo se pueden crear distintas variantes que añaden otras funcionalidades. El núcleo fundamental es
+específicas, y a partir del mismo, se crean distintas variantes que añaden otras funcionalidades. El núcleo fundamental es
 la extensión \textbf{RV32I} para manejar enteros de 32 bits, pudiendo extenderse a 64 bits
-\footnote{El número de bits que soporte la implementación viene dado por el parámetro \textit{XLEN}.}.
-También existen otras extensiones que dan soporte a diferentes operaciones comunes:
+\footnote{El número de \textit{bits} que soporte la implementación viene dado por el parámetro \textit{XLEN}.}.
+También existen otros módulos que dan soporte a diferentes operaciones comunes:
 
 \begin{itemize}
     \item \textbf{RV32M}: Instrucciones para Multiplicación y División
@@ -50,7 +50,7 @@ También existen otras extensiones que dan soporte a diferentes operaciones comu
 \end{itemize}
 
 Estas extensiones no son aisladas una de la otra, si no que se puede referir a un juego de instrucciones concreto que tenga soporte para
-extensiones concatenando cada una de las letras: \textbf{RV32IMAFD}.
+distintas operaciones concatenando cada una de las letras: \textbf{RV32IMAFD}.
 \footnote{El orden para nombrar las extensiones está preestablecido siguiendo un orden canónico \cite{andrew_waterman_risc-v_2025}.}.
 Este \ac{isa} en concreto se puede referenciar mediante la letra \textbf{G}.
 
@@ -64,9 +64,9 @@ situándose hoy como una base para cualquier nuevo desarrollo en computación de
 
 \subsection{Origenes y estandarización}
 
-La génesis de \acs{rv} se remonta a 2010 en la Universidad de California, Berkeley. Concebida por Krste Asanović junto a los
-estudiantes Andrew Waterman y Yunsup Lee, bajo la mentoría del pionero David Patterson, la arquitectura nació de la necesidad
-de un \ac{isa} "limpia" frente a las restricciones de las arquitecturas propietarias. El artículo seminal de 2014,
+Los orígenes de \acs{rv} se remontan a 2010 en la Universidad de California, Berkeley. Concebida por Krste Asanović junto a los
+estudiantes Andrew Waterman y Yunsup Lee, bajo la mentoría de David Patterson, la arquitectura nació de la necesidad
+de una \ac{isa} "limpia" frente a las restricciones de las arquitecturas propietarias. El artículo seminal de 2014,
 \textit{Instruction Sets Should Be Free} \cite{Asanović:EECS-2014-146} marcó un punto de inflexión al equiparar la necesidad
 de un estándar de \textit{hardware} abierto con protocolos fundamentales como \textit{ethernet} o \acs{tcp}/\acs{ip}.
 
@@ -86,7 +86,7 @@ consistentes de extensiones obligatorias para mercados específicos.
 
 Ratificado a finales de 2024, el perfil \textbf{RVA23} se ha convertido en el objetivo unificado para procesadores de aplicaciones
 de alto rendimiento en 2025. A diferencia de versiones anteriores donde muchas capacidades eran opcionales, \textbf{RVA23} establece
-como obligatorias las extensiones \textbf{V}, \textbf{H} y criptografía binaria \cite{riscv_rva23}. Esta estabilidad arquitectónica proporciona una base
+como obligatorias las extensiones \textbf{V}, \textbf{H} y criptografía binaria \cite{riscv_rva23}. Esta estabilidad proporciona una base
 predecible para desarrolladores de sistemas operativos y compiladores, garantizando la portabilidad del \textit{software} en un
 ecosistema diverso.
 
