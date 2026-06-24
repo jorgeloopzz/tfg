@@ -126,6 +126,57 @@ La organización \acs{rv} dispone de un listado que agrupa los proyectos más im
     \item \textit{Valgrind}. Conjunto de herramientas de análisis dinámico de programas, que incluye mecanismos para la detección de errores en memoria y multitud de otros errores que pueden surgir durante el desarrollo de programas, en tiempo de ejecución. Integró la compatibilidad con \ac{rv} en 2025.
 \end{itemize}
 
+\section{Elementos finitos}
+
+El \textbf{\ac{mef}} es una técnica numérica utilizada para obtener soluciones aproximadas de problemas físicos y de ingeniería que, por su geometría, materiales, cargas o condiciones de contorno, resultan difíciles o imposibles de resolver mediante expresiones analíticas cerradas. Su aplicación es habitual en problemas estructurales, térmicos, electromagnéticos y de dinámica de fluidos, donde las ecuaciones diferenciales que gobiernan el fenómeno deben resolverse de forma aproximada mediante métodos computacionales~\cite{elamin2023fem,efficientengineer_fem}.
+
+La idea principal del \ac{mef} se basa en la \textbf{discretización} del dominio físico. En lugar de estudiar un cuerpo continuo como una única entidad, se divide en un número finito de regiones más simples llamadas elementos. Estos elementos se conectan entre sí mediante puntos denominados nodos, y el conjunto completo de elementos y nodos forma la malla (figura \ref{fig:fem-example}). Dependiendo del tipo de problema, los elementos pueden ser unidimensionales, como barras o vigas; bidimensionales, como triángulos y cuadriláteros; o tridimensionales, como tetraedros y hexaedros.
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[c]{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.9\linewidth]{viga-no_discretizada.png}
+        \caption{Modelo sin discretizar}
+    \end{subfigure}% Horizontal alignment
+    \begin{subfigure}[c]{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.9\linewidth]{viga-discretizada.png}
+        \caption{Modelo discretizado}
+    \end{subfigure}
+    \caption{Comparación entre el modelo continuo y discretizado mediante \acs{mef}~\cite{efficientengineer_fem}}
+    \label{fig:fem-example}
+\end{figure}
+
+Desde el punto de vista conceptual, el método puede entenderse mediante una analogía con un muelle. En un muelle lineal, la fuerza aplicada se relaciona con la rigidez y el desplazamiento. En el \ac{mef}, cada elemento de la malla posee una cierta rigidez frente a la deformación, y el comportamiento global del sistema se obtiene ensamblando la contribución de todos los elementos. La relación matricial básica puede escribirse como:
+
+\[ \mathbf{F} = \mathbf{K} \mathbf{u} \]
+
+donde $\mathbf{F}$ representa el vector de fuerzas y momentos aplicados en los nodos, $\mathbf{K}$ es la matriz de rigidez global del sistema y $\mathbf{u}$ es el vector de desplazamientos nodales desconocidos. El problema numérico consiste, por tanto, en calcular los desplazamientos nodales a partir de las cargas aplicadas, las propiedades del material y las restricciones impuestas por las condiciones de contorno.
+
+Para construir la matriz global, primero se calcula la matriz de rigidez de cada elemento. Posteriormente, todas las matrices elementales se ensamblan de acuerdo con la conectividad entre nodos. En un caso unidimensional sencillo, la matriz elemental puede expresarse como:
+
+\[
+    \mathbf{K}_e =
+    \frac{1}{\Delta x}
+    \begin{bmatrix}
+        1 & -1 \\
+        -1 & 1
+    \end{bmatrix}
+\]
+
+Esta matriz representa cómo un elemento individual responde ante desplazamientos en sus nodos. En un modelo real, este proceso se repite para un gran número de elementos, generando un sistema algebraico de gran tamaño. De forma teórica podría escribirse:
+
+\[ \mathbf{u} = \mathbf{K}^{-1}\mathbf{F} \]
+
+Una característica importante del \ac{mef} es que la matriz global resultante suele ser dispersa. Esto significa que contiene un gran número de ceros, ya que cada nodo solo está conectado directamente con los nodos de los elementos vecinos~\cite{efficientengineer_fem}. En problemas elásticos lineales, además, la matriz suele ser simétrica y presentar una estructura en banda. Estas propiedades permiten utilizar algoritmos optimizados, como métodos iterativos tipo gradiente conjugado, reduciendo el coste computacional de la simulación.
+
+En el caso de problemas estructurales, una vez calculados los desplazamientos nodales, pueden obtenerse magnitudes derivadas como deformaciones, tensiones y esfuerzos internos.Además, existen variantes del método. como \ac{mfem}, que introduce varias variables independientes en la formulación, permitiendo calcular simultáneamente distintas magnitudes físicas, lo que resulta especialmente útil en determinados problemas de flujo~\cite{elamin2023fem}.
+
+Desde el punto de vista de este trabajo, el \ac{mef} es especialmente relevante porque genera cargas computacionales intensivas basadas en operaciones sobre matrices y vectores. La resolución de grandes sistemas lineales, el ensamblado de matrices y el tratamiento de mallas con muchos grados de libertad son tareas que pueden beneficiarse de arquitecturas con paralelismo y procesamiento vectorial. Por ello, el \ac{mef} constituye un ejemplo representativo donde el rendimiento del sistema de cómputo tiene un impacto directo en el tiempo de simulación.
+
+Finalmente, cabe mencionar a \ac{nafems}, organización internacional sin ánimo de lucro dedicada a la comunidad de modelado, análisis y simulación en ingeniería que promueve buenas prácticas, formación, publicaciones y actividades profesionales relacionadas con técnicas de simulación numérica como el \ac{mef}~\cite{nafem}. Su existencia refleja la importancia industrial de estas herramientas y la necesidad de verificar, validar e interpretar correctamente los resultados obtenidos mediante simulación.
+
 \section{Objetivos}
 El objetivo principal de este proyecto es la creación de una plataforma \ac{fpga} basada en \acs{rv} con soporte a extensiones para procesamiento masivo de datos organizados en matrices de datos. Para ello se considera la utilización de extensiones vectoriales, y otras de interés, que permitan incrementar las prestaciones de una aplicación en el entorno médico, en el contexto del proyecto de investigación OASIS-HARMONIE \cite{oasis}. Los objetivos operativos del proyecto son los siguientes:
 
