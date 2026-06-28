@@ -57,6 +57,70 @@
 
 % ------------------------------------
 %
+%            GNU MAKE STYLE
+%
+% ------------------------------------
+% Adapted from https://mirrors.ibiblio.org/CTAN/macros/latex/contrib/listings/lstdrvrs.pdf
+\lstdefinestyle{makestyle}{
+    language=[gnu]make,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\bfseries\color{blue},
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{red},
+    showstringspaces=false,
+    breaklines=true
+}
+
+% ------------------------------------
+%
+%            BASH STYLE
+%
+% ------------------------------------
+% Adapted from https://mirrors.ibiblio.org/CTAN/macros/latex/contrib/listings/lstdrvrs.pdf
+\lstset{%
+  frame=tlb,%      the frame is open on the right side
+  resetmargins=false,%
+  rulesepcolor=\color{black},%
+  columns=fixed,%               % to prevent inserting spaces
+  fontadjust=true,%
+  keepspaces=true,%
+  basewidth=0.5em,%
+  captionpos=t,%
+  abovecaptionskip=\smallskipamount,% same amount as default
+  belowcaptionskip=\smallskipamount,% in caption package
+}
+
+\lstdefinestyle{bash}{%
+  backgroundcolor=\color{code-background},%
+  basicstyle=\small\ttfamily,%
+  identifierstyle=\color{black},%
+  keywordstyle=\color{blue},%
+  keywordstyle={[2]\color{cyan}},%
+  keywordstyle={[3]\color{olive}},%
+  stringstyle=\color{teal},%
+  commentstyle=\itshape\color{orange},%
+}
+
+% ------------------------------------
+%
+%            PYTHON STYLE
+%
+% ------------------------------------
+% Adapted from https://mirrors.ibiblio.org/CTAN/macros/latex/contrib/listings/lstdrvrs.pdf
+\definecolor{purple2}{RGB}{153,0,153} % there's actually no standard purple
+\definecolor{green2}{RGB}{0,153,0} % a darker green
+
+\lstdefinestyle{python}{%
+  language=Python,                   % the language
+  % Color settings to match IDLE style
+  keywordstyle=\color{orange},       % core keywords
+  keywordstyle={[2]\color{purple2}}, % built-ins
+  stringstyle=\color{green2},%
+  commentstyle=\color{red},%
+}
+
+% ------------------------------------
+%
 %            C++ STYLE
 %
 % ------------------------------------
