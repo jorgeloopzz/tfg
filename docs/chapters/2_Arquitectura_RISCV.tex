@@ -670,7 +670,7 @@ Aunque no salgan representadas en la figura \ref{fig:instruccion_semantica}, com
             jr ra
 \end{lstlisting}
 
-\subsection{\textit{Linker} y \textit{loader}}
+\subsection{\textit{Linker} y \textit{loader}} \label{sec:link_static}
 Tras compilar un programa escrito en un lenguaje de alto nivel se generan uno o varios archivos objeto. Estos contienen código máquina para la arquitectura destino, junto con información auxiliar como símbolos, etiquetas, referencias externas y datos de reubicación, que permiten determinar posteriormente las direcciones definitivas de las instrucciones y los datos. Además de los archivos objeto generados a partir del propio programa, el proceso de construcción puede requerir bibliotecas previamente compiladas de las que este depende.
 
 El \textit{linker}, o enlazador, se encarga de combinar estos archivos objeto y bibliotecas, resolver las referencias entre símbolos y generar el archivo ejecutable final. Este proceso puede realizarse de forma \textbf{estática}, incorporando al ejecutable todo el código necesario en tiempo de enlace, o de forma \textbf{dinámica}, delegando parte de la resolución y carga de bibliotecas al \ac{os} durante la ejecución del programa.
@@ -712,7 +712,7 @@ Todo el proceso completo descrito hasta ahora, incluyendo la compilación del pr
     \label{fig:compilation}
 \end{figure}
 
-\section{Instrucciones vectoriales}
+\section{Instrucciones vectoriales} \label{sec:vectors}
 
 \begin{table}[]
     \centering
@@ -1291,7 +1291,7 @@ Cada campo presenta una funcionalidad distinta:
     \item \textit{\acs{ppn}}. Contiene la dirección física de la tabla de páginas raíz, dividido entre el tamaño de página.
 \end{itemize}
 
-\section{\textit{Cores} de código abierto}
+\section{\textit{Cores} de código abierto} \label{sec:cores}
 Estos fundamentos permiten abordar proyectos de mayor complejidad, entre ellos el diseño de procesadores, además de los descritos en el capítulo \ref{chap:1}. En la actualidad existe una amplia variedad de implementaciones de \textit{cores open-source} que pueden sintetizarse como \acp{asic} o implementarse sobre una \ac{fpga}, opción de especial interés en el contexto de este \acs{tfg}.
 
 \subsection{NEORV32}
