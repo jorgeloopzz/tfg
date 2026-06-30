@@ -1,31 +1,28 @@
 \chapter{Propuesta de solución}
-
-En este capítulo se presenta la propuesta de solución seguida para evaluar el uso de la extensión vectorial de \ac{rv} en aplicaciones basadas en el \ac{mef}. Para ello, en primer lugar se selecciona la librería MFEM como carga de trabajo representativa y se describe el proceso de compilación cruzada necesario para generar binarios ejecutables sobre una arquitectura \ac{rv} de 64 \textit{bits} con soporte vectorial.
+En este capítulo se presenta la propuesta de solución seguida para evaluar el uso de \ac{rvv} en aplicaciones basadas en el \ac{mef}. Primero se selecciona la librería MFEM como carga de trabajo representativa y se describe el proceso de compilación cruzada necesario para generar binarios ejecutables sobre \ac{rv} de 64 \textit{bits} con soporte vectorial.
 
 Seguidamente, se aborda la validación y evaluación de la propuesta desde tres niveles complementarios. En primer lugar, se emplea QEMU para comprobar la correcta ejecución funcional de los binarios generados. Posteriormente, se estudia la integración del sistema en una plataforma \textit{hardware} basada en Cheshire y Ara, incluyendo su implementación sobre \ac{fpga}. Finalmente, se utiliza gem5 como herramienta de simulación para analizar el impacto de distintos valores de \texttt{VLEN} sobre las prestaciones de las aplicaciones evaluadas.
 
-\section{Algoritmos de elementos finitos}
-Una parte fundamental de la propuesta consiste en seleccionar algoritmos representativos del método de elementos finitos que permitan evaluar el comportamiento de la plataforma sobre una carga de trabajo realista. Este tipo de algoritmos resulta especialmente interesante, ya que transforma un problema físico continuo en un sistema algebraico discreto mediante la generación de una malla, la definición de espacios de aproximación, el ensamblado de matrices y vectores, y la posterior resolución de un sistema lineal o no lineal.
+\section{Aceleración de aplicación basada en \acs{mef}}
+Una parte fundamental de la propuesta consiste en seleccionar algoritmos representativos que permitan evaluar el comportamiento de la plataforma sobre una carga de trabajo realista. En el contexto del proyecto OASIS-HARMONIE \cite{oasis}, en donde se busca la implementación de algoritmos de elementos finitos para aplicaciones biomédicas, se ha llevado a cabo la búsqueda de librerías \textit{open source} que apliquen esta metodología.
 
-Existen distintas herramientas implementadas en C/C++ orientadas al desarrollo de aplicaciones basadas en elementos finitos. Entre ellas se encuentran \textit{FreeFEM}~\cite{freefem}, enfocada a la resolución numérica de ecuaciones en derivadas parciales mediante una descripción de alto nivel del problema, y \textit{Sparselizard}~\cite{sparselizard_2017}, una librería escrita en C++ orientada a simulaciones multifísicas y adaptativas. Estas herramientas permiten abstraer gran parte de la formulación matemática y facilitan el desarrollo de prototipos, ya que proporcionan mecanismos para definir dominios, mallas, espacios de elementos finitos, formas variacionales y solucionadores numéricos.
+Existen distintas herramientas implementadas en C/C++ orientadas al desarrollo de este tipo de aplicaciones. Entre ellas se encuentran \textit{FreeFEM}~\cite{freefem}, enfocada a la resolución numérica de ecuaciones en derivadas parciales mediante una descripción de alto nivel del problema, y \textit{Sparselizard}~\cite{sparselizard_2017}, una librería escrita en C++ orientada a simulaciones multifísicas y adaptativas. Estas herramientas permiten abstraer gran parte de la formulación matemática y facilitan el desarrollo de prototipos, ya que proporcionan mecanismos para definir dominios, mallas, espacios de elementos finitos, formas variacionales y solucionadores numéricos.
 
-En el contexto de este trabajo, estas librerías resultan útiles no solo por su relación con el \ac{mef}, sino también porque generan aplicaciones con un perfil computacional exigente. En particular, los problemas de elasticidad, electromagnetismo o conducción térmica suelen requerir el ensamblado de matrices dispersas y la resolución iterativa de sistemas de gran tamaño. Esto permite estudiar cómo se comporta una arquitectura \ac{rv} con extensión vectorial ante aplicaciones científicas donde aparecen bucles numéricos, operaciones sobre vectores y matrices, y accesos repetidos a estructuras de datos.
+En el contexto de este trabajo, estas librerías resultan útiles no solo por su relación con el \ac{mef}, sino también porque generan aplicaciones con un perfil computacional exigente. Esto permite estudiar cómo se comporta una arquitectura \ac{rv} con extensión vectorial ante aplicaciones científicas donde aparecen bucles numéricos, operaciones sobre vectores y matrices, y accesos repetidos a estructuras de datos.
 
 \subsection{Librería MFEM}
-Para el desarrollo de la propuesta se ha seleccionado la librería MFEM\footnote{MFEM es el nombre propio de la librería y no corresponde a ningún acrónimo. No confundir con \ac{mfem}}, una librería \textit{open source} escrita también en C++ para la discretización de problemas mediante el método de elementos finitos. Su objetivo es facilitar el desarrollo de algoritmos de alto rendimiento en distintas plataformas, desde equipos convencionales hasta sistemas de supercomputación \cite{mfem-features}. Conceptualmente, MFEM puede entenderse como una caja de herramientas para elementos finitos, proporcionando al usuario las abstracciones necesarias para construir aplicaciones numéricas sin tener que implementar desde cero todos los componentes matemáticos y computacionales.
+Para el desarrollo de la propuesta se ha seleccionado la librería MFEM\footnote{MFEM es el nombre propio de la librería y no corresponde a ningún acrónimo. No confundir con \ac{mfem}}, una librería de código abierto escrita también en C++ para la discretización de problemas mediante el método de elementos finitos. Su objetivo es facilitar el desarrollo de algoritmos de alto rendimiento en distintas plataformas, desde equipos convencionales hasta sistemas de supercomputación \cite{mfem-features}.
 
 MFEM ofrece soporte para una amplia variedad de espacios de elementos finitos en dos y tres dimensiones, incluyendo espacios conformes $H^1$, $H(\mathrm{div})$ y $H(\mathrm{curl})$, espacios discontinuos $L^2$, espacios de traza y espacios \ac{nurbs} para análisis isogeométrico. Además, permite trabajar con diferentes estrategias de discretización, como métodos de Galerkin clásicos, elementos finitos mixtos, métodos de Galerkin discontinuo, métodos de Petrov-Galerkin discontinuo, hibridación y condensación estática para problemas de alto orden \cite{mfem-features}.
 
-Otro aspecto relevante de MFEM es su soporte para distintos tipos de mallas y elementos. La librería permite trabajar con elementos triangulares, cuadriláteros, tetraédricos, prismáticos y hexaédricos, así como con refinamiento uniforme, refinamiento adaptativo, mallas no conformes y elementos de alto orden con fronteras curvas. Esta flexibilidad resulta importante en aplicaciones reales de ingeniería, donde la geometría del dominio y las condiciones de contorno pueden variar significativamente entre problemas.
-
-La librería también incluye un conjunto amplio de ejemplos documentados que sirven como punto de partida para nuevas aplicaciones \cite{mfem-examples}. Entre ellos se encuentran problemas de Poisson, elasticidad lineal, ecuaciones de Maxwell, problemas de Darcy, métodos adaptativos y formulaciones discontinuas. De este modo, la librería permite evaluar la ejecución de aplicaciones científicas reales sobre la plataforma propuesta, manteniendo al mismo tiempo un entorno de desarrollo controlado y reproducible.
+La librería también incluye un conjunto amplio de ejemplos documentados que sirven como punto de partida para nuevas aplicaciones \cite{mfem-examples}. Entre ellos se encuentran problemas de Poisson, elasticidad lineal, ecuaciones de Maxwell, problemas de Darcy, métodos adaptativos y formulaciones discontinuas, de manera que nos permite evaluar la ejecución de aplicaciones científicas reales sobre la plataforma propuesta.
 
 \subsection{Compilación cruzada para \acs{rv}}
 Una vez seleccionada la librería MFEM para la evaluación de algoritmos de elementos finitos, el siguiente paso consiste en obtener una versión ejecutable para la arquitectura \ac{rv}. Para ello se realiza un proceso de compilación cruzada, donde la compilación se lleva a cabo en una máquina con una arquitectura distinta de la arquitectura objetivo.
 
 El código \ref{cod:comp_libmfem} muestra el proceso seguido para configurar y compilar la librería MFEM para \acs{rv}. En primer lugar, se ejecuta \texttt{make config} indicando el compilador mediante la variable \texttt{CXX}. Además, se especifican las opciones de compilación en \texttt{CXXFLAGS}, donde \texttt{-O3} habilita un nivel elevado de optimización, \texttt{-march=rv64gcv} selecciona una arquitectura \acs{rv} de 64 \textit{bits} con soporte para la extensión vectorial y \texttt{-mabi=lp64d} define el \ac{abi} empleado.
 
-A continuación, se ejecuta \texttt{make -j\$(nproc)} para construir la librería y como resultado se obtiene la biblioteca necesaria para enlazar los distintos ejemplos proporcionados por MFEM. Estos ejemplos son especialmente útiles en este trabajo, ya que permiten partir de implementaciones ya validadas de problemas de elementos finitos y centrar el análisis en su comportamiento sobre la arquitectura \ac{rv}.
+A continuación, se ejecuta \texttt{make -j\$(nproc)} para construir la librería y como resultado se obtiene la biblioteca necesaria para enlazar los distintos ejemplos proporcionados por MFEM.
 
 \begin{lstlisting}[
     style=makestyle,
@@ -47,9 +44,9 @@ Una vez generada la librería, los ejemplos pueden compilarse de forma individua
 $ riscv64-unknown-linux-gnu-g++ -O3 -march=rv64gcv -mabi=lp64d -I.. ex2.cpp -o ex2 -L.. -lmfem -lrt -static
 \end{lstlisting}
 
-En este comando se incluye la opción \texttt{-I..} para indicar la ruta de los ficheros de cabecera de MFEM y la opción \texttt{-L..} para especificar la ruta donde se encuentra la librería previamente compilada. Además, mediante \texttt{-lmfem} se enlaza explícitamente con dicha librería. La opción \texttt{-static} fuerza el enlazado estático del ejecutable, de forma que las dependencias necesarias quedan incluidas en el propio binario, como se explicó en la sección \ref{sec:link_static}. Esto simplifica su posterior ejecución en entornos de simulación o depuración, al evitar problemas derivados de la disponibilidad de bibliotecas dinámicas en el sistema objetivo.
+En este comando se incluye la opción \texttt{-I..} para indicar la ruta de los ficheros de cabecera de MFEM y la opción \texttt{-L..} para especificar donde se encuentra la librería previamente compilada, siendo esta enlazada mediante \texttt{-lmfem}. La opción \texttt{-static} fuerza el enlazado estático del ejecutable, de forma que las dependencias necesarias quedan incluidas en el propio binario, como se explicó en la sección \ref{sec:link_static}. Esto facilita su posterior ejecución en entornos de simulación o depuración, al evitar problemas derivados de la disponibilidad de bibliotecas dinámicas en el sistema objetivo.
 
-Para comprobar que el compilador ha generado instrucciones pertenecientes a la extensión vectorial de \acs{rv}, se puede inspeccionar el binario mediante \texttt{objdump}. En el código \ref{cod:verif_vec} se muestra la presencia de instrucciones como \texttt{vsetvli}, confirmando que el ejecutable contiene instrucciones vectoriales.
+Para comprobar que el compilador a generado instrucciones vectoriales, se puede inspeccionar el binario mediante \texttt{riscv64-unknown-linux-gnu-objdump}, tal y como se muestra en el código \ref{cod:verif_vec}. En el mismo se confirma el uso de la extensión vectorial con instrucciones como \texttt{vsetvl}.
 
 \begin{lstlisting}[
     style=bash,
@@ -66,12 +63,10 @@ $ riscv64-unknown-linux-gnu-objdump -d ex2 | grep vset
     ...
 \end{lstlisting}
 
-Por tanto, este procedimiento permite obtener un ejecutable de MFEM preparado para ejecutarse sobre una plataforma \acs{rv} con extensión vectorial. A partir de este binario es posible realizar las fases posteriores de validación funcional, emulación y simulación, manteniendo una carga de trabajo representativa de aplicaciones científicas basadas en el método de elementos finitos.
+Por tanto, este procedimiento permite obtener un ejecutable de MFEM preparado para ejecutarse sobre una plataforma \acs{rv} con extensión vectorial. A partir de este binario es posible realizar las fases posteriores de validación funcional, emulación y simulación, manteniendo una carga de trabajo representativa de aplicaciones basadas en el método de elementos finitos.
 
 \subsection{Emulación mediante QEMU}
-Una vez generado el binario para \acs{rv}, se realizó una primera validación funcional mediante QEMU para comprobar que el proceso de compilación cruzada ha sido satisfactorio y que el ejecutable puede iniciarse y completar su ejecución.
-
-En este caso se empleó \texttt{qemu-riscv64}, que permite ejecutar binarios de usuario compilados para \acs{rv} de 64 \textit{bits}. El comando utilizado se muestra en el código \ref{cod:qemu_mfem}, donde se indica el \textit{linker} dinámico de \acs{rv} y la ruta a las bibliotecas necesarias para la ejecución del programa.
+Una vez generado el binario para \acs{rv}, se realizó una primera validación funcional mediante QEMU para comprobar que el proceso de compilación cruzada ha sido satisfactorio y que el ejecutable puede iniciarse y completar su ejecución. El comando utilizado se muestra en el código \ref{cod:qemu_mfem}
 
 \begin{lstlisting}[
     style=bash,
@@ -100,7 +95,7 @@ Size of linear system: 4386
    ...
 \end{lstlisting}
 
-La primera línea indica el número de incógnitas generadas tras la discretización del problema. En este caso se obtienen 4386 incógnitas, que representan los grados de libertad del sistema. En un problema de elasticidad lineal, estos grados de libertad están asociados a las componentes del desplazamiento que se calculan en el dominio discretizado.
+La primera línea indica el número de incógnitas generadas tras la discretización del problema. En este caso se obtienen 4386 incógnitas, las cuales están asociadas a las componentes del desplazamiento que se calculan en el dominio discretizado.
 
 A continuación, la línea \texttt{Assembling: r.h.s. ... matrix ... done.} indica que MFEM ha ensamblado el término independiente del sistema, representado por \texttt{r.h.s.}, y la matriz asociada al problema..
 
@@ -109,15 +104,12 @@ La línea \texttt{Size of linear system: 4386} confirma que el sistema lineal re
 Finalmente, las líneas de iteración muestran la evolución del método iterativo empleado para resolver el sistema lineal. En cada iteración se imprime el valor \texttt{(B r, r)}, que está relacionado con el residuo del \textit{solver}. Este residuo mide, de forma indirecta, cuánto se aleja la solución actual de satisfacer el sistema lineal. Por ello, su evolución permite comprobar que el \textit{solver} está realizando el proceso de resolución correctamente.
 
 \section{Plataforma}
-
 Tras haber estudiado los distintos procesadores aplicables al problema (sección \ref{sec:cores}), se ha seleccionado Ara como procesador vectorial para la ejecución de las aplicaciones. Sin embargo, para ejecutar dichas aplicaciones no basta con disponer únicamente del procesador, sino que es necesario integrarlo en una plataforma completa que proporcione los elementos necesarios para la ejecución del \textit{software}, como memoria, periféricos y mecanismos de comunicación, manteniendo al mismo tiempo el soporte para las instrucciones vectoriales generadas durante la compilación.
 
 \subsection{Cheshire}
 Cheshire es una plataforma \acs{SoC} basada en \acs{rv} de 64 \textit{bits}, diseñada para actuar como sistema anfitrión en arquitecturas heterogéneas con aceleradores específicos de dominio. Su diseño se caracteriza por ser modular y configurable, proporcionando los bloques necesarios para construir un sistema completo capaz de ejecutar \textit{software} real, incluyendo soporte para Linux, memoria, periféricos, mecanismos de interrupción y depuración \cite{cheshire}.
 
-La arquitectura original de Cheshire se apoya en el núcleo \textbf{CVA6}, que actúa como procesador principal del sistema. A partir de él, la plataforma incorpora una interconexión \acs{axi}4 configurable que comunica los distintos bloques del \ac{SoC}, como la memoria, los periféricos internos y los puertos destinados a la integración de aceleradores.
-
-En el contexto de este trabajo, el aspecto más relevante de Cheshire es su capacidad para integrarse con \textbf{Ara}. Como se muestra en la figura \ref{fig:cheshire_ara}, la plataforma puede configurarse con un núcleo CVA6 acompañado por el acelerador, incluyendo sus \textit{lanes} de ejecución. De esta forma, CVA6 mantiene el papel de núcleo anfitrión encargado del flujo principal del programa, mientras que Ara proporciona el soporte \textit{hardware} necesario para ejecutar las instrucciones vectoriales generadas durante la compilación de las aplicaciones.
+El aspecto más relevante de Cheshire es su capacidad para integrarse con \textbf{Ara}, como se muestra en la figura \ref{fig:cheshire_ara}. La plataforma puede configurarse con un núcleo CVA6 acompañado por el acelerador, incluyendo sus \textit{lanes} de ejecución. De esta forma, CVA6 mantiene el papel de núcleo anfitrión encargado del flujo principal del programa, mientras que Ara proporciona el soporte \textit{hardware} necesario para ejecutar las instrucciones vectoriales generadas durante la compilación de las aplicaciones.
 
 Además, Cheshire proporciona los elementos necesarios para construir un sistema funcional, entre los que se encuentran el \textit{crossbar} \acs{axi}4, la memoria de último nivel, el módulo \acs{DMA}, la memoria de arranque y distintos periféricos como \acs{uart}, \acs{spi}, \acs{i2c}, \acs{gpio}, \acs{jtag} o \acs{vga}.
 
@@ -129,7 +121,7 @@ Además, Cheshire proporciona los elementos necesarios para construir un sistema
 \end{figure}
 
 \subsection{Implementación en \acs{fpga}}
-Una vez definida la plataforma basada en Cheshire con integración de Ara, el siguiente paso consiste en llevar el sistema completo a una implementación sobre \acs{fpga}. Esta fase permite comprobar la viabilidad de la arquitectura en un dispositivo físico programable y obtener métricas asociadas a la implementación \textit{hardware}, como la utilización de recursos, la frecuencia alcanzable o las limitaciones impuestas por la plataforma.
+Una vez definida la plataforma basada en Cheshire integrado con Ara, el siguiente paso consiste en llevar el sistema completo a una implementación sobre \acs{fpga}. Esta fase permite comprobar la viabilidad de la arquitectura en un dispositivo físico programable y obtener métricas asociadas a la implementación \textit{hardware}, como la utilización de recursos, la frecuencia alcanzable o las limitaciones impuestas por la plataforma.
 
 Para realizar esta implementación se ha seguido el flujo descrito en~\cite[pp.~112-114]{tfg-rene}, el cual permite generar una versión del sistema preparada para su despliegue sobre la \acs{fpga} \textbf{VCU128}, que es la plataforma soportada por el flujo de implementación empleado para esta configuración de Cheshire con Ara.
 
@@ -167,10 +159,9 @@ A partir de este proceso se han obtenido los resultados de implementación que s
 \end{figure}
 
 \section{Simulación mediante gem5}
-
 Para analizar el comportamiento de las aplicaciones sobre distintas configuraciones se ha empleado \textbf{gem5}, un simulador de arquitecturas de computadores ampliamente utilizado en investigación que permite modelar sistemas \textit{hardware} a nivel de ciclo y proporciona modelos parametrizables de procesadores, memoria, cachés, interconexión y dispositivos \cite{gem5}. Además, ofrece soporte para distintas \acp{isa}, entre ellas \acs{rv}, como se adelantó en la sección \ref{sec:software}.
 
-A diferencia de QEMU, empleado previamente para comprobar la ejecución funcional de los binarios, gem5 permite obtener métricas relacionadas con el comportamiento \textbf{temporal} del sistema simulado, tales como latencia, el número de instrucciones ejecutadas, el \acs{cpi} o el \acs{ipc}, entre otras. Esta distinción resulta importante, ya que QEMU actúa principalmente como emulador funcional y no como una herramienta orientada a la evaluación de prestaciones \cite{riscv_toolchain_issue_1860}. De hecho, durante las pruebas iniciales se observaron diferencias de tiempo al ejecutar binarios con y sin instrucciones vectoriales bajo QEMU que resultaban poco representativas de las mejoras esperadas al utilizar \ac{rvv}, lo que motivó el uso de un simulador más adecuado para el análisis de rendimiento. La figura \ref{fig:gem5_arch_config} muestra la arquitectura modular de gem5, destacando los bloques que han sido configurados en este trabajo.
+A diferencia de QEMU, empleado previamente para comprobar la ejecución funcional de las aplicaciones, gem5 permite obtener métricas relacionadas con el comportamiento \textbf{temporal} del sistema simulado, tales como latencia, el número de instrucciones ejecutadas, el \acs{cpi} o el \acs{ipc}, entre otras. Esta distinción resulta importante, ya que QEMU actúa principalmente como emulador funcional y no como una herramienta orientada a la evaluación de prestaciones \cite{riscv_toolchain_issue_1860}. De hecho, durante las pruebas iniciales se observaron diferencias de tiempo al ejecutar binarios con y sin instrucciones vectoriales bajo QEMU que resultaban poco representativas de las mejoras esperadas al utilizar \ac{rvv}, lo que motivó el uso de un simulador más adecuado para el análisis de rendimiento. La figura \ref{fig:gem5_arch_config} muestra la arquitectura modular de gem5, destacando los bloques que han sido configurados en este trabajo.
 
 \begin{figure}[H]
     \centering
@@ -217,7 +208,6 @@ La configuración concreta del procesador se ha realizado mediante la clase \tex
 Además del núcleo, se han definido otros componentes necesarios para construir el sistema simulado, como la jerarquía de caché, la memoria principal, la frecuencia de reloj y el número de núcleos. La elección de estos parámetros no es arbitraria, sino que busca aproximar, dentro de las posibilidades que ofrece gem5, una configuración representativa del sistema formado por CVA6 y Ara. Este tipo de aproximación ya ha sido utilizado en otros trabajos para modelar plataformas basadas en CVA6 dentro de gem5, como se ve en \cite{cva6_gem5}.
 
 \subsection{Prestaciones obtenidas}
-
 El parámetro principal de estudio ha sido \texttt{VLEN}. Al aumentar este valor, una instrucción vectorial puede operar sobre un mayor número de elementos, reduciendo potencialmente el número total de instrucciones necesarias para procesar los datos. No obstante, esta mejora no crece indefinidamente, ya que puede verse limitada por el tamaño del problema, el patrón de acceso a memoria o la cantidad de paralelismo vectorial disponible en la aplicación.
 
 Para evaluar este comportamiento se han ejecutado distintos ejemplos de la librería MFEM en gem5, modificando el valor de \texttt{VLEN} y manteniendo el resto de la configuración del sistema simulado. En las tablas siguientes, el valor \texttt{VLEN}=0 representa la ejecución sin uso de la extensión vectorial, empleándose como referencia escalar frente a las configuraciones vectoriales. Las métricas consideradas para el análisis se describen a continuación.
@@ -311,7 +301,7 @@ También puede apreciarse, en la figura \ref{fig:metricas_gem5}, que la mejora o
 \section{Conclusiones}
 En este capítulo se ha desarrollado el flujo completo para evaluar aplicaciones de elementos finitos sobre una plataforma \ac{rv} con soporte vectorial. La selección de MFEM ha permitido trabajar con cargas de trabajo representativas y previamente validadas, mientras que el proceso de compilación cruzada ha hecho posible generar binarios compatibles con \ac{rvv}.
 
-La propuesta se ha analizado mediante tres aproximaciones complementarias. QEMU ha permitido realizar una primera validación funcional de los ejecutables, comprobando que las aplicaciones podían iniciarse y completar correctamente su ejecución. La implementación sobre \ac{fpga}, basada en Cheshire y Ara, ha permitido estudiar la viabilidad de integrar el sistema en una plataforma \textit{hardware} completa. Por último, gem5 ha proporcionado un entorno adecuado para la evaluación arquitectónica, permitiendo modificar parámetros como \texttt{VLEN} y observar su efecto sobre las prestaciones.
+La propuesta se ha analizado mediante tres aproximaciones complementarias. QEMU ha permitido realizar una primera validación funcional de los ejecutables, comprobando que las aplicaciones podían iniciarse y completar correctamente su ejecución. La implementación sobre \ac{fpga}, basada en Cheshire y Ara, ha permitido estudiar la viabilidad de integrar el sistema en una plataforma \textit{hardware} completa. Por último, gem5 ha proporcionado un entorno adecuado para la evaluación a nivel de arquitectura, permitiendo modificar parámetros como \texttt{VLEN} y observar su efecto sobre las prestaciones.
 
 Los resultados obtenidos muestran que el uso de la extensión vectorial reduce de forma significativa el número de instrucciones ejecutadas y, como consecuencia, la latencia de las aplicaciones evaluadas. Asimismo, se observa que el aumento de \texttt{VLEN} no proporciona mejoras indefinidas, ya que a partir de cierto valor la latencia tiende a estabilizarse.
 
