@@ -1,7 +1,7 @@
 \chapter{Propuesta de solución}
 En este capítulo se presenta la propuesta de solución seguida para evaluar el uso de \ac{rvv} en aplicaciones basadas en el \ac{mef}. Primero se selecciona la librería MFEM como carga de trabajo representativa y se describe el proceso de compilación cruzada necesario para generar binarios ejecutables sobre \ac{rv} de 64 \textit{bits} con soporte vectorial.
 
-Seguidamente, se aborda la validación y evaluación de la propuesta desde tres niveles complementarios. En primer lugar, se emplea QEMU para comprobar la correcta ejecución funcional de los binarios generados. Posteriormente, se estudia la integración del sistema en una plataforma \textit{hardware} basada en Cheshire y Ara, incluyendo su implementación sobre \ac{fpga}. Finalmente, se utiliza gem5 como herramienta de simulación para analizar el impacto de distintos valores de \texttt{VLEN} sobre las prestaciones de las aplicaciones evaluadas.
+Seguidamente, se aborda la validación y evaluación de la propuesta desde tres niveles complementarios. En primer lugar, se emplea \ac{qemu} para comprobar la correcta ejecución funcional de los binarios generados. Posteriormente, se estudia la integración del sistema en una plataforma \textit{hardware} basada en Cheshire y Ara, incluyendo su implementación sobre \ac{fpga}. Finalmente, se utiliza gem5 como herramienta de simulación para analizar el impacto de distintos valores de \texttt{VLEN} sobre las prestaciones de las aplicaciones evaluadas.
 
 \section{Aceleración de aplicación basada en \acs{mef}}
 Una parte fundamental de la propuesta consiste en seleccionar algoritmos representativos que permitan evaluar el comportamiento de la plataforma sobre una carga de trabajo realista. En el contexto del proyecto OASIS-HARMONIE \cite{oasis}, en donde se busca la implementación de algoritmos de elementos finitos para aplicaciones biomédicas, se ha llevado a cabo la búsqueda de librerías \textit{open source} que apliquen esta metodología.
@@ -65,13 +65,13 @@ $ riscv64-unknown-linux-gnu-objdump -d ex2 | grep vset
 
 Por tanto, este procedimiento permite obtener un ejecutable de MFEM preparado para ejecutarse sobre una plataforma \acs{rv} con extensión vectorial. A partir de este binario es posible realizar las fases posteriores de validación funcional, emulación y simulación, manteniendo una carga de trabajo representativa de aplicaciones basadas en el método de elementos finitos.
 
-\subsection{Emulación mediante QEMU}
-Una vez generado el binario para \acs{rv}, se realizó una primera validación funcional mediante QEMU para comprobar que el proceso de compilación cruzada ha sido satisfactorio y que el ejecutable puede iniciarse y completar su ejecución. El comando utilizado se muestra en el código \ref{cod:qemu_mfem}
+\subsection{Emulación mediante \acs{qemu}}
+Una vez generado el binario para \acs{rv}, se realizó una primera validación funcional mediante \acs{qemu} para comprobar que el proceso de compilación cruzada ha sido satisfactorio y que el ejecutable puede iniciarse y completar su ejecución. El comando utilizado se muestra en el código \ref{cod:qemu_mfem}
 
 \begin{lstlisting}[
     style=bash,
     label={cod:qemu_mfem},
-    caption={Ejecución del ejemplo 2 de MFEM mediante QEMU}
+    caption={Ejecución del ejemplo 2 de MFEM mediante \acs{qemu}}
 ]
 qemu-riscv64 ./ex2
 \end{lstlisting}
@@ -81,7 +81,7 @@ La salida obtenida durante la ejecución del ejemplo se muestra parcialmente en 
 \begin{lstlisting}[
     style=bash,
     label={cod:salida_qemu_mfem},
-    caption={Fragmento de la salida del ejemplo 2 de MFEM ejecutado en QEMU}
+    caption={Fragmento de la salida del ejemplo 2 de MFEM ejecutado en \acs{qemu}}
 ]
 Number of finite element unknowns: 4386
 Assembling: r.h.s. ... matrix ... done.
@@ -161,7 +161,7 @@ A partir de este proceso se han obtenido los resultados de implementación que s
 \section{Simulación mediante gem5}
 Para analizar el comportamiento de las aplicaciones sobre distintas configuraciones se ha empleado \textbf{gem5}, un simulador de arquitecturas de computadores ampliamente utilizado en investigación que permite modelar sistemas \textit{hardware} a nivel de ciclo y proporciona modelos parametrizables de procesadores, memoria, cachés, interconexión y dispositivos \cite{gem5}. Además, ofrece soporte para distintas \acp{isa}, entre ellas \acs{rv}, como se adelantó en la sección \ref{sec:software}.
 
-A diferencia de QEMU, empleado previamente para comprobar la ejecución funcional de las aplicaciones, gem5 permite obtener métricas relacionadas con el comportamiento \textbf{temporal} del sistema simulado, tales como latencia, el número de instrucciones ejecutadas, el \acs{cpi} o el \acs{ipc}, entre otras. Esta distinción resulta importante, ya que QEMU actúa principalmente como emulador funcional y no como una herramienta orientada a la evaluación de prestaciones \cite{riscv_toolchain_issue_1860}. De hecho, durante las pruebas iniciales se observaron diferencias de tiempo al ejecutar binarios con y sin instrucciones vectoriales bajo QEMU que resultaban poco representativas de las mejoras esperadas al utilizar \ac{rvv}, lo que motivó el uso de un simulador más adecuado para el análisis de rendimiento. La figura \ref{fig:gem5_arch_config} muestra la arquitectura modular de gem5, destacando los bloques que han sido configurados en este trabajo.
+A diferencia de \acs{qemu}, empleado previamente para comprobar la ejecución funcional de las aplicaciones, gem5 permite obtener métricas relacionadas con el comportamiento \textbf{temporal} del sistema simulado, tales como latencia, el número de instrucciones ejecutadas, el \acs{cpi} o el \acs{ipc}, entre otras. Esta distinción resulta importante, ya que \acs{qemu} actúa principalmente como emulador funcional y no como una herramienta orientada a la evaluación de prestaciones \cite{riscv_toolchain_issue_1860}. De hecho, durante las pruebas iniciales se observaron diferencias de tiempo al ejecutar binarios con y sin instrucciones vectoriales bajo \acs{qemu} que resultaban poco representativas de las mejoras esperadas al utilizar \ac{rvv}, lo que motivó el uso de un simulador más adecuado para el análisis de rendimiento. La figura \ref{fig:gem5_arch_config} muestra la arquitectura modular de gem5, destacando los bloques que han sido configurados en este trabajo.
 
 \begin{figure}[H]
     \centering
