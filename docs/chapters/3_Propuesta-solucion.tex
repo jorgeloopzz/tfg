@@ -205,7 +205,7 @@ La configuración concreta del procesador se ha realizado mediante la clase \tex
   )
 \end{lstlisting}
 
-Además del núcleo, se han definido otros componentes necesarios para construir el sistema simulado, como la jerarquía de caché, la memoria principal, la frecuencia de reloj y el número de núcleos. La elección de estos parámetros no es arbitraria, sino que busca aproximar, dentro de las posibilidades que ofrece gem5, una configuración representativa del sistema formado por CVA6 y Ara. Este tipo de aproximación ya ha sido utilizado en otros trabajos para modelar plataformas basadas en CVA6 dentro de gem5, como se ve en \cite{cva6_gem5}.
+Además del núcleo, se han definido otros componentes necesarios para construir el sistema simulado, como la jerarquía de caché (línea 13), la memoria principal (línea 15),  el número de núcleos (líneas 17-19) y la frecuencia de reloj (línea 22). La elección de estos parámetros no es arbitraria, sino que busca aproximar, dentro de las posibilidades que ofrece gem5, una configuración representativa del sistema formado por CVA6 y Ara. Este tipo de aproximación ya ha sido utilizado en otros trabajos para modelar plataformas basadas en CVA6 dentro de gem5, como se ve en \cite{cva6_gem5}.
 
 \subsection{Prestaciones obtenidas}
 El parámetro principal de estudio ha sido \texttt{VLEN}. Al aumentar este valor, una instrucción vectorial puede operar sobre un mayor número de elementos, reduciendo potencialmente el número total de instrucciones necesarias para procesar los datos. No obstante, esta mejora no crece indefinidamente, ya que puede verse limitada por el tamaño del problema, el patrón de acceso a memoria o la cantidad de paralelismo vectorial disponible en la aplicación.
