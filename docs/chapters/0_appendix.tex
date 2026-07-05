@@ -1,15 +1,14 @@
 \begin{appendices}
-    \chapter{Instrucciones vectoriales} \label{ap}
-
-    %-----------------------------
-    %
-    %    ASSEMBLY INSTRUCTIONS
-    %
-    %-----------------------------
-    \begin{lstlisting}[
-        style=miRISCV,
-        caption={Instrucciones vectoriales en bajo nivel}
-    ]
+\chapter{Instrucciones vectoriales} \label{ap}
+%-----------------------------
+%
+%    ASSEMBLY INSTRUCTIONS
+%
+%-----------------------------
+\begin{lstlisting}[
+    style=miRISCV,
+    caption={Instrucciones vectoriales en bajo nivel}
+]
 # Cargas y almacenamientos vectoriales
 vle32.v    vd, (rs1), vm      # Carga de paso unitario de 32 bits
 vse32.v    vs3, (rs1), vm     # Almacenamiento de paso unitario de 32 bits
@@ -19,7 +18,7 @@ vlse32.v   vd, (rs1), rs2, vm # Carga con salto (strided) de 32 bits
 vadd.vv    vd, vs2, vs1, vm   # Suma vector-vector
 vadd.vx    vd, vs2, rs1, vm   # Suma vector-escalar
 vwadd.vv   vd, vs2, vs1, vm   # Suma de enteros con signo con ensanchamiento
-vmacc.vv   vd, vs1, vs2, vm   # Multiplicación-suma entera, sobrescribe el sumando
+vmacc.vv   vd, vs1, vs2, vm   # Multiplicación-suma entera
 vmerge.vvm vd, vs2, vs1, v0   # vd[i] = v0.mask[i] ? vs1[i] : vs2[i]
 
 # Aritmética vectorial de coma fija
@@ -28,18 +27,12 @@ vnclip.wv  vd, vs2, vs1, vm   # Recorte (clip) con signo y estrechamiento
 
 # Coma flotante vectorial
 vfadd.vv   vd, vs2, vs1, vm   # Suma en coma flotante
-vfmacc.vv  vd, vs1, vs2, vm   # Multiplicación-acumulación (FP), sobrescribe el sumando
-vfrsqrt7.v vd, vs2, vm        # Estimación recíproca de raíz cuadrada en coma flotante
+vfmacc.vv  vd, vs1, vs2, vm   # Multiplicación-acumulación
+vfrsqrt7.v vd, vs2, vm        # Estimación de raíz cuadrada en coma flotante
 
 # Operaciones de reducción vectorial
 vredsum.vs vd, vs2, vs1, vm   # vd = sum( vs1 , vs2[*] )
 vfredmax.vs vd, vs2, vs1, vm  # Reducción de valor máximo
-
-# Instrucciones de máscara vectorial
-vmand.mm   vd, vs2, vs1       # vd.mask[i] = vs2.mask[i] && vs1.mask[i]
-vcpop.m    rd, vs2, vm        # Cuenta de población vectorial en la máscara
-vfirst.m   rd, vs2, vm        # Encuentra el primer bit a 1 de la máscara
-viota.m    vd, vs2, vm        # Iota vectorial (suma de prefijos paralela)
-    \end{lstlisting}
+\end{lstlisting}
 
 \end{appendices}
