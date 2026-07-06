@@ -40,16 +40,6 @@ Los orígenes de \acs{rv} se remontan a 2010 en la Universidad de California, Be
 
 La transición institucional ha sido el catalizador de su madurez comercial. La fundación de la \textit{\acs{rv} Foundation} en 2015 fue seguida por su traslado estratégico a Suiza en 2020 para conformar \textit{\acs{rv} International} \cite{rv_switzerland}, garantizando una gobernanza global independiente de tensiones geopolíticas. Otro hito fundamental para su estandarización internacional es su reconocimiento como \textbf{\textit{ISO/IEC JTC 1 PAS Submitter}} por parte del Comité Técnico Conjunto para tecnología de la información \cite[p. 4]{riscv_annual_report}, permitiendo que la arquitectura se integre en marcos de contratación pública, políticas nacionales y normativas de evaluación de conformidad al mismo nivel que tecnologías establecidas hace décadas.
 
-\subsection{Perfiles}
-Debido a la fragmentación arquitectónica que supone un estándar abierto, existen diversos perfiles técnicos que definen conjuntos consistentes de extensiones obligatorias para mercados específicos.
-
-\subsubsection{RVA23}
-Ratificado a finales de 2024, el perfil \textbf{RVA23} se ha convertido en el objetivo unificado para procesadores de aplicaciones de alto rendimiento en 2025. A diferencia de versiones anteriores donde muchas capacidades eran opcionales, \textbf{RVA23} establece como obligatorias las extensiones \textbf{V}, \textbf{H} y criptografía binaria \cite{riscv_rva23}. Esta estabilidad proporciona una base predecible para desarrolladores de sistemas operativos y compiladores, garantizando la portabilidad del \textit{software} en un ecosistema diverso.
-
-\subsubsection{RVM}
-Un perfil para microcontroladores cuyo objetivo es crear un entorno estandarizado y amigable para microcontroladores \acs{rv} embebidos \cite{rvm_github}. Aborda desafíos clave como la latencia de interrupciones y la compatibilidad con C/C++, promoviendo un \ac{abi} ligero, apilamiento/desapilamiento por \textit{hardware} de los contextos de interrupción y modos de seguridad simplificados.
-
-\subsection{Avances}
 En 2025, \ac{rv} se ha posicionado no solo como una alternativa a las arquitecturas comerciales, si no ya como un estándar para los desarrollos de la industria, tales como \ac{hpc}, \ac{ia} o la propia industria automotriz \cite{riscv_annual_report} (tabla \ref{tab:riscv_milestones}) con especial atracción en el sector europeo, que busca conseguir una mayor soberanía digital (figura \ref{fig:riscv_europe}).
 
 \begin{table}[h]
@@ -65,6 +55,15 @@ En 2025, \ac{rv} se ha posicionado no solo como una alternativa a las arquitectu
     \end{tabular}
     \label{tab:riscv_milestones}
 \end{table}
+
+\subsection{Perfiles}
+Debido a la fragmentación arquitectónica que supone un estándar abierto, existen diversos perfiles técnicos que definen conjuntos consistentes de extensiones obligatorias para mercados específicos.
+
+\subsubsection{RVA23}
+Ratificado a finales de 2024, el perfil \textbf{RVA23} se ha convertido en el objetivo unificado para procesadores de aplicaciones de alto rendimiento en 2025. A diferencia de versiones anteriores donde muchas capacidades eran opcionales, \textbf{RVA23} establece como obligatorias las extensiones \textbf{V}, \textbf{H} y criptografía binaria \cite{riscv_rva23}. Esta estabilidad proporciona una base predecible para desarrolladores de sistemas operativos y compiladores, garantizando la portabilidad del \textit{software} en un ecosistema diverso.
+
+\subsubsection{RVM}
+Un perfil para microcontroladores cuyo objetivo es crear un entorno estandarizado y amigable para microcontroladores \acs{rv} embebidos \cite{rvm_github}. Aborda desafíos clave como la latencia de interrupciones y la compatibilidad con C/C++, promoviendo un \ac{abi} ligero, apilamiento/desapilamiento por \textit{hardware} de los contextos de interrupción y modos de seguridad simplificados.
 
 \begin{figure}[h]
     \centering
