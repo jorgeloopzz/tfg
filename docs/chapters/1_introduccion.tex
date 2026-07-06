@@ -124,6 +124,7 @@ La organización \acs{rv} dispone de un listado que agrupa los proyectos más im
 \begin{itemize}
     \item \textit{\ac{ocd}}. Herramienta de código abierto para la depuración y programación de microcontroladores y \acp{soc} a bajo nivel mediante interfaces \ac{jtag}, \ac{swd}, etc. Es común su utilización junto a \ac{gdb} y adaptadores de interfaz para la de \acp{cpu} empotradas. Soporte de forma oficial la arquitectura e implementa su estándar de depuración.
     \item \textit{Valgrind}. Conjunto de herramientas de análisis dinámico de programas, que incluye mecanismos para la detección de errores en memoria y multitud de otros errores que pueden surgir durante el desarrollo de programas, en tiempo de ejecución. Integró la compatibilidad con \ac{rv} en 2025.
+    \item \textit{U-Boot}. Es un gestor de arranque (\textit{bootloader}) de código abierto ampliamente utilizado en sistemas embebidos. Su función principal es inicializar el \textit{hardware} de la plataforma y cargar el sistema operativo. Dentro del ecosistema \ac{rv}, su soporte se encuentra en continuo desarrollo, incluyendo compatibilidad con distintas placas de fabricantes como SiFive, Microchip o AndesTech. Además, parte de este soporte se valida mediante pruebas de integración continua empleando \ac{qemu}, lo que permite comprobar de forma automatizada el correcto funcionamiento de U-Boot sobre esta arquitectura \cite{glass_recent_2023, thakkar_introduction_2023}.
 \end{itemize}
 
 \section{Elementos finitos}
