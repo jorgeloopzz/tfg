@@ -64,6 +64,66 @@ En 2025, \ac{rv} se ha posicionado no solo como una alternativa a las arquitectu
     \label{fig:riscv_europe}
 \end{figure}
 
+La evolución de \acs{rv} hacia sectores industriales concretos se observa también en empresas especializadas en el desarrollo de \acp{ip} comerciales, como Nuclei~\cite{nuclei}. Nuclei es una empresa cuya propuesta se basa en ofrecer núcleos \acs{rv} desarrollados internamente, verificables y alineados con los estándares de \acs{rv} International, tanto en el ámbito escalar como vectorial. Además, no plantea el núcleo como un bloque aislado, sino como parte de un paquete de integración que incluye \textit{RTL}, bancos de prueba, modelos de simulación, documentación, controladores de interrupciones, buses y lógica de depuración.
+
+Este enfoque resulta especialmente relevante en la industria automotriz, donde un vehículo moderno integra múltiples subsistemas electrónicos especializados. Como se muestra en la figura~\ref{fig:nuclei_automotive}, Nuclei presenta sus \acp{ip} \acs{rv} como una solución aplicable a bloques como \textit{LiDAR}, \ac{mcu}, \ac{gnss}, radar, \ac{tsn} y conmutadores de red. Esto ilustra una de las ventajas principales de \acs{rv}: al tratarse de una \ac{isa} abierta y modular, permite adaptar el procesador a dominios concretos sin depender de una arquitectura propietaria cerrada. En este sentido, la estandarización de \acs{rv} no solo facilita la compatibilidad del \textit{software}, sino que también favorece la aparición de proveedores de \ac{ip} capaces de cubrir necesidades específicas dentro de sistemas embebidos complejos.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{nuclei_automotive.png}
+    \caption*{\scriptsize Fuente: \url{https://www.youtube.com/watch?v=SXvj0yuA2CY}}
+    \caption{Uso de \acsp{ip} \acs{rv} en distintos sistemas de un vehículo}
+    \label{fig:nuclei_automotive}
+\end{figure}
+
+Además de Nuclei, otras empresas destacables dentro del ecosistema \acs{rv} son SiFive y SpacemiT. Esta última resulta especialmente interesante por su evolución reciente hacia procesadores \acs{rv} orientados a aplicaciones de \ac{ia} y a sistemas de mayor rendimiento~\cite{spacemit}.
+
+Dentro de esta evolución destaca el SpacemiT K3, anunciado durante el \textit{RISC-V Summit} de 2025~\cite{aufranc_cnxsoft_three_2025}. Se trata de un \ac{soc} basado en el núcleo X100, compatible con el perfil RVA23 y escalable mediante clústeres de hasta 64 núcleos. Su interés para este trabajo reside en que ha sido empleado en evaluaciones recientes sobre el impacto de la extensión vectorial \textbf{\acs{rvv} 1.0}~\cite{phoronix_spacemit_k3_rvv}, realizadas sobre un sistema SpacemiT K3 Pico ITX cuyas especificaciones se recogen en la tabla~\ref{tab:spacemit_k3_plataforma}.
+
+\begin{table}[h]
+    \centering
+    \caption{Plataforma empleada en las pruebas sobre SpacemiT K3}
+    \begin{tabular}{c|c}
+      \textbf{Elemento} & \textbf{Configuración} \\ \hline
+      \ac{soc} & SpacemiT K3 \\ \hline
+      Sistema & SpacemiT K3 Pico ITX \\ \hline
+      Núcleos & 16 núcleos \\ \hline
+      Memoria & 16~GB de \acs{ram} \\ \hline
+      Sistema operativo & Bianbu 4.0 \\ \hline
+      Kernel & Linux 6.18 \\ \hline
+      Compilador & GCC 15.2 \\ \hline
+      Extensión evaluada & RVV 1.0 \\ \hline
+    \end{tabular}
+    \label{tab:spacemit_k3_plataforma}
+\end{table}
+
+Los resultados obtenidos muestran que el impacto de \acs{rvv} depende de la carga de trabajo evaluada. En las pruebas con \textit{libxsmm} 2.0, orientadas a operaciones matriciales densas y dispersas, la diferencia entre ejecutar con y sin soporte vectorial fue reducida, con mejoras comprendidas entre $1,01\times$ y $1,03\times$. Sin embargo, en ACES DGEMM el efecto fue mucho más notable: el rendimiento pasó de 29,09~\acs{gflops} sin \acs{rvv} a 71,29~\acs{gflops} con \acs{rvv}, lo que supone una aceleración de aproximadamente $2,45\times$. También se observaron mejoras en aplicaciones como \texttt{Llama.cpp}, donde la velocidad de generación de texto aumentó al habilitar la extensión \acs{rvv}, mientras que el procesamiento inicial apenas experimentó variaciones. En conjunto, estos resultados ponen de manifiesto el potencial de la extensión \acs{rvv} para acelerar aplicaciones de computación científica e inteligencia artificial.
+
+\begin{table}[h]
+    \centering
+    \caption{Impacto de \acs{rvv} 1.0 en distintas pruebas sobre SpacemiT K3}
+    \begin{tabular}{c|c|c}
+      \textbf{Prueba} & \textbf{Sin \acs{rvv}~(\acs{gflops})} & \textbf{Con \acs{rvv}~(\acs{gflops})} \\ \hline
+
+      \textit{libxsmm} 2.0, matrices $32 \times 32$
+      & 28,0
+      & 28,7 \\ \hline
+
+      \textit{libxsmm} 2.0, matrices $64 \times 64$
+      & 49,7
+      & 50,2 \\ \hline
+
+      \textit{libxsmm} 2.0, matrices $128 \times 128$
+      & 46,0
+      & 47,4 \\ \hline
+
+      ACES DGEMM 1.0
+      & 29,09
+      & 71,29 \\ \hline
+    \end{tabular}%
+    \label{tab:spacemit_k3_rvv}
+\end{table}
+
 \subsection{Perfiles}
 Debido a la fragmentación arquitectónica que supone un estándar abierto, existen diversos perfiles técnicos que definen conjuntos consistentes de extensiones obligatorias para mercados específicos.
 
