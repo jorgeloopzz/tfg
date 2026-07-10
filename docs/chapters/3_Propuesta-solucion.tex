@@ -103,6 +103,127 @@ La línea \texttt{Size of linear system: 4386} confirma que el sistema lineal re
 
 Finalmente, las líneas de iteración muestran la evolución del método iterativo empleado para resolver el sistema lineal. En cada iteración se imprime el valor \texttt{(B r, r)}, que está relacionado con el residuo del \textit{solver}. Este residuo mide, de forma indirecta, cuánto se aleja la solución actual de satisfacer el sistema lineal. Por ello, su evolución permite comprobar que el \textit{solver} está realizando el proceso de resolución correctamente.
 
+\section{Análisis de la ejecución mediante RAVE}
+Aunque \acs{qemu} permite validar funcionalmente la ejecución del binario vectorizado, no constituye una herramienta adecuada para realizar un análisis de rendimiento representativo. Tanto \acs{qemu} como otros emuladores funcionales, como Spike, permiten comprobar la corrección de la ejecución, pero no modelan de forma precisa el comportamiento temporal de una implementación concreta de \ac{cpu}. Esta limitación es especialmente relevante en el uso de \acs{rvv}, ya que el rendimiento de una arquitectura vectorial depende de factores propios del \textit{hardware}, como el \texttt{vlen} implementado, la organización de las unidades de ejecución, la jerarquía de memoria, las cachés o el comportamiento de los accesos a memoria \cite{riscv_toolchain_issue_1860}.
+
+Por este motivo, los tiempos obtenidos mediante \acs{qemu} no deben interpretarse como una medida directa del rendimiento que tendría el programa sobre \textit{hardware} real. No obstante, la emulación sí puede aprovecharse para estudiar el comportamiento dinámico del binario. En este trabajo se empleó \ac{rave}, una herramienta desarrollada como \textit{plugin} de \acs{qemu} que permite analizar la ejecución de aplicaciones que hacen uso de \acs{rvv}, proporcionando métricas sobre instrucciones escalares y vectoriales, longitudes vectoriales utilizadas y tipos de operaciones ejecutadas \cite{vizcaino_rave_2025}.
+
+Para ello, \ac{rave} proporciona distintos contadores de ejecución, entre los que se incluyen el número total de instrucciones ejecutadas, la proporción de instrucciones escalares y vectoriales, la longitud vectorial media, los \textit{bytes} movidos y las \ac{flops} ejecutadas de forma escalar o vectorial. En particular, el análisis de la longitud vectorial activa permite comprobar si el programa aprovecha de forma efectiva el tamaño máximo de los registros vectoriales disponibles en la configuración evaluada \cite{vizcaino_rave_session}.
+
+\subsection{Instalación y configuración}
+Para instalar \ac{rave} se siguieron las instrucciones de compilación disponibles en su repositorio oficial \cite{rave_gitlab}. De forma resumida, el proceso consta de los siguientes pasos:
+
+\begin{enumerate}
+    \item Compilar una versión de \acs{qemu} compatible con la extensión vectorial de \acs{rv}.
+    \item Instalar \texttt{elfutils}, un conjunto de herramientas y bibliotecas utilizadas para analizar binarios ELF y obtener información de depuración.
+    \item Crear un sistema de ficheros raíz Linux para \acs{rv} que incluya las bibliotecas, cabeceras y dependencias necesarias para ejecutar los algoritmos de \ac{mef}.
+    \item Compilar e instalar el \textit{plugin} \ac{rave} para \acs{qemu}.
+\end{enumerate}
+
+Tras completar la instalación de \ac{rave}, se realizó un análisis orientado a estudiar el efecto de la longitud vectorial en la ejecución del binario. A partir de la misma carga de trabajo empleada en la validación funcional con \acs{qemu} mostrada en el código \ref{cod:qemu_mfem}, se ejecutó el programa mediante \ac{rave} para obtener métricas dinámicas de ejecución. El experimento se repitió en cuatro configuraciones:
+
+\begin{itemize}
+    \item Ejecución sin uso de instrucciones vectoriales.
+    \item Ejecución con \texttt{VLEN = 128} \textit{bits}.
+    \item Ejecución con \texttt{VLEN = 2048} \textit{bits}.
+    \item Ejecución con \texttt{VLEN = 16384} \textit{bits}.
+\end{itemize}
+
+El valor \texttt{VLEN = 16384} resulta especialmente interesante, ya que coincide con el tamaño máximo que puede tener un registro vectorial, y permite observar como un \texttt{VLEN} mayor no implica necesariamente una mejora en todas las cargas de trabajo.
+
+\subsection{Resultados}
+La tabla \ref{tab:rave_global} resume las principales métricas obtenidas al ejecutar el ejemplo 2 de la librería MFEM mediante \ac{rave}. Para facilitar la comparación entre configuraciones, el número de instrucciones se expresa en millones.
+
+\begin{table}[H]
+    \centering
+    \caption{Resumen de instrucciones ejecutadas en función de \texttt{vlen}}
+    \begin{tabular}{c|c|c|c|c|c}
+        VLEN (bits) & Total instr. & Escalares & \texttt{vsetvl} & Vectoriales & Reducción \\ \hline
+        Sin \acs{rvv}      & 2263,73 & 2263,73 & 0,00  & 0,00   & $1,00\times$ \\
+        128   & 752,41  & 441,43  & 93,23 & 217,75 & $3,01\times$ \\
+        2048  & 402,38  & 339,49  & 19,29 & 43,60  & $5,63\times$ \\
+        16384 & 400,38  & 338,57  & 18,99 & 42,82  & $5,65\times$ \\
+        \hline
+    \end{tabular}
+    \label{tab:rave_global}
+\end{table}
+
+\subsection{Reducción de instrucciones al activar \acs{rvv}}
+El resultado más relevante es la reducción significativa del número de instrucciones ejecutadas al habilitar la vectorización. Este comportamiento es coherente con el paradigma \ac{simd}, en el que una única instrucción vectorial permite operar simultáneamente sobre varios elementos de datos, reduciendo así la cantidad de instrucciones escalares necesarias para procesar la misma carga de trabajo.
+
+Para la ejecución sin \acs{rvv}, el ejemplo se compiló sin soporte para la extensión vectorial, por lo que el binario generado contiene únicamente instrucciones escalares. Como se observa en la tabla anterior, esta configuración requiere 2263,73 millones de instrucciones para completar la ejecución. Al habilitar la vectorización con \texttt{VLEN = 128}, el número total de instrucciones se reduce hasta 752,41 millones, lo que supone una reducción de aproximadamente $3,01\times$ respecto a la ejecución escalar. Al aumentar la longitud vectorial hasta \texttt{VLEN = 2048}, el número de instrucciones vuelve a disminuir de forma notable, alcanzando 402,38 millones, es decir, una reducción de $5,63\times$ respecto a la versión sin \acs{rvv}. Sin embargo, al incrementar \texttt{VLEN} de 2048 a 16384 bits, la mejora prácticamente se estabiliza: el número total de instrucciones solo pasa de 402,38 a 400,38 millones.
+
+Este comportamiento es coherente con la ley de Amdahl \cite{mauser_runsoc_2026}, ya que la mejora global queda limitada por la parte del programa que no se beneficia de la vectorización. Aunque un \texttt{VLEN} mayor permite procesar más elementos por instrucción, la reducción del número total de instrucciones se estabiliza a partir de 2048 \textit{bits}. Esto sugiere que la aplicación no consigue aprovechar de forma efectiva los registros vectoriales más largos. En \acs{rvv}, la longitud vectorial activa no depende únicamente del \texttt{VLEN} máximo disponible, sino también de la estructura del código, de los límites de los bucles y del tamaño de los bloques de datos procesados \cite{vizcaino_rave_session}.
+
+\subsection{Desglose entre instrucciones escalares, \texttt{vsetvl} y vectoriales}
+La figura \ref{fig:rave_desglose_instrucciones} muestra el desglose de instrucciones para las tres ejecuciones vectoriales. Se observa que al pasar de \texttt{VLEN = 128} a \texttt{VLEN = 2048} disminuye el número de instrucciones vectoriales, además de las veces que se emplea \texttt{vsetvl}. Esto es razonable, ya que al procesar más elementos por instrucción se necesitan menos iteraciones vectoriales y, por tanto, menos reconfiguraciones de \texttt{vl}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{rave_desglose_instrucciones.png}
+    \caption{Desglose del número de instrucciones escalares, \texttt{vsetvl} y vectoriales}
+    \label{fig:rave_desglose_instrucciones}
+\end{figure}
+
+\subsection{Longitud vectorial media por tipo de dato}
+La tabla \ref{tab:rave_avgvl} resume la longitud vectorial media observada para los principales tamaños de elemento.
+
+\begin{table}[H]
+    \centering
+    \caption{Longitud vectorial media observada en función de \texttt{VLEN} y \texttt{SEW}}
+    \begin{tabular}{c|c|c|c|c}
+        VLEN (bits) & \texttt{SEW}=8 & \texttt{SEW}=32 & \texttt{SEW}=64 \\ \hline
+        128   & 15,98   & 1,99   & 1,88  \\
+        2048  & 252,16  & 22,70  & 11,70 \\
+        16384 & 2015,41 & 144,73 & 22,74 \\
+        \hline
+    \end{tabular}
+    \label{tab:rave_avgvl}
+\end{table}
+
+Los datos muestran que las instrucciones con \texttt{SEW}=8 sí alcanzan valores de \texttt{vl} muy altos en las configuraciones grandes. Sin embargo, las instrucciones con \texttt{SEW}=64, que son especialmente relevantes en aplicaciones científicas por el uso de datos de doble precisión, presentan una longitud vectorial media mucho más baja. En \texttt{VLEN = 16384}, aunque el máximo teórico para datos de 64 \textit{bits} sería de 256 elementos por instrucción, la longitud vectorial media observada es de solo 22,74 elementos.
+
+Este resultado ayuda a explicar el estancamiento observado. La arquitectura emulada permite vectores mucho más largos, pero el programa no siempre dispone de suficientes elementos consecutivos o de bucles internos suficientemente largos para aprovecharlos. Por ello, el aumento de \texttt{VLEN} no se traduce automáticamente en una reducción proporcional del número de instrucciones.
+
+\subsection{Tipo de instrucciones vectoriales ejecutadas}
+El informe generado por \ac{rave} también permite analizar qué tipo de instrucciones vectoriales se están ejecutando. En las configuraciones vectoriales, la mayor parte de las instrucciones corresponden a \texttt{SEW}=64, seguidas por \texttt{SEW}=32 y, en menor medida, \texttt{SEW}=8, lo que indica que la aplicación combina operaciones sobre datos de doble precisión con operaciones enteras o auxiliares.
+
+En el caso de \texttt{SEW}=64 (código \ref{cod:vec_mem}), se observa una proporción relevante de instrucciones de memoria. Para \texttt{VLEN = 2048}, las instrucciones vectoriales de memoria representan el 25,14~\% de las instrucciones vectoriales de ese tamaño de elemento, done el 63,61~\% son accesos unitarios y el 36,39~\% son accesos indexados.
+
+\begin{lstlisting}[
+    style=bash,
+    label={cod:vec_mem},
+    caption={Porcentaje del tipo de instrucción vectorial para \texttt{sew=64} \textit{bits}}
+]
+SEW 64 vector instr: 25797653 (59.17 %)  [avg VL: 11.70 elements]
+                        |- Arith: 4917721 (19.06 %)  [avg VL: 12.36 elements]
+                        |    |- FP: 2553852 (51.93 %)
+                        |    |- INT: 2363869 (48.07 %)
+                        |- Reduction: 2433876 (9.43 %)  [avg VL: 12.21 elements]
+                        |    |- FP: 2433876 (100.00 %)
+                        |    |- INT: 0
+                        |- Memory: 6485164 (25.14 %)  [avg VL: 11.20 elements]
+                        |    |- unit: 4125394 (63.61 %)
+                        |    |- strided: 0
+                        |    |- indexed: 2359770 (36.39 %)
+                        |    |- whole-register: 0
+                        |- Mask: 0
+                        |- Other: 11960892 (46.36 %)  [avg VL: 11.59 elements]
+\end{lstlisting}
+
+Este dato es relevante porque los accesos unitarios son, en general, los más favorables para una arquitectura vectorial, ya que acceden a posiciones consecutivas de memoria. En cambio, los accesos indexados son más complejos, ya que cada elemento vectorial puede acceder a una dirección distinta. En aplicaciones científicas y de elementos finitos, este tipo de accesos puede aparecer al trabajar con estructuras dispersas, mallas no triviales o ensamblados indirectos, por tanto, aunque el código esté vectorizado, el patrón de acceso a memoria puede limitar el rendimiento real sobre \textit{hardware}.
+
+También se observa una presencia significativa de instrucciones clasificadas como \textit{Other}. Esta categoría agrupa operaciones auxiliares como movimientos, reordenamientos, mezclas de registros o transferencias entre valores escalares y vectoriales \cite{vizcaino_rave_2025}. Una proporción elevada de este tipo de instrucciones puede indicar sobrecoste asociado a la preparación de los datos, al control vectorial o a transformaciones introducidas por el compilador. Por ello, en futuras optimizaciones sería interesante estudiar si parte de estas operaciones auxiliares puede reducirse mediante cambios en la estructura de los bucles o en la representación de los datos.
+
+\subsection{Conclusión de los resultados}
+Los resultados obtenidos permiten extraer varias conclusiones. En primer lugar, la activación de \acs{rvv} reduce de forma clara el número total de instrucciones ejecutadas. La reducción pasa de 2263,73 millones de instrucciones en la ejecución escalar a aproximadamente 400 millones en las mejores configuraciones vectoriales. Esto confirma que el binario vectorizado está aprovechando la extensión \acs{rvv} y que el uso de instrucciones vectoriales permite compactar una parte importante del trabajo computacional.
+
+En segundo lugar, el incremento de \texttt{VLEN} tiene un efecto positivo, pero no ilimitado. La mejora entre \texttt{VLEN = 128} y \texttt{VLEN = 2048} es muy significativa, mientras que la mejora entre \texttt{VLEN = 2048} y \texttt{VLEN = 16384} es prácticamente despreciable. Este comportamiento indica que, para esta aplicación concreta, el paralelismo vectorial disponible ya se explota casi por completo con \texttt{VLEN = 2048}. A partir de ese punto, el programa no genera suficiente trabajo vectorial continuo como para beneficiarse de registros más largos.
+
+En tercer lugar, los resultados muestran que todavía existe una fracción importante de ejecución escalar. Aunque se ejecutan instrucciones vectoriales y una parte relevante de los \textit{bytes} movidos se transfiere mediante operaciones vectoriales, las instrucciones escalares siguen representando más del 84~\% del total en las configuraciones \texttt{VLEN = 2048} y \texttt{VLEN = 16384}. Esto no invalida la vectorización, ya que al aumentar \texttt{VLEN} se reduce precisamente el número de instrucciones vectoriales necesarias, pero sí indica que existen regiones del código o tareas auxiliares que permanecen fuera del paralelismo vectorial.
+
+Finalmente, el análisis del tipo de instrucciones vectoriales sugiere que el patrón de acceso a memoria puede ser un factor relevante. La presencia de accesos indexados en operaciones de 64 \textit{bits} muestra que no todo el tráfico vectorial corresponde a accesos contiguos. En una arquitectura real, estos accesos pueden tener mayor coste que los accesos unitarios, por lo que conviene tenerlos en cuenta en futuras fases de optimización.
+
 \chapter{Plataforma}
 Tras haber estudiado los distintos procesadores aplicables al problema (sección \ref{sec:cores}), se ha seleccionado Ara como procesador vectorial para la ejecución de las aplicaciones. Sin embargo, para ejecutar dichas aplicaciones no basta con disponer únicamente del procesador, sino que es necesario integrarlo en una plataforma completa que proporcione los elementos necesarios para la ejecución del \textit{software}, como memoria, periféricos y mecanismos de comunicación, manteniendo al mismo tiempo el soporte para las instrucciones vectoriales generadas durante la compilación.
 
