@@ -93,15 +93,19 @@ Size of linear system: 4386
    Iteration :   4  (B r, r) = 2.71949e-06
    Iteration :   5  (B r, r) = 3.50171e-06
    ...
+   Iteration : 268  (B r, r) = 1.8739e-14
+Average reduction factor = 0.965229
 \end{lstlisting}
 
-La primera línea indica el número de incógnitas generadas tras la discretización del problema. En este caso se obtienen 4386 incógnitas, las cuales están asociadas a las componentes del desplazamiento que se calculan en el dominio discretizado.
+La primera línea indica el número de incógnitas generadas tras la discretización del problema. En este caso se obtienen 4386 incógnitas, que representan los grados de libertad del sistema. En un problema de elasticidad lineal, estos grados de libertad están asociados a las componentes del desplazamiento que se calculan en el dominio discretizado.
 
-A continuación, la línea \texttt{Assembling: r.h.s. ... matrix ... done.} indica que MFEM ha ensamblado el término independiente del sistema, representado por \texttt{r.h.s.}, y la matriz asociada al problema..
+A continuación, la línea \texttt{Assembling: r.h.s. ... matrix ... done.} indica que MFEM ha ensamblado el término independiente del sistema, representado por \texttt{r.h.s.}, y la matriz asociada al problema. Este paso es característico del método de elementos finitos, ya que a partir de las contribuciones locales de cada elemento de la malla se construye el sistema algebraico global.
 
-La línea \texttt{Size of linear system: 4386} confirma que el sistema lineal resultante tiene dimensión 4386, por tanto, el problema queda formulado como un sistema de ecuaciones lineales cuya solución proporciona la aproximación numérica de los desplazamientos del sólido.
+La línea \texttt{Size of linear system: 4386} confirma que el sistema lineal resultante tiene dimensión 4386. Por tanto, el problema queda formulado como un sistema de ecuaciones lineales cuya solución proporciona la aproximación numérica de los desplazamientos del sólido.
 
-Finalmente, las líneas de iteración muestran la evolución del método iterativo empleado para resolver el sistema lineal. En cada iteración se imprime el valor \texttt{(B r, r)}, que está relacionado con el residuo del \textit{solver}. Este residuo mide, de forma indirecta, cuánto se aleja la solución actual de satisfacer el sistema lineal. Por ello, su evolución permite comprobar que el \textit{solver} está realizando el proceso de resolución correctamente.
+Finalmente, las líneas de iteración muestran la evolución del método iterativo empleado para resolver el sistema lineal. En cada iteración se imprime el valor \texttt{(B r, r)}, que está relacionado con el residuo del solver. Este residuo mide, de forma indirecta, cuánto se aleja la solución actual de satisfacer el sistema lineal, por lo que su evolución permite comprobar que el proceso de resolución avanza correctamente.
+
+Por último, la línea \texttt{Average reduction factor = 0.965229} resume el comportamiento global de la convergencia del método iterativo. Este valor representa el factor medio de reducción del residuo entre iteraciones. Al ser menor que 1, indica que, en promedio, el residuo se reduce a lo largo del proceso de resolución. No obstante, al tratarse de un valor cercano a 1, la reducción media por iteración es moderada.
 
 \section{Análisis de la ejecución mediante RAVE}
 Aunque \acs{qemu} permite validar funcionalmente la ejecución del binario vectorizado, no constituye una herramienta adecuada para realizar un análisis de rendimiento representativo. Tanto \acs{qemu} como otros emuladores funcionales, como Spike, permiten comprobar la corrección de la ejecución, pero no modelan de forma precisa el comportamiento temporal de una implementación concreta de \ac{cpu}. Esta limitación es especialmente relevante en el uso de \acs{rvv}, ya que el rendimiento de una arquitectura vectorial depende de factores propios del \textit{hardware}, como el \texttt{vlen} implementado, la organización de las unidades de ejecución, la jerarquía de memoria, las cachés o el comportamiento de los accesos a memoria \cite{riscv_toolchain_issue_1860}.
