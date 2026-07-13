@@ -578,7 +578,14 @@ Además, no toda la memoria debe estar disponible para las aplicaciones en modo 
 \subsection{Modo supervisor}
 El modo \textbf{S}, o \textit{Supervisor}, introduce el concepto de \textbf{memoria virtual}, permitiendo que los programas operen sobre espacios de direcciones lógicos en lugar de hacerlo directamente sobre direcciones físicas. Este modo proporciona un entorno controlado para la ejecución del sistema operativo y para la gestión de procesos de usuario. Además, permite implementar mecanismos propios de los sistemas operativos modernos, como la protección de memoria, el cambio de contexto y la comunicación entre procesos.
 
-El modo \textbf{S} presenta un nivel de privilegio superior al modo \textbf{U}, pero inferior al modo \textbf{M}. Por este motivo, también tiene restringido el acceso a determinados \acp{csr} e instrucciones reservadas al modo \textbf{M}. No obstante, el tratamiento de interrupciones y excepciones sigue una estructura similar, aunque con diferencias asociadas al nivel de privilegio.
+El modo \textbf{S} presenta un nivel de privilegio superior al modo \textbf{U}, pero inferior al modo \textbf{M} (figura \ref{fig:risv_priv_mode}). Por este motivo, también tiene restringido el acceso a determinados \acp{csr} e instrucciones reservadas al modo \textbf{M}. No obstante, el tratamiento de interrupciones y excepciones sigue una estructura similar, aunque con diferencias asociadas al nivel de privilegio.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\linewidth]{riscv_priv.png}
+    \caption{Modos de privilegio de \acs{rv} \cite{riscv_mode_figure}}
+    \label{fig:risv_priv_mode}
+\end{figure}
 
 Por defecto, las excepciones e interrupciones pueden ser tratadas en modo \textbf{M}. Sin embargo, en un sistema operativo de tipo Unix, el núcleo se ejecuta habitualmente en modo \textbf{S}, por lo que resulta conveniente que determinadas excepciones o interrupciones sean gestionadas directamente por el supervisor. Si todas ellas tuvieran que pasar primero por el modo \textbf{M}, sería necesario añadir código adicional para su redirección al modo \textbf{S}.
 
