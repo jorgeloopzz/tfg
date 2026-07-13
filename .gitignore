@@ -5,3 +5,4 @@ docs/*.fls
 !docs/index.tex
 docs/chapters/*.aux
 docs/.DS_Store
+.vscode/
