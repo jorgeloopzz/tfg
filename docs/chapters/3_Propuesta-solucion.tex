@@ -224,61 +224,6 @@ En tercer lugar, los resultados muestran que todavía existe una fracción impor
 
 Finalmente, el análisis del tipo de instrucciones vectoriales sugiere que el patrón de acceso a memoria puede ser un factor relevante. La presencia de accesos indexados en operaciones de 64 \textit{bits} muestra que no todo el tráfico vectorial corresponde a accesos contiguos. En una arquitectura real, estos accesos pueden tener mayor coste que los accesos unitarios, por lo que conviene tenerlos en cuenta en futuras fases de optimización.
 
-\chapter{Plataforma}
-Tras haber estudiado los distintos procesadores aplicables al problema (sección \ref{sec:cores}), se ha seleccionado Ara como procesador vectorial para la ejecución de las aplicaciones. Sin embargo, para ejecutar dichas aplicaciones no basta con disponer únicamente del procesador, sino que es necesario integrarlo en una plataforma completa que proporcione los elementos necesarios para la ejecución del \textit{software}, como memoria, periféricos y mecanismos de comunicación, manteniendo al mismo tiempo el soporte para las instrucciones vectoriales generadas durante la compilación.
-
-\section{Cheshire}
-Cheshire es una plataforma \acs{SoC} basada en \acs{rv} de 64 \textit{bits}, diseñada para actuar como sistema anfitrión en arquitecturas heterogéneas con aceleradores específicos de dominio. Su diseño se caracteriza por ser modular y configurable, proporcionando los bloques necesarios para construir un sistema completo capaz de ejecutar \textit{software} real, incluyendo soporte para Linux, memoria, periféricos, mecanismos de interrupción y depuración \cite{cheshire}.
-
-El aspecto más relevante de Cheshire es su capacidad para integrarse con \textbf{Ara}, como se muestra en la figura \ref{fig:cheshire_ara}. La plataforma puede configurarse con un núcleo CVA6 acompañado por el acelerador, incluyendo sus \textit{lanes} de ejecución. De esta forma, CVA6 mantiene el papel de núcleo anfitrión encargado del flujo principal del programa, mientras que Ara proporciona el soporte \textit{hardware} necesario para ejecutar las instrucciones vectoriales generadas durante la compilación de las aplicaciones.
-
-Además, Cheshire proporciona los elementos necesarios para construir un sistema funcional, entre los que se encuentran el \textit{crossbar} \acs{axi}4, la memoria de último nivel, el módulo \acs{DMA}, la memoria de arranque y distintos periféricos como \acs{uart}, \acs{spi}, \acs{i2c}, \acs{gpio}, \acs{jtag} o \acs{vga}.
-
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=\textwidth]{cheshire_ara_diagram.png}
-    \caption{Diagrama de bloques del \acs{SoC} Cheshire con los núcleos CVA6 y el acelerador vectorial Ara \cite{tfg-rene}}
-    \label{fig:cheshire_ara}
-\end{figure}
-
-\section{Implementación en \acs{fpga}}
-Una vez definida la plataforma basada en Cheshire integrado con Ara, el siguiente paso consiste en llevar el sistema completo a una implementación sobre \acs{fpga}. Esta fase permite comprobar la viabilidad de la arquitectura en un dispositivo físico programable y obtener métricas asociadas a la implementación \textit{hardware}, como la utilización de recursos, la frecuencia alcanzable o las limitaciones impuestas por la plataforma.
-
-Para realizar esta implementación se ha seguido el flujo descrito en~\cite[pp.~112-114]{tfg-rene}, el cual permite generar una versión del sistema preparada para su despliegue sobre la \acs{fpga} \textbf{VCU128}, que es la plataforma soportada por el flujo de implementación empleado para esta configuración de Cheshire con Ara.
-
-El proceso seguido puede resumirse en los siguientes pasos:
-
-\begin{enumerate}
-    \item Preparar las dependencias necesarias, tanto de \textit{software} como de \textit{hardware}, incluyendo las herramientas de síntesis e implementación.
-    \item Clonar el repositorio de Cheshire, utilizando concretamente la rama \texttt{mp/ara-pulp-v2}, que incluye la integración con Ara.
-    \item Compilar una aplicación de ejemplo, o \textit{kernel}, que pueda ejecutarse posteriormente sobre la plataforma generada.
-    \item Generar la imagen de Linux correspondiente a la placa \textbf{VCU128}.
-    \item Generar finalmente el \textit{bitstream} mediante Vivado para la placa objetivo.
-\end{enumerate}
-
-A partir de este proceso se han obtenido los resultados de implementación que se muestran en la figura \ref{fig:fpga_implementation}.
-
-\begin{figure}[H]
-    \centering
-    \begin{subfigure}[c]{\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{fpga_impl_power.png}
-        \caption{Estimación de potencia de Cheshire}
-    \end{subfigure}
-    \begin{subfigure}[c]{\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{fpga_impl_resources.png}
-        \caption{Recursos utilizados de la FPGA}
-    \end{subfigure}
-    \begin{subfigure}[c]{\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{fpga_impl_clk.png}
-        \caption{Análisis temporal para un reloj de 100 MHz}
-    \end{subfigure}
-    \caption{Resultados de implementación del sistema sobre la \acs{fpga} VCU128}
-    \label{fig:fpga_implementation}
-\end{figure}
-
 \chapter{Simulación mediante gem5}
 Para analizar el comportamiento de las aplicaciones sobre distintas configuraciones se ha empleado \textbf{gem5}, un simulador de arquitecturas de computadores ampliamente utilizado en investigación que permite modelar sistemas \textit{hardware} a nivel de ciclo y proporciona modelos parametrizables de procesadores, memoria, cachés, interconexión y dispositivos \cite{gem5}. Además, ofrece soporte para distintas \acp{isa}, entre ellas \acs{rv}, como se adelantó en la sección \ref{sec:software}.
 
@@ -417,6 +362,61 @@ También puede apreciarse, en la figura \ref{fig:metricas_gem5}, que la mejora o
     \end{subfigure}
     \caption{Latencia obtenida en gem5 para distintos valores de \texttt{VLEN}}
     \label{fig:metricas_gem5}
+\end{figure}
+
+\chapter{Plataforma}
+Tras haber estudiado los distintos procesadores aplicables al problema (sección \ref{sec:cores}), se ha seleccionado Ara como procesador vectorial para la ejecución de las aplicaciones. Sin embargo, para ejecutar dichas aplicaciones no basta con disponer únicamente del procesador, sino que es necesario integrarlo en una plataforma completa que proporcione los elementos necesarios para la ejecución del \textit{software}, como memoria, periféricos y mecanismos de comunicación, manteniendo al mismo tiempo el soporte para las instrucciones vectoriales generadas durante la compilación.
+
+\section{Cheshire}
+Cheshire es una plataforma \acs{SoC} basada en \acs{rv} de 64 \textit{bits}, diseñada para actuar como sistema anfitrión en arquitecturas heterogéneas con aceleradores específicos de dominio. Su diseño se caracteriza por ser modular y configurable, proporcionando los bloques necesarios para construir un sistema completo capaz de ejecutar \textit{software} real, incluyendo soporte para Linux, memoria, periféricos, mecanismos de interrupción y depuración \cite{cheshire}.
+
+El aspecto más relevante de Cheshire es su capacidad para integrarse con \textbf{Ara}, como se muestra en la figura \ref{fig:cheshire_ara}. La plataforma puede configurarse con un núcleo CVA6 acompañado por el acelerador, incluyendo sus \textit{lanes} de ejecución. De esta forma, CVA6 mantiene el papel de núcleo anfitrión encargado del flujo principal del programa, mientras que Ara proporciona el soporte \textit{hardware} necesario para ejecutar las instrucciones vectoriales generadas durante la compilación de las aplicaciones.
+
+Además, Cheshire proporciona los elementos necesarios para construir un sistema funcional, entre los que se encuentran el \textit{crossbar} \acs{axi}4, la memoria de último nivel, el módulo \acs{DMA}, la memoria de arranque y distintos periféricos como \acs{uart}, \acs{spi}, \acs{i2c}, \acs{gpio}, \acs{jtag} o \acs{vga}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{cheshire_ara_diagram.png}
+    \caption{Diagrama de bloques del \acs{SoC} Cheshire con los núcleos CVA6 y el acelerador vectorial Ara \cite{tfg-rene}}
+    \label{fig:cheshire_ara}
+\end{figure}
+
+\section{Implementación en \acs{fpga}}
+Una vez definida la plataforma basada en Cheshire integrado con Ara, el siguiente paso consiste en llevar el sistema completo a una implementación sobre \acs{fpga}. Esta fase permite comprobar la viabilidad de la arquitectura en un dispositivo físico programable y obtener métricas asociadas a la implementación \textit{hardware}, como la utilización de recursos, la frecuencia alcanzable o las limitaciones impuestas por la plataforma.
+
+Para realizar esta implementación se ha seguido el flujo descrito en~\cite[pp.~112-114]{tfg-rene}, el cual permite generar una versión del sistema preparada para su despliegue sobre la \acs{fpga} \textbf{VCU128}, que es la plataforma soportada por el flujo de implementación empleado para esta configuración de Cheshire con Ara.
+
+El proceso seguido puede resumirse en los siguientes pasos:
+
+\begin{enumerate}
+    \item Preparar las dependencias necesarias, tanto de \textit{software} como de \textit{hardware}, incluyendo las herramientas de síntesis e implementación.
+    \item Clonar el repositorio de Cheshire, utilizando concretamente la rama \texttt{mp/ara-pulp-v2}, que incluye la integración con Ara.
+    \item Compilar una aplicación de ejemplo, o \textit{kernel}, que pueda ejecutarse posteriormente sobre la plataforma generada.
+    \item Generar la imagen de Linux correspondiente a la placa \textbf{VCU128}.
+    \item Generar finalmente el \textit{bitstream} mediante Vivado para la placa objetivo.
+\end{enumerate}
+
+A partir de este proceso se han obtenido los resultados de implementación que se muestran en la figura \ref{fig:fpga_implementation}.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[c]{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fpga_impl_power.png}
+        \caption{Estimación de potencia de Cheshire}
+    \end{subfigure}
+    \begin{subfigure}[c]{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fpga_impl_resources.png}
+        \caption{Recursos utilizados de la FPGA}
+    \end{subfigure}
+    \begin{subfigure}[c]{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fpga_impl_clk.png}
+        \caption{Análisis temporal para un reloj de 100 MHz}
+    \end{subfigure}
+    \caption{Resultados de implementación del sistema sobre la \acs{fpga} VCU128}
+    \label{fig:fpga_implementation}
 \end{figure}
 
 \chapter{Conclusiones}
