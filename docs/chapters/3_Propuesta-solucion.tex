@@ -148,7 +148,6 @@ La tabla \ref{tab:rave_global} resume las principales métricas obtenidas al eje
     \label{tab:rave_global}
 \end{table}
 
-\subsection{Reducción de instrucciones al activar \acs{rvv}}
 El resultado más relevante es la reducción significativa del número de instrucciones ejecutadas al habilitar la vectorización. Este comportamiento es coherente con el paradigma \ac{simd}, donde una única instrucción vectorial opera sobre varios elementos de datos y sustituye a múltiples instrucciones escalares, como se explicó en \ref{sec:vectors}.
 
 Para la ejecución sin \acs{rvv}, el ejemplo se compiló sin soporte vectorial, generando únicamente instrucciones escalares. En esta configuración se requieren 2263,73 millones de instrucciones. Al habilitar \acs{rvv} con \texttt{VLEN = 128}, el número total se reduce hasta 752,41 millones, lo que supone una mejora de $3,01\times$. Con \texttt{VLEN = 2048}, la reducción alcanza los 402,38 millones de instrucciones, equivalente a $5,63\times$ respecto a la versión escalar. Sin embargo, al aumentar \texttt{VLEN} hasta 16384 \textit{bits}, la mejora apenas varía, ya que el total solo disminuye hasta 400,38 millones.
