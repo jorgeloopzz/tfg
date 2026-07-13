@@ -40,7 +40,10 @@
     \useunder{\uline}{\ul}{}
 \usepackage{longtable}
 
-
+% Carga el paquete xcolor para colores en tablas
+\usepackage[table]{xcolor} 
+\definecolor{Grey01}{rgb}{0.9, 0.9, 0.9}
+\usepackage{tabularx}
 
 
 % ------------------------------------
@@ -146,9 +149,9 @@
 % ------------------------------------
 \usepackage{listings}
     \lstset{
-        frame=lines,
+        frame=trbl,
         numbers=left,
-        numberstyle=\tiny,
+        numberstyle=\footnotesize,
         breaklines=true,                 % Romper líneas largas
         showstringspaces=false,
         backgroundcolor=\color{code-background},
