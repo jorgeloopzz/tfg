@@ -310,9 +310,30 @@ La configuración concreta del procesador se ha realizado mediante la clase \tex
       memory=memory,
       cache_hierarchy=cache_hierarchy
   )
+
+  thispath = os.path.dirname(os.path.realpath(__file__))
+  binary_path = os.path.abspath(os.path.join(
+      thispath,
+      '../../',
+      'ruta/al/binario',
+  ))
+  
+  binary_arguments = [
+      # En caso de ser necesario
+  ]
+  
+  binary = BinaryResource(local_path=binary_path)
+  
+  board.set_se_binary_workload(binary, arguments=binary_arguments)
+  
+  simulator = Simulator(board=board)
+  print('Beginning simulation!')
+  simulator.run()
 \end{lstlisting}
 
 Además del núcleo, se han definido otros componentes necesarios para construir el sistema simulado, como la jerarquía de caché (línea 13), la memoria principal (línea 15),  el número de núcleos (líneas 17-19) y la frecuencia de reloj (línea 22). La elección de estos parámetros no es arbitraria, sino que busca aproximar, dentro de las posibilidades que ofrece gem5, una configuración representativa del sistema formado por CVA6 y Ara. Este tipo de aproximación ya ha sido utilizado en otros trabajos para modelar plataformas basadas en el mismo procesador dentro de gem5, como se ve en \cite{cva6_gem5}.
+
+Por último, las líneas finales del código definen la carga de trabajo que se va a ejecutar en el sistema simulado. Para ello, se obtiene la ruta del binario, se especifican sus posibles argumentos y se encapsula mediante \texttt{BinaryResource}. Posteriormente, dicho binario se asigna a la plataforma mediante \texttt{set\_se\_binary\_workload}, preparando así la simulación en modo de emulación de llamadas al sistema. Finalmente, se instancia el objeto \texttt{Simulator}, encargado de gestionar la ejecución de la configuración definida.
 
 \section{Prestaciones obtenidas}
 De forma análoga al análisis realizado con \ac{rave}, el estudio con gem5 se ha centrado en modificar el valor de \texttt{VLEN} para observar cómo afecta al comportamiento de la aplicación. La diferencia principal es que, en este caso, la simulación no solo permite obtener el número de instrucciones ejecutadas, sino también métricas temporales asociadas al sistema simulado.
