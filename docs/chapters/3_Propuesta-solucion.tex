@@ -421,6 +421,51 @@ De la misma manera, los resultados vuelven a mostrar que la mejora no crece inde
 \chapter{Plataforma}
 Tras haber estudiado los distintos procesadores aplicables al problema (sección \ref{sec:cores}), se ha seleccionado Ara como procesador vectorial para la ejecución de las aplicaciones. Sin embargo, para ejecutar dichas aplicaciones no basta con disponer únicamente del procesador, sino que es necesario integrarlo en una plataforma completa que proporcione los elementos necesarios para la ejecución del \textit{software}, como memoria, periféricos y mecanismos de comunicación, manteniendo al mismo tiempo el soporte para las instrucciones vectoriales generadas durante la compilación.
 
+\section{\textit{Cores} de código abierto} \label{sec:cores}
+Estos fundamentos permiten abordar proyectos de mayor complejidad, entre ellos el diseño de procesadores, además de los descritos en el capítulo \ref{chap:1}. En la actualidad existe una amplia variedad de implementaciones de \textit{cores open-source} que pueden sintetizarse como \acp{asic} o implementarse sobre una \ac{fpga}, opción de especial interés en el contexto de este \acs{tfg}.
+
+\subsection{NEORV32}
+El proyecto \textbf{NEORV32}~\cite{neorv32} se presenta como una solución integral que combina en un único paquete la \textbf{\ac{cpu}}, el \textbf{\ac{soc}} y el entorno de \textit{software} (figura~\ref{fig:neorv32}) junto con las herramientas de desarrollo necesarias para su implementación. Todo el sistema está escrito completamente en \ac{vhdl}, con una versión equivalente en Verilog, sin emplear elementos dependientes de otros fabricantes, garantizando su portabiliad y compatibilidad con distintas plataformas. El proyecto ofrece un amplio rango de opciones de configuración que permiten adaptar el procesador a los requisitos específicos de cada aplicación, y una arquitectura altamente extensible en todo el sistema. El diseño busca mantener un equilibrio entre tamaño, rendimiento y conformidad con la arquitectura \textbf{\acs{rv}}, optimizando el uso de recursos sin comprometer la funcionalidad, lo que resulta fundamental para su principal enfoque: ser totalmente compatible con \ac{fpga}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{neorv32.png}
+    \caption{Visión general de NEORV32 \cite{neorv32}}
+    \label{fig:neorv32}
+\end{figure}
+
+\subsection{CVA6}
+Este procesador \acs{rv} es altamente configurable y pertenece a la familia \textbf{CORE-V} de \textit{OpenHW Group}~\cite{openhw}. Consta de un \textit{pipeline} de 6 etapas (figura~\ref{fig:cva6}), permitiendo despachar una instrucción por ciclo, y ejecuta las instrucciones de manera ordenada. Soporta las extensiones \textbf{IMAC}, y es capaz de ejecutar Linux. Está diseñado para proporcionar un alto rendimiento mediante \textit{pipelining} optimizado, además, implementa todos los niveles de privilegio de la arquitectura.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{cva6.png}
+    \caption{Arquitectura del CVA6~\cite{cva6}}
+    \label{fig:cva6}
+\end{figure}
+
+\subsection{Ara}
+Otra organización que importante en cuanto al desarrollo y mantenimiento de \textit{hardware} abierto es la plataforma \ac{pulp}~\cite{pulp}, un proyecto empezado por grupos de investigación de las universidades de ETH Zürich y Bolonia con el objetivo de \textit{explorar y desarrollar arquitecturas de computación modernas y eficientes aprovechando la \acs{isa} abierta de \acs{rv} y el diseño de hardware colaborativo y de código abierto}, con especial énfasis en el consumo de energía.
+
+El \textit{core} Ara~\cite{ara} ejecuta la extensión vectorial, con una arquitectura bien definida que ayuda a soportarla. Es escalable y eficiente energéticamente, planteado para la tecnología 22FDX FD-SOI de GlobalFoundries. Ara está integrado junto con el CVA6, como se puede ver en la figura~\ref{fig:ara}, aprovechándose de todas las ventajas que este ofrece este. Ara en si añade todo lo necesario para soportar vectores, entre los que destacan los siguientes componentes: 
+
+\begin{enumerate}
+    \item \textit{Sequencer}: Se encarga de gestionar las instrucciones vectoriales activas en Ara,\\asignándolas a sus respectivas unidades de ejecución y reportando el estado al CVA6.
+    \item \textit{\ac{sldu}}: Gestiona operaciones vectoriales como \textit{shuffles} y \textit{slides}.
+    \item \textit{\ac{sldu}}: Gestiona los accesos a la memoria tanto para la lectura de datos vectoriales como para la escritura de los resultados de cómputo. Además, calcula las direcciones según el tipo de acceso requerido y se comunica con el sistema de memoria mediante la interfaz \ac{axi}.
+    \item \textit{Lanes}: Permite configurar el número de \textit{lanes} (vías de ejecución), donde cada una cuenta con su propio
+    \textit{lane sequencer} encargado de gestionar la ejecución de hasta ocho instrucciones vectoriales simultáneas.
+\end{enumerate}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{ara.png}
+    \caption{Diagrama del Ara~\cite{ara}}
+    \label{fig:ara}
+\end{figure}
+
+Una de las grandes ventajas de Ara es su estrecha integración con el sistema operativo. Dado que acelera exclusivamente operaciones que forman parte de una extensión estandarizada del \ac{isa}, el sistema no requiere controladores específicos; así, cualquier operación que utilice instrucciones vectoriales se ejecuta de forma transparente. En cuanto a su arquitectura, el diseño combina recursos de propósito general (como las cachés L1 y L2 junto con la \ac{fpu}) con recursos específicos del procesador vectorial, entre los que destacan el \ac{vrf} de 64 KB y la \ac{sldu}
+
 \section{Cheshire}
 Cheshire es una plataforma \acs{SoC} basada en \acs{rv} de 64 \textit{bits}, diseñada para actuar como sistema anfitrión en arquitecturas heterogéneas con aceleradores específicos de dominio. Su diseño se caracteriza por ser modular y configurable, proporcionando los bloques necesarios para construir un sistema completo capaz de ejecutar \textit{software} real, incluyendo soporte para Linux, memoria, periféricos, mecanismos de interrupción y depuración \cite{cheshire}.
 
