@@ -149,11 +149,18 @@ La tabla \ref{tab:rave_global} resume las principales métricas obtenidas al eje
 \end{table}
 
 \subsection{Reducción de instrucciones al activar \acs{rvv}}
-El resultado más relevante es la reducción significativa del número de instrucciones ejecutadas al habilitar la vectorización. Este comportamiento es coherente con el paradigma \ac{simd}, en el que una única instrucción vectorial permite operar simultáneamente sobre varios elementos de datos, reduciendo así la cantidad de instrucciones escalares necesarias para procesar la misma carga de trabajo.
+El resultado más relevante es la reducción significativa del número de instrucciones ejecutadas al habilitar la vectorización. Este comportamiento es coherente con el paradigma \ac{simd}, donde una única instrucción vectorial opera sobre varios elementos de datos y sustituye a múltiples instrucciones escalares, como se explicó en \ref{sec:vectors}.
 
-Para la ejecución sin \acs{rvv}, el ejemplo se compiló sin soporte para la extensión vectorial, por lo que el binario generado contiene únicamente instrucciones escalares. Como se observa en la tabla anterior, esta configuración requiere 2263,73 millones de instrucciones para completar la ejecución. Al habilitar la vectorización con \texttt{VLEN = 128}, el número total de instrucciones se reduce hasta 752,41 millones, lo que supone una reducción de aproximadamente $3,01\times$ respecto a la ejecución escalar. Al aumentar la longitud vectorial hasta \texttt{VLEN = 2048}, el número de instrucciones vuelve a disminuir de forma notable, alcanzando 402,38 millones, es decir, una reducción de $5,63\times$ respecto a la versión sin \acs{rvv}. Sin embargo, al incrementar \texttt{VLEN} de 2048 a 16384 bits, la mejora prácticamente se estabiliza: el número total de instrucciones solo pasa de 402,38 a 400,38 millones.
+Para la ejecución sin \acs{rvv}, el ejemplo se compiló sin soporte vectorial, generando únicamente instrucciones escalares. En esta configuración se requieren 2263,73 millones de instrucciones. Al habilitar \acs{rvv} con \texttt{VLEN = 128}, el número total se reduce hasta 752,41 millones, lo que supone una mejora de $3,01\times$. Con \texttt{VLEN = 2048}, la reducción alcanza los 402,38 millones de instrucciones, equivalente a $5,63\times$ respecto a la versión escalar. Sin embargo, al aumentar \texttt{VLEN} hasta 16384 \textit{bits}, la mejora apenas varía, ya que el total solo disminuye hasta 400,38 millones.
 
-Este comportamiento es coherente con la ley de Amdahl \cite{mauser_runsoc_2026}, ya que la mejora global queda limitada por la parte del programa que no se beneficia de la vectorización. Aunque un \texttt{VLEN} mayor permite procesar más elementos por instrucción, la reducción del número total de instrucciones se estabiliza a partir de 2048 \textit{bits}. Esto sugiere que la aplicación no consigue aprovechar de forma efectiva los registros vectoriales más largos. En \acs{rvv}, la longitud vectorial activa no depende únicamente del \texttt{VLEN} máximo disponible, sino también de la estructura del código, de los límites de los bucles y del tamaño de los bloques de datos procesados \cite{vizcaino_rave_session}.
+Este estancamiento puede interpretarse a partir de la figura \ref{fig:long_vectors_datos}. Al aumentar \texttt{VLEN}, cada instrucción vectorial puede procesar más elementos y se reduce el número de iteraciones necesarias. No obstante, cuando el registro vectorial ya es suficientemente grande para cubrir el bloque de datos disponible, seguir aumentando su tamaño apenas aporta beneficio. En ese punto, la mejora queda limitada por otros factores, como la parte escalar del programa, la estructura de los bucles o el patrón de acceso a memoria, de forma coherente con la ley de Amdahl \cite{mauser_runsoc_2026}. Además, en \acs{rvv}, la longitud vectorial activa no depende únicamente del \texttt{VLEN} máximo, sino también de los límites de los bucles y del tamaño de los bloques procesados \cite{vizcaino_rave_session}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{long_vectors_datos.png}
+    \caption{Efecto del aumento de \texttt{VLEN} sobre el número de operaciones vectoriales necesarias para procesar un bloque de datos}
+    \label{fig:long_vectors_datos}
+\end{figure}
 
 \subsection{Desglose entre instrucciones escalares, \texttt{vsetvl} y vectoriales}
 La figura \ref{fig:rave_desglose_instrucciones} muestra el desglose de instrucciones para las tres ejecuciones vectoriales. Se observa que al pasar de \texttt{VLEN = 128} a \texttt{VLEN = 2048} disminuye el número de instrucciones vectoriales, además de las veces que se emplea \texttt{vsetvl}. Esto es razonable, ya que al procesar más elementos por instrucción se necesitan menos iteraciones vectoriales y, por tanto, menos reconfiguraciones de \texttt{vl}.
@@ -335,13 +342,6 @@ A partir de los resultados mostrados en las tablas \ref{tab:prestaciones_mfem_ex
 Esta disminución del número de instrucciones tiene un impacto directo sobre la \textbf{latencia}, que también se reduce de forma significativa en todos los casos. Por tanto, aunque las configuraciones vectoriales presentan, en general, un \acs{cpi} algo mayor y un \acs{ipc} ligeramente menor que la ejecución escalar, este efecto no penaliza el resultado global.
 
 También puede apreciarse, en la figura \ref{fig:metricas_gem5}, que la mejora obtenida al aumentar \texttt{VLEN} no crece indefinidamente. En los tres ejemplos, a partir de cierto valor de longitud de registros, la latencia tiende a estabilizarse. Esta misma tendencia se observa también en el número de instrucciones recogido en las tablas anteriores. Esto indica que, una vez que los registros vectoriales tienen tamaño suficiente para explotar el paralelismo disponible en la aplicación, seguir aumentando \texttt{VLEN} no produce una mejora proporcional en el tiempo de ejecución. Este comportamiento se aprecia mejor en la figura \ref{fig:metricas_gem5}.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{long_vectors_datos.png}
-    \caption{Efecto de modificar \texttt{VLEN} sobre el paralelismo disponible}
-    \label{fig:long_vectors_datos}
-\end{figure}
 
 \begin{figure}[H]
     \centering
