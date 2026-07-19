@@ -78,7 +78,6 @@
 % ------------------------------------
 % Adapted from https://mirrors.ibiblio.org/CTAN/macros/latex/contrib/listings/lstdrvrs.pdf
 \lstset{%
-  frame=tlb,%      the frame is open on the right side
   resetmargins=false,%
   rulesepcolor=\color{black},%
   columns=fixed,%               % to prevent inserting spaces
@@ -117,4 +116,12 @@
   keywordstyle={[2]\color{purple2}}, % built-ins
   stringstyle=\color{green2},%
   commentstyle=\color{red},%
+}
+
+\lstdefinestyle{c++}{language=C++,
+                basicstyle=\ttfamily,
+                keywordstyle=\color{blue}\ttfamily,
+                stringstyle=\color{red}\ttfamily,
+                commentstyle=\color{gray}\ttfamily,
+                morecomment=[l][\color{magenta}]{\#}
 }
