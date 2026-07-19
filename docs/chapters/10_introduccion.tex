@@ -1,0 +1,240 @@
+\chapter{Introducción} \label{chap:1}
+Este capítulo establece el contexto y la motivación de este trabajo, centrándose en la creciente necesidad de capacidad de cómputo eficiente para aplicaciones modernas como la \ac{ia}. Se presenta a \acs{rv} como un \ac{isa} abierto y modular que permite la personalización mediante extensiones, destacando especialmente su extensión vectorial. El capítulo detalla los objetivos del proyecto, que incluyen la integración de un acelerador \textit{hardware} optimizado en un sistema \ac{soc} \ac{fpga}, y describe la metodología de diseño y las herramientas empleadas para validar la implementación en un entorno de \textit{hardware} real.
+
+\section{Antecedentes}
+En el campo de los procesadores, la \ac{isa} representa un factor determinante en cuanto a sus prestaciones y eficiencia energética. Por tanto es un factor importante a considerar~\cite{arm-ltd} durante el diseño del procesador. Mientras que existen diversas especificaciones \acp{isa}, hay dos especificaciones propietarias que se han convertido en estándar del mercado: x86 como arquitectura \acs{cisc} y \acs{arm} como arquitectura \acs{risc}. Es en este último tipo de arquitecturas, donde ha surgido la especificación \acs{rv}, una \acs{isa} abierta que explota los conceptos de modularidad y escalabilidad, que se ha convertido en el motor de la innovación para la creación de \acp{soc} optimizados en distintos dominios de aplicación. Como se aprecia en la figura \ref{fig:market}, en el último lustro presenta un crecimiento relevante, con una alta previsión de aceptación futura por parte del mercado.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{riscv-market.png}
+  \caption{Evolución de la penetración de \acs{rv} en distintos mercados \cite{risc-v-market}}
+  \label{fig:market}
+\end{figure}
+
+La arquitectura \acs{rv} se ha consolidado como una infraestructura digital compartida de importancia estratégica global. En un panorama tecnológico más polarizado a utilizar tecnología abierta, \acs{rv} emerge como la alternativa soberana, permitiendo a naciones y empresas mitigar riesgos de dependencia mediante un estándar abierto, neutral y colaborativo. Su evolución no solo representa un hito técnico, sino un cambio de paradigma hacia la gobernanza abierta del \textit{hardware}, situándose hoy como una base para cualquier nuevo desarrollo en computación de alto rendimiento, automoción y defensa.
+
+\section{\acs{rv}}
+Los orígenes de \acs{rv} se remontan a 2010 en la Universidad de California, Berkeley. Concebida por Krste Asanović junto a los estudiantes Andrew Waterman y Yunsup Lee, bajo la mentoría de David Patterson, la arquitectura nació de la necesidad de una \ac{isa} ``limpia'' frente a las restricciones de las arquitecturas propietarias. El artículo seminal de 2014, \textit{Instruction Sets Should Be Free} \cite{Asanović:EECS-2014-146} marcó un punto de inflexión al equiparar la necesidad de un estándar de \textit{hardware} abierto con protocolos fundamentales como \textit{ethernet} o \acs{tcp}/\acs{ip}.
+
+La transición institucional ha sido el catalizador de su madurez comercial. La fundación de la \textit{\acs{rv} Foundation} en 2015 fue seguida por su traslado estratégico a Suiza en 2020 para conformar \textit{\acs{rv} International} \cite{rv_switzerland}, garantizando una gobernanza global independiente de tensiones geopolíticas. Otro hito fundamental para su estandarización internacional es su reconocimiento como \textbf{\textit{ISO/IEC JTC 1 PAS Submitter}} por parte del Comité Técnico Conjunto para tecnología de la información \cite[p. 4]{riscv_annual_report}, permitiendo que la arquitectura se integre en marcos de contratación pública, políticas nacionales y normativas de evaluación de conformidad al mismo nivel que tecnologías establecidas hace décadas.
+
+\subsection{Arquitectura modular extensible de RISC-V}
+La forma convencional de desarrollar un \ac{isa} a lo largo de los años consiste en incorporar de manera incremental nuevas instrucciones o ``capacidades'' de la arquitectura que tengan compatibilidad con las instrucciones de versiones anteriores, incrementando significativamente el juego de instrucciones disponibles en la \ac{isa}~(figura~\ref{fig:ins_x86}).
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{set_instrucciones_x86.png}
+    \caption{Crecimiento del juego de instrucciones para la arquitectura x86 \cite[p.~4]{patterson_guipractica_2018}}
+    \label{fig:ins_x86}
+\end{figure}
+
+En cambio, \acs{rv} es una \ac{isa} \textbf{modular}, que aporta una especificación estándar de instrucciones reducidas para trabajar con números enteros, a la que se añaden nuevas instrucciones mediante el mecanismo de extensiones, aportando nuevas funcionalidades. El núcleo fundamental de RISC-V es \textbf{RV32I} definida para el procesamiento de número enteros de 32 \textit{bits}, pudiendo extenderse a 64 \textit{bits} o 128 \textit{bits}, \textbf{RV64I} y \textbf{RV128} respectivamente. El número de \textit{bits} de la arquitectura está definido por el parámetro \textit{XLEN}, que puede tener los valores 32, 64 o 128, para las correspondientes versiones de la arquitectura RISC-V. El valor de \textit{XLEN} afecta, por tanto, a:
+\begin{itemize}
+\item \textbf{Tamaño de los registros}, ya que la arquitectura posee 32 registros de 32 \textit{bits} de \textit{XLEN} de longitud.
+\item \textbf{Espacio de direccionamiento}. Para \textit{XLEN}=32 (RV32), el direccionamiento es de 4 \textit{gigabytes} de memoria [0 .. $2^{32}$-1]\footnote{La memoria en RISC-V se direcciona al \textit{byte}}, mientras que la arquitectura con \textit{XLEN}=64 (RV64) el espacio de direccionamiento es mucho más amplio, soportando sistemas operativos modernos. \textit{XLEN}=128 es experimental para sistemas mucho más complejos.
+\item \textbf{Implicaciones en la complejidad}. Las operaciones se realizan sobre registros de longitud \textit{XLEN}. Un valor de \textit{XLEN}=64 implica utilizar aritmética de 64 \textit{bits}, lo que implica la utilización de unidades funcionales optimizadas.   
+\end{itemize}
+
+Las extensiones que dan soporte a diferentes operaciones comunes se indican a continuación (se lista el caso de \textit{XLEN}=32, estando disponibles las versiones de \textit{XLEN}=64):
+
+\begin{itemize}
+    \item \textbf{RV32M}: Instrucciones para Multiplicación y División
+    \item \textbf{RV32A}: Instrucciones Atómicas
+    \item \textbf{RV32F}: Instrucciones para Punto Flotante de Precisión Simple
+    \item \textbf{RV32D}: Instrucciones para Punto Flotante de Precisión Doble
+\end{itemize}
+
+Estas extensiones se pueden combinar, creando arquitecturas con soporte a múltiples tipos de operaciones. Para nombrarlas se concatenan cada una de las letras indicadas, como por ejemplo, \textbf{RV32IMAFD}. El orden para nombrar las extensiones está preestablecido siguiendo un orden canónico \cite{andrew_waterman_risc-v_2025}. Esta \ac{isa}, en combinación de las citadas, se puede referenciar como \textbf{RV32G}.
+
+\subsection{Evolución de la arquitectura}
+
+En 2025, \ac{rv} se ha posicionado como una alternativa a las arquitecturas comerciales estándar para los desarrollos de la industria, tales como \ac{hpc}, \ac{ia} o la propia industria automotriz \cite{riscv_annual_report}. En la tabla \ref{tab:riscv_milestones} se muestran los campos de desarrollo de especial atracción en el sector europeo, que busca conseguir una mayor soberanía digital. La figura \ref{fig:riscv_europe} presenta la hoja de ruta diseñada para la década 2025-2035 con el objetivo de integrar la arquitectura RISC-V en los productos de diferentes sectores estratégicos en Europa.
+
+\begin{table}[h]
+    \centering
+    \caption{Análisis sectorial de \ac{rv} en 2025}
+    \begin{tabular}{|l|l|l|}
+      \hline
+      \rowcolor{Grey01!80}
+      \multicolumn{1}{|c|}{\textbf{Sector}} & \multicolumn{1}{c|}{\textbf{Iniciativas}} & \multicolumn{1}{c|}{\textbf{Hito}} \\ \hline
+      \textbf{Automotriz}  & Infineon & Seguridad funcional  \\ 
+      \textbf{Centros de datos} & \textit{Scaleway} & Arranque \acs{uefi} nativo \\ \textbf{\ac{hpc}} &DARE & Escalabilidad de extensiones  \\
+      \textbf{Espacio}          & Proyectos con la \acs{nasa} y la \acs{esa}  & Soberanía de suministro          \\
+      \hline
+    \end{tabular}
+    \label{tab:riscv_milestones}
+\end{table}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{riscv_europe.png}
+    \caption*{\scriptsize Fuente: \url{https://www.youtube.com/watch?v=azIk6dGWrOU}}
+    \caption{Hoja de ruta de \acs{rv} en Europa}
+    \label{fig:riscv_europe}
+\end{figure}
+
+La evolución de \acs{rv} hacia sectores industriales concretos se observa también en empresas especializadas en el desarrollo de \acp{ip} comerciales, como Nuclei~\cite{nuclei}. Nuclei es una empresa cuya propuesta se basa en ofrecer núcleos \acs{rv} desarrollados internamente, verificables y alineados con los estándares de \textit{\acs{rv} International}, tanto en el ámbito escalar como vectorial. Además, no plantea el núcleo como un bloque aislado, sino como parte de un paquete de integración que incluye \textit{RTL}, bancos de prueba, modelos de simulación, documentación, controladores de interrupciones, buses y lógica de depuración.
+
+Este enfoque resulta especialmente relevante en la industria automotriz, donde un vehículo moderno integra múltiples subsistemas electrónicos especializados. Como se muestra en la figura~\ref{fig:nuclei_automotive}, Nuclei presenta sus \acp{ip} \acs{rv} como una solución aplicable a bloques como \textit{LiDAR}, \ac{mcu}, \ac{gnss}, radar, \ac{tsn} y conmutadores de red. Esto ilustra una de las ventajas principales de \acs{rv}: al tratarse de una \ac{isa} abierta y modular, permite adaptar el procesador a dominios concretos sin depender de una arquitectura propietaria cerrada. En este sentido, la estandarización de \acs{rv} no solo facilita la compatibilidad del \textit{software}, sino que también favorece la aparición de proveedores de \ac{ip} capaces de cubrir necesidades específicas dentro de sistemas embebidos complejos.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{nuclei_automotive.png}
+    \caption*{\scriptsize Fuente: \url{https://www.youtube.com/watch?v=SXvj0yuA2CY}}
+    \caption{Uso de \acs{ip} \acs{rv} en distintos sistemas de un vehículo}
+    \label{fig:nuclei_automotive}
+\end{figure}
+
+Además de Nuclei, otras empresas que destacan dentro del ecosistema \acs{rv} son SiFive y SpacemiT. Esta última resulta especialmente interesante por su evolución reciente hacia procesadores \acs{rv} orientados a aplicaciones de \ac{ia} y a sistemas de mayor rendimiento~\cite{spacemit}.
+
+Dentro de esta evolución destaca \textbf{SpacemiT K3}, anunciado durante el \textit{RISC-V Summit} de 2025~\cite{aufranc_cnxsoft_three_2025}. Se trata de un \ac{soc} basado en el núcleo X100, compatible con el perfil RVA23 y escalable mediante clústeres de hasta 64 núcleos. Su interés para este trabajo reside en que ha sido empleado en evaluaciones recientes sobre el impacto de la extensión vectorial \textbf{\acs{rvv} 1.0}~\cite{phoronix_spacemit_k3_rvv}, realizadas sobre un \ac{soc} \textbf{SpacemiT K3 Pico ITX} cuyas especificaciones se recogen en la tabla~\ref{tab:spacemit_k3_plataforma}.
+
+\begin{table}[h]
+    \centering
+    \caption{Plataforma empleada en las pruebas sobre SpacemiT K3}
+    \begin{tabularx}{0.8\textwidth}{|X|X|}
+      \hline
+      \rowcolor{Grey01!80}
+      \multicolumn{1}{|c|}{\textbf{Elemento}} & \multicolumn{1}{c|}{\textbf{Configuración}} \\ \hline
+      \ac{soc} & SpacemiT K3 \\
+      Sistema & SpacemiT K3 Pico ITX \\
+      Núcleos & 16 núcleos \\
+      Memoria & 16~GB de \acs{ram} \\
+      Sistema operativo & Bianbu 4.0 \\
+      Kernel & Linux 6.18 \\
+      Compilador & GCC 15.2 \\
+      Extensión evaluada & RVV 1.0 \\ \hline
+    \end{tabularx}
+    
+    \label{tab:spacemit_k3_plataforma}
+\end{table}
+
+Los resultados obtenidos muestran que el impacto de \acs{rvv} depende de la carga de trabajo evaluada. En las pruebas con \textit{libxsmm} 2.0, orientadas a operaciones matriciales densas y dispersas, el efecto de mejora obtenido, en cuanto a prestaciones, entre ejecutar con y sin soporte vectorial, aporta mejoras comprendidas entre $1,01\times$ y $1,03\times$. Sin embargo, en \textit{ACES DGEMM} el efecto de mejora es significativo: el rendimiento pasó de 29,09~\acs{gflops} sin \acs{rvv} a 71.29~\acs{gflops} con \acs{rvv}, lo que supone una aceleración de aproximadamente $2,45\times$. También se observaron mejoras en aplicaciones como \texttt{Llama.cpp}, donde la velocidad de generación de texto aumentó al habilitar la extensión \acs{rvv}, mientras que el procesamiento inicial apenas experimentó variaciones. En conjunto, estos resultados ponen de manifiesto el potencial de la extensión \acs{rvv} para acelerar aplicaciones de computación científica e inteligencia artificial.
+
+\begin{table}[htb]
+    \centering
+    \caption{Impacto de \acs{rvv} 1.0 en distintas pruebas sobre SpacemiT K3}
+    \begin{tabular}{|l|r|r|}
+      \hline
+      \rowcolor{Grey01!80}
+      \multicolumn{1}{|c|}{\textbf{Prueba}} & \multicolumn{1}{c|}{\textbf{Sin \acs{rvv}~(\acs{gflops})}} & \multicolumn{1}{c|}{\textbf{Con \acs{rvv}~(\acs{gflops})}} \\ \hline
+      \textit{libxsmm} 2.0, matrices $32 \times 32$ 
+      & 28.0
+      & 28.7 \\
+      \textit{libxsmm} 2.0, matrices $64 \times 64$
+      & 49.7
+      & 50.2 \\
+      \textit{libxsmm} 2.0, matrices $128 \times 128$
+      & 46.0
+      & 47.4 \\
+      ACES DGEMM 1.0
+      & 29.09
+      & 71.29 \\ \hline
+    \end{tabular}
+    \label{tab:spacemit_k3_rvv}
+\end{table}
+
+\subsection{Perfiles}
+Debido a la fragmentación arquitectónica que supone un estándar abierto, existen diversos perfiles técnicos que definen conjuntos consistentes de extensiones obligatorias para dominios de aplicación específicos.
+
+\subsubsection{RVA23}
+El perfil \textbf{RVA23} se ha convertido en el objetivo unificado para procesadores de aplicaciones de alto rendimiento en 2025, y fue ratificado a finales de 2024. A diferencia de versiones anteriores, donde muchas capacidades eran opcionales, \textbf{RVA23} establece como obligatorias las extensiones \textbf{V}, \textbf{H} y criptografía binaria \cite{riscv_rva23}. Esta estabilidad proporciona una base predecible para desarrolladores de sistemas operativos y compiladores, garantizando la portabilidad del \textit{software} en un ecosistema diverso.
+
+\subsubsection{RVM}
+Se trata de un perfil para microcontroladores cuyo objetivo es crear un entorno estandarizado para microcontroladores \acs{rv} embebidos \cite{rvm_github}. Aborda desafíos clave como la latencia de interrupciones y la compatibilidad con C/C++, promoviendo una especificación \ac{abi} ligera, apilamiento/desapilamiento por \textit{hardware} de los contextos de interrupción y modos de seguridad simplificados.
+
+\subsection{Ecosistema}
+Como se observa en la figura~\ref{fig:ecosystem}, el ecosistema de \acs{rv} no se limita a la definición de la \ac{isa}, sino que comprende tanto herramientas \textit{software} como implementaciones \textit{hardware}. Entre ambos niveles, \acs{rv} proporciona la especificación de la arquitectura, los modelos de referencia y los mecanismos de compatibilidad necesarios para mantener la interoperabilidad entre las distintas soluciones.
+
+En el ámbito \textit{hardware} pueden distinguirse núcleos de código abierto, núcleos comerciales proporcionados como \acp{ip} y núcleos desarrollados internamente por empresas, denominados \textit{in-house cores}. Este último grupo resulta especialmente relevante, ya que muestra cómo algunas compañías, entre ellas NVIDIA, han adoptado \acs{rv} como base para desarrollar procesadores adaptados a sus propias necesidades. De este modo, las empresas no dependen exclusivamente de terceros, sino que pueden diseñar implementaciones específicas para sus productos, manteniendo la compatibilidad con el ecosistema común de herramientas y \textit{software}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{ecosystem.jpg}
+    \caption{Organización del ecosistema \acs{rv}. Adaptado de~\cite{mclellan_state_2022}}
+    \label{fig:ecosystem}
+\end{figure}
+
+\section{Elementos finitos}
+El \textbf{\ac{mef}} es una técnica numérica utilizada para obtener soluciones aproximadas de problemas físicos y de ingeniería que, por su geometría, materiales, cargas o condiciones de contorno, resultan difíciles o imposibles de resolver mediante expresiones analíticas cerradas. Su aplicación es habitual en problemas estructurales, térmicos, electromagnéticos y de dinámica de fluidos, donde las ecuaciones diferenciales que gobiernan el fenómeno deben resolverse de forma aproximada mediante métodos computacionales~\cite{elamin2023fem,efficientengineer_fem}.
+
+La idea principal del \ac{mef} se basa en la \textbf{discretización} del dominio físico. En lugar de estudiar un cuerpo continuo como una única entidad, se divide en un número finito de regiones más simples llamadas elementos. Estos elementos se conectan entre sí mediante puntos denominados nodos, y el conjunto completo de elementos y nodos forma la malla (figura \ref{fig:fem-example}). Dependiendo del tipo de problema, los elementos pueden ser unidimensionales, como barras o vigas; bidimensionales, como triángulos y cuadriláteros; o tridimensionales, como tetraedros y hexaedros.
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[c]{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.9\linewidth]{viga-no_discretizada.png}
+        \caption{Modelo sin discretizar}
+    \end{subfigure}% Horizontal alignment
+    \begin{subfigure}[c]{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.9\linewidth]{viga-discretizada.png}
+        \caption{Modelo discretizado}
+    \end{subfigure}
+    \caption{Comparación entre el modelo continuo y discretizado mediante \acs{mef}~\cite{efficientengineer_fem}}
+    \label{fig:fem-example}
+\end{figure}
+
+Desde el punto de vista conceptual, el método puede entenderse mediante una analogía con un muelle. En un muelle lineal, la fuerza aplicada se relaciona con la rigidez y el desplazamiento. En el \ac{mef}, cada elemento de la malla posee una cierta rigidez frente a la deformación, y el comportamiento global del sistema se obtiene ensamblando la contribución de todos los elementos. La relación matricial básica puede escribirse como:
+
+\[ \mathbf{F} = \mathbf{K} \mathbf{u} \]
+
+donde $\mathbf{F}$ representa el vector de fuerzas y momentos aplicados en los nodos, $\mathbf{K}$ es la matriz de rigidez global del sistema y $\mathbf{u}$ es el vector de desplazamientos nodales desconocidos. El problema numérico consiste, por tanto, en calcular los desplazamientos nodales a partir de las cargas aplicadas, las propiedades del material y las restricciones impuestas por las condiciones de contorno.
+
+Para construir la matriz global, primero se calcula la matriz de rigidez de cada elemento. Posteriormente, todas las matrices elementales se ensamblan de acuerdo con la conectividad entre nodos. En un caso unidimensional sencillo, la matriz elemental puede expresarse como:
+
+\[
+    \mathbf{K}_e =
+    \frac{1}{\Delta x}
+    \begin{bmatrix}
+        1 & -1 \\
+        -1 & 1
+    \end{bmatrix}
+\]
+
+Esta matriz representa la respuesta de un elemento individual ante desplazamientos en sus nodos. En un modelo real, este proceso se repite para un gran número de elementos, generando un sistema algebraico de gran tamaño. De forma teórica podría escribirse:
+
+\[ \mathbf{u} = \mathbf{K}^{-1}\mathbf{F} \]
+
+Una característica importante del \ac{mef} es que la matriz global resultante suele ser dispersa. Esto significa que contiene un gran número de ceros, ya que cada nodo está conectado directamente con los nodos de los elementos vecinos~\cite{efficientengineer_fem}. En problemas elásticos lineales, además, la matriz suele ser simétrica y presentar una estructura en banda. Estas propiedades permiten utilizar algoritmos optimizados, como métodos iterativos tipo gradiente conjugado, reduciendo el coste computacional de la simulación.
+
+En el caso de problemas estructurales, una vez calculados los desplazamientos nodales, pueden obtenerse magnitudes derivadas como deformaciones, tensiones y esfuerzos internos. Además, existen variantes del método. como \ac{mfem}, que introduce varias variables independientes en la formulación, permitiendo calcular simultáneamente distintas magnitudes físicas, lo que resulta especialmente útil en determinados problemas de flujo~\cite{elamin2023fem}.
+
+Desde el punto de vista de este trabajo, el \ac{mef} es especialmente relevante porque genera cargas computacionales intensivas basadas en operaciones sobre matrices y vectores. La resolución de grandes sistemas lineales, el ensamblado de matrices y el tratamiento de mallas con muchos grados de libertad son tareas que pueden beneficiarse de arquitecturas con paralelismo y procesamiento vectorial. Por ello, el \ac{mef} constituye un ejemplo representativo donde el rendimiento del sistema de cómputo tiene un impacto directo en el tiempo de computación.
+
+Finalmente, cabe mencionar a \ac{nafems}, organización internacional sin ánimo de lucro dedicada a la comunidad de modelado, análisis y simulación en ingeniería que promueve buenas prácticas, formación, publicaciones y actividades profesionales relacionadas con técnicas de simulación numérica como el \ac{mef}~\cite{nafem}. Su existencia refleja la importancia industrial de estas herramientas y la necesidad de verificar, validar e interpretar correctamente los resultados obtenidos mediante simulación.
+
+\section{Objetivos}
+El objetivo principal de este proyecto es la creación de una plataforma \ac{fpga} basada en \acs{rv} con soporte a extensiones para procesamiento masivo de datos organizados en matrices de datos. Los objetivos operativos del proyecto son los siguientes:
+
+\begin{itemize}
+  \item[O1.] Analizar la arquitectura \acs{rv} y la capacidad para extender su juego de instrucción, adaptándolo al problema a resolver. Se presta especial atención a las extensiones vectoriales y a su modelo de programación.
+  \item[O2.] Transformación de algoritmos representativos del problema al modelo de programación vectorial, sirviendo como referencia funcional y de rendimiento.
+  \item[O3.] Implementar una plataforma \textit{hardware} basada en \acs{rv} que incluye un acelerador \textit{hardware} vectorial como \ac{ip}.
+  \item[O4.] Integración de la aplicación en la plataforma, optimizando la comunicación \textit{hardware}/\textit{software}.
+  \item[O5.] Validar funcionalmente el sistema completo, aportando métricas de rendimiento, área ocupada y consumo energético.
+  \item[O6.] Documentar el proceso de diseño y los resultados, elaborando la memoria final del TFG y presentación para su defensa.
+\end{itemize}
+
+\section{Peticionario}
+El presente TFG surge a propuesta del \ac{iuma}, entidad perteneciente a la \acs{ulpgc} referente en la investigación y desarrollo de sistemas integrados y microelectrónica. El interés del instituto radica en la exploración de arquitecturas abiertas y escalables basadas en el estándar \acs{rv}, alineándose con las tendencias actuales de soberanía tecnológica y personalización de \textit{hardware}. En este contexto, el IUMA busca fortalecer sus líneas de investigación en sistemas embebidos de alta eficiencia, identificando la necesidad de desarrollar soluciones que optimicen el procesamiento de datos masivos mediante el uso de extensiones vectoriales.
+
+\section{Organización de la memoria}
+La presente memoria se estructura en seis capítulos, además de la bibliografía, los apéndices y la documentación complementaria correspondiente al pliego de condiciones y al presupuesto del proyecto.
+
+Este capítulo introduce el contexto y la motivación del trabajo. En él se presenta la evolución de \acs{rv}, su carácter modular y extensible, el estado actual de su ecosistema y la relevancia de la extensión vectorial. Asimismo, se introduce el método de los elementos finitos como caso de aplicación, se establecen los objetivos del proyecto y se identifica la entidad peticionaria.
+
+El capítulo \ref{chap:rv} desarrolla los fundamentos técnicos de la arquitectura \acs{rv} necesarios para comprender el resto del trabajo. Se estudian la arquitectura base, los formatos de instrucción, los registros, los niveles de privilegio, la organización de la memoria y la abstracción de la \ac{isa} desde el punto de vista del programador. Finalmente, se profundiza en la extensión \ac{rvv}, prestando especial atención a los registros vectoriales, sus parámetros de configuración y las instrucciones empleadas para el procesamiento de datos.
+
+El capítulo \ref{chap:materiales_metodos} presenta los materiales y métodos utilizados. En primer lugar, se plantea el problema que motiva el proyecto y se define la metodología de desarrollo seguida. A continuación, se comparan distintas bibliotecas de elementos finitos y se justifica la selección de MFEM como carga de trabajo. El capítulo concluye con una descripción de las principales herramientas de compilación, emulación, simulación y depuración empleadas.
+
+El capítulo \ref{chap:migracion} describe la migración de la biblioteca MFEM a una arquitectura \acs{rv} de 64~\textit{bits} con soporte para \ac{rvv}. Se expone el proceso de compilación cruzada, la generación de los ejecutables y su validación funcional mediante QEMU. Posteriormente, se analiza su ejecución mediante RAVE, estudiando el número y el tipo de instrucciones ejecutadas, así como el efecto de diferentes valores de \texttt{VLEN} sobre el aprovechamiento de la extensión vectorial.
+
+El capítulo \ref{chap:gem5} aborda la simulación de la arquitectura mediante gem5. Se presentan las características principales de esta herramienta, la configuración del modelo de procesador empleado y los parámetros utilizados durante las simulaciones. Finalmente, se analizan las prestaciones obtenidas para distintos ejemplos de MFEM y diferentes valores de \texttt{VLEN}, prestando especial atención a su efecto sobre el número de instrucciones y la latencia de ejecución.
+
+El capítulo \ref{chap:plataforma} aborda la plataforma \textit{hardware} seleccionada. Se describen el núcleo CVA6, el acelerador vectorial Ara y el \ac{soc} Cheshire, así como la relación existente entre sus diferentes componentes. Finalmente, se presenta el proceso seguido para implementar el sistema sobre una \ac{fpga} y se analizan los resultados obtenidos durante esta etapa.
+
+El capítulo \ref{chap:conclusiones} recoge las principales conclusiones derivadas del desarrollo del proyecto y plantea posibles líneas de trabajo futuro orientadas a completar la validación de la plataforma, ampliar las aplicaciones evaluadas y profundizar en el análisis de sus prestaciones.
+
+Por último, los apéndices incorporan información adicional sobre las instrucciones vectoriales y la relación del proyecto con los Objetivos de Desarrollo Sostenible. La memoria se completa con el pliego de condiciones, donde se detallan los requisitos técnicos, económicos y legales del proyecto, y con el presupuesto, que recoge los costes asociados a los recursos materiales y humanos empleados.
