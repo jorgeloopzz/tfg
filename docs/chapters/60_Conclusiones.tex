@@ -1,0 +1,46 @@
+\chapter{Conclusiones y trabajos futuros} \label{chap:conclusiones}
+\section{Conclusiones del TFG}
+En este trabajo se ha desarrollado un flujo de trabajo que permite evaluar aplicaciones de elementos finitos sobre una plataforma \ac{rv} con soporte vectorial. La selección de MFEM ha permitido trabajar con cargas de trabajo representativas y previamente validadas. El proceso de compilación cruzada ha hecho posible generar binarios compatibles con \ac{rvv}.
+
+Las aplicaciones y librerías se han analizado mediante tres aproximaciones complementarias. QEMU facilita una primera validación funcional de los ejecutables, comprobando que las aplicaciones se ejecutan en la plataforma basada en RISC-V, produciendo los resultados con la misma precisión que la aplicación original. Para ello se ejecuta QEMU con la emulación en modo usuario (U), con los que es el sistema operativo anfitrión quien resuelve las llamadas al sistema.
+
+La introducción del \textit{plugin} RAVE en QEMU facilita el análisis de las aplicaciones que utilizan extensiones vectoriales permitiendo extraer trazas de ejecución y estadísticas de las instrucciones vectoriales ejecutadas en la aplicación, entre otras. RAVE ofrece un control adicional al permitir introducir marcas en el código, lo que permite analizar regiones del código de forma individual, facilitando su optimización. 
+
+Para realizar una simulación más detallada a nivel de arquitectura se ha optado por utilizar el simulador gem5, que proporciona un entorno adecuado para la evaluación a nivel de arquitectura, permitiendo modificar parámetros como \texttt{VLEN} y observar su efecto sobre las prestaciones. En el trabajo se ha evaluado el efecto sobre la arquitectura de tres aplicaciones diferentes variando el parámetro indicado, obtenido conclusiones significativas que afectarán a la implementación final. Los valores de CPI obtenidos varían en función del valor \texttt{VLEN} para las aplicaciones analizadas en el trabajo. En el diagrama de la figura~\ref{fig:caja_variacion_IPC} se muestra su variación, presentando valores mínimos para un \texttt{VLEN} de 128 para el ejemplo 2 y máximos para un \texttt{VLEN} de 2,048 en el caso del ejemplo 7. En la figura~\ref{fig:variacion_latencias} se muestra el efecto sobre las latencias de la variación de \texttt{VLEN} para dos de los casos analizados, donde valores bajos del parámetro indicado genera valores alejados del promedio de las latencias.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\textwidth]{caja_variacion_IPC.png}
+    \caption{Variación del indicador \ac{ipc} para distintos valores de \texttt{VLEN} en las aplicaciones analizadas}
+    \label{fig:caja_variacion_IPC}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[c]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{variacion_latencia_e2.png}
+        \caption{Aplicación ejemplo 2}
+    \end{subfigure}
+    \begin{subfigure}[c]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{variacion_latencia_e3.png}
+        \caption{Aplicación ejemplo 3}
+    \end{subfigure}
+    \caption{Variación de la latencia en función de \texttt{VLEN} para las aplicaciones analizadas}
+    \label{fig:variacion_latencias}
+\end{figure}
+Para la implementación de Ara sobre \ac{fpga} se ha elegido la plataforma Cheshire, que integra Ara en un SoC, acompañado del procesador RISC-V CVA6, con una arquitectura RV64IMAC. Esta plataforma permite incluir Linux como sistema operativo, lo que la convierte en un sistema atractivo para la computación en los que se requieran soluciones basadas en FEM. Ello ha permitido estudiar la viabilidad de integrar el sistema en una plataforma \textit{hardware} completa, analizando los efectos de los parámetros de configuración sobre los recursos utilizados por cada uno de los bloques principales.
+
+Los resultados obtenidos muestran que el uso de la extensión vectorial reduce de forma significativa el número de instrucciones ejecutadas y, como consecuencia, la latencia de las aplicaciones evaluadas. Asimismo, se observa que el aumento de \texttt{VLEN} no proporciona mejoras indefinidas, ya que a partir de cierto valor la latencia tiende a estabilizarse.
+
+En conjunto, la metodología seguida permite cubrir distintos niveles de abstracción: validación funcional, integración \textit{hardware}/\textit{software} y análisis de prestaciones. Esto proporciona una base sólida para estudiar el comportamiento de aplicaciones donde se requiera \ac{rv} aceleración vectorial.
+
+\section{Trabajos futuros}
+El presente trabajo ha permitido completar satisfactoriamente el flujo de evaluación propuesto. Sin embargo, existen diversas líneas de investigación que pueden ampliar los resultados obtenidos:
+
+\begin{enumerate}
+    \item Completar la validación sobre la plataforma \textit{hardware} basada en \ac{fpga} llegando al prototipo. En este trabajo se ha conseguido integrar el sistema Cheshire con el acelerador vectorial Ara. La ejecución completa de MFEM sobre el sistema físico requiere continuar el proceso de depuración y validación del entorno \textit{software}. Esto permite contrastar los resultados obtenidos mediante simulación con medidas realizadas sobre una implementación final.
+    \item Ampliar el conjunto de aplicaciones evaluadas incorporando problemas de mayor tamaño y otras bibliotecas de computación científica, como \ac{petsc} o Trilinos. De este modo se analiza el impacto de \ac{rvv} sobre cargas de trabajo más diversas y representativas de aplicaciones de alto rendimiento.
+    \item Extender la metodología utilizada al soporte de simulación híbrida RTL + gem5~\cite{10.1145/3472456.3472461} con soporte intensivo para aplicaciones vectoriales. Ello permite integrar la precisión de los resultados de una simulación dirigida a eventos utilizando Verilog o VHDL con la simulación arquitectural de gem5~\cite{11240659}. Posiblemente la simulación se pueda ralentizar, en cambio se aumenta la precisión de los resultados.
+\end{enumerate}

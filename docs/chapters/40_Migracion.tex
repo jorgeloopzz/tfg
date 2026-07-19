@@ -1,0 +1,317 @@
+\chapter{Migración a RISC-V RVV de la librería MFEM} \label{chap:migracion}
+
+En los siguientes capítulos se presenta la propuesta de solución seguida para evaluar el uso de \ac{rvv} en aplicaciones basadas en el \ac{mef}. En primer lugar, se selecciona la librería MFEM como carga de trabajo representativa y se describe el proceso de compilación cruzada necesario para generar tanto la librería como el  ejecutable de la aplicación (binario) sobre \ac{rv} de 64 \textit{bits} con soporte vectorial.
+
+Seguidamente, se aborda la validación y evaluación de la propuesta desde tres niveles complementarios. En primer lugar, se emplea \ac{qemu} para comprobar la correcta ejecución funcional de los binarios generados. A continuación se utiliza gem5 como herramienta de simulación para analizar el impacto de distintos valores de \texttt{VLEN} sobre las prestaciones de las aplicaciones evaluadas. Posteriormente, se estudia la la ruta hacia el \textit{hardware} para la implementación del sistema en una plataforma \textit{hardware} FPGA basada en el procesador RISC-V CVA6 de 64 \textit{bits} y el acelerador \textit{hardware} Ara integrados en el \ac{soc} Cheshire.
+
+En el contexto de este trabajo, las librerías \ac{mef} generan aplicaciones con un perfil computacional exigente. Esto permite estudiar cómo se comporta una arquitectura \ac{rv} con extensión vectorial ante aplicaciones científicas donde aparecen bucles numéricos, operaciones sobre vectores y matrices, y numerosos accesos a estructuras de datos.
+
+\section{Librería MFEM}
+Como se indicó en el apartado \ref{tit:FEM}, para el desarrollo de la propuesta se ha seleccionado la librería MFEM, una librería de código abierto escrita en C++ para la discretización de problemas mediante el método de elementos finitos. Su objetivo es facilitar el desarrollo de algoritmos de alto rendimiento en distintas plataformas, desde equipos convencionales hasta sistemas de supercomputación \cite{mfem-features}.
+
+MFEM ofrece soporte para una amplia variedad de espacios de elementos finitos en dos y tres dimensiones, incluyendo espacios conformes $H^1$, $H(\mathrm{div})$ y $H(\mathrm{curl})$, espacios discontinuos $L^2$, espacios de traza y espacios \ac{nurbs} para análisis isogeométrico. Además, permite trabajar con diferentes estrategias de discretización, como métodos de Galerkin clásicos, elementos finitos mixtos, métodos de Galerkin discontinuo, métodos de Petrov-Galerkin discontinuo, hibridación y condensación estática para problemas de alto orden \cite{mfem-features}.
+
+La librería también incluye un conjunto amplio de ejemplos documentados que sirven como punto de partida para nuevas aplicaciones \cite{mfem-examples}. Entre ellos se encuentran problemas de Poisson, elasticidad lineal, ecuaciones de Maxwell, problemas de Darcy, métodos adaptativos y formulaciones discontinuas, de manera que nos permite evaluar la ejecución de aplicaciones científicas reales sobre la plataforma propuesta.
+
+\section{Compilación cruzada para RISC-V}
+Una vez seleccionada la librería MFEM para la evaluación de algoritmos de elementos finitos, el siguiente paso consiste en obtener una versión ejecutable de la librería para la arquitectura \ac{rv}. Para ello se realiza un proceso de compilación cruzada, donde la compilación se lleva a cabo en una máquina con una arquitectura distinta de la arquitectura objetivo.
+
+El código \ref{cod:comp_libmfem} muestra el proceso seguido para configurar y compilar la librería MFEM para \acs{rv}. En primer lugar, se ejecuta \texttt{make config}, indicando el compilador a utilizar mediante la variable de entorno \texttt{CXX}. Hay que tener en cuenta que es necesario utilizar el compilador con soporte para las librerías de Linux.  Además, se especifican las opciones de compilación en \texttt{CXXFLAGS}, donde \texttt{-O3} habilita un nivel elevado de optimización, \texttt{-march=rv64gcv} selecciona una arquitectura \acs{rv} de 64 \textit{bits} con soporte para la extensión vectorial y \texttt{-mabi=lp64d} define el \ac{abi} empleado.
+
+A continuación, se ejecuta \texttt{make -j\$(nproc)} para construir la librería y como resultado se obtiene la biblioteca necesaria para enlazar los distintos ejemplos proporcionados por MFEM.
+
+\begin{lstlisting}[
+    style=makestyle,
+    label={cod:comp_libmfem},
+    caption={Configuración y compilación de la librería MFEM para \acs{rv}}
+]
+$ make config CXX=riscv64-unknown-linux-gnu-g++ CXXFLAGS='-O3 -march=rv64gcv -mabi=lp64d'
+
+$ make -j$(nproc)
+\end{lstlisting}
+
+Una vez generada la librería, los ejemplos pueden compilarse de forma individual. El código \ref{cod:comp_mfem} muestra el comando utilizado para compilar el ejemplo 2 de MFEM. En este caso se vuelve a emplear el compilador cruzado y se mantienen las mismas opciones de arquitectura y \ac{abi} utilizadas durante la compilación de la librería, garantizando así la compatibilidad entre el ejecutable generado y la plataforma de destino.
+
+El ejemplo 2 citado representa una aplicación de elasticidad lineal en el que se calcula la deformación de una viga multimaterial~\cite{mfem-examples}. Como muestra la figura~\ref{fig:cantilever}, en el ejemplo se aplican condiciones de contorno y esfuerzos en los extremos que generan desplazamientos en diferentes secciones de la viga. En el  extracto del código~\ref{cod:ex2} se aprecian distintas partes del código donde se utilizan matrices, en algunos casos dispersas, y vectores que aprovecharán las capacidades de ejecución vectorial de RISC-V.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{cantilever.png}
+    \caption{Problema abordado en la aplicación 2 para elasticidad lineal}
+    \label{fig:cantilever}
+\end{figure}
+
+\begin{lstlisting}[
+    style=c++,
+    label={cod:ex2},
+    caption={Extracto del código del ejemplo 2 de la librería MFEM}
+]
+...
+   // 6. Determine the list of true (i.e. conforming) essential boundary dofs.
+...
+   Array<int> ess_tdof_list, ess_bdr(mesh->bdr_attributes.Max());
+   ess_bdr = 0;
+   ess_bdr[0] = 1;
+   fespace->GetEssentialTrueDofs(ess_bdr, ess_tdof_list);
+...
+   VectorArrayCoefficient f(dim);
+   for (int i = 0; i < dim-1; i++)
+   {
+      f.Set(i, new ConstantCoefficient(0.0));
+   }
+   {
+      Vector pull_force(mesh->bdr_attributes.Max());
+      pull_force = 0.0;
+      pull_force(1) = -1.0e-2;
+      f.Set(dim-1, new PWConstCoefficient(pull_force));
+   }
+...
+// 10. Assemble the bilinear form and the corresponding linear system
+   
+   if (static_cond) { a->EnableStaticCondensation(); }
+
+   a->Assemble();
+   SparseMatrix A;
+   Vector B, X;
+   a->FormLinearSystem(ess_tdof_list, x, *b, A, X, B);
+   
+...
+\end{lstlisting}
+
+\begin{lstlisting}[
+    style=bash,
+    label={cod:comp_mfem},
+    caption={Comando para compilar el ejemplo 2 de la librería MFEM}
+]
+$ riscv64-unknown-linux-gnu-g++ -O3 -march=rv64gcv -mabi=lp64d -I.. ex2.cpp -o ex2 -L.. -lmfem -lrt -static
+\end{lstlisting}
+
+En este comando se incluye la opción \texttt{-I..} para indicar la ruta de los ficheros de cabecera de MFEM y la opción \texttt{-L..} para especificar donde se encuentra la librería previamente compilada, siendo esta enlazada mediante \texttt{-lmfem}. La opción \texttt{-static} fuerza el enlazado estático del ejecutable, de forma que las dependencias necesarias quedan incluidas en el propio binario, como se explicó en la sección \ref{sec:link_static}. Esto facilita su posterior ejecución en entornos de simulación o depuración, al evitar problemas derivados de la disponibilidad de bibliotecas dinámicas en el sistema objetivo.
+
+Para comprobar que el compilador a generado instrucciones vectoriales, se puede inspeccionar el binario mediante \texttt{riscv64-unknown-linux-gnu-objdump}, tal y como se muestra en el código \ref{cod:verif_vec}. En el mismo se confirma el uso de la extensión vectorial con instrucciones como \texttt{vsetvl}.
+
+\begin{lstlisting}[
+    style=bash,
+    label={cod:verif_vec},
+    caption={Verificación de instrucciones vectoriales generadas por el compilador}
+]
+$ riscv64-unknown-linux-gnu-objdump -d ex2 | grep vset
+    ...
+    106ec:  0c0076d7      vsetvli   a3,zero,e8,m1,ta,ma
+    11008:  cd717057      vsetivli  zero,2,e32,mf2,ta,ma
+    112f8:  0c507057      vsetvli   zero,zero,e8,mf8,ta,ma
+    11300:  cd027057      vsetivli  zero,4,e32,m1,ta,ma
+    ...
+\end{lstlisting}
+
+Por tanto, este procedimiento permite obtener un ejecutable de MFEM preparado para ejecutarse sobre una plataforma \acs{rv} con extensión vectorial. A partir de este binario es posible realizar las fases posteriores de validación funcional, emulación y simulación, manteniendo una carga de trabajo representativa de aplicaciones basadas en el método de elementos finitos.
+
+
+\section{Emulación mediante \acs{qemu}} \label{sec:qemu}
+\acs{qemu} es una herramienta utilizada tanto como emulador de un procesador o como sistema de virtualización. Ello permite ejecutar aplicaciones desarrolladas para arquitecturas de procesadores diferente, como por ejemplo aplicaciones RISC-V sobre X86-64 en modo emulador. Además, en modo virtualización, se permite que la máquina invitada ejecute instrucciones nativas del \textit{host} mediante la intermediación de un sistema hipervisor. 
+
+En este trabajo, QEMU se utiliza para la emulación de la arquitectura RISC-V sobre arquitecturas X86-64. Ello permite ejecutar aplicaciones RISC-V obtenidas mediante compilación cruzada del código original, tal como se ha explicado anteriormente.
+
+Dentro de las opciones disponibes para la emulación, QEMU permite emular tanto el \textbf{sistema completo} como hacer la emulación en \textbf{modo usuario}. Para el primer caso, QEMU emula un sistema completo, incuyendo CPU, memoria, y periféricos. En modo usuario, es posible ejecutar la aplicación compilada mediante procesos de compilación cruzada. En este caso, el sistema operativo anfitrión se encarga de gestionar las llamadas al sistema. Esta misma situación se realiza con la memoria, dispositivos y periféricos virtuales.
+
+Una vez generado el binario de la aplicación para \acs{rv}, se realiza una primera validación funcional mediante \acs{qemu} para comprobar que el proceso de compilación cruzada ha sido satisfactorio y el ejecutable puede iniciarse y completar su ejecución. La versión de \acs{qemu} utilizada ha sido la 10.2.2, cuya instalación se indica en el código~\ref{lst:install_qemu}.
+
+\begin{lstlisting}[
+    style=bash,
+    label={lst:install_qemu},
+    caption={Compilación e instalación de \acs{qemu}}
+]
+$ curl -LO https://download.qemu.org/qemu-10.2.2.tar.xz
+
+$ tar -xvf qemu-10.2.2.tar.xz && cd qemu-10.2.2
+
+$ ./configure --prefix=/directorio/de/instalación
+
+$ make install -j$(nproc)
+\end{lstlisting}
+
+Una vez completada la instalación, se procede a ejecutar el ejemplo 2, tal y como muestra el código~\ref{cod:qemu_mfem}. \texttt{qemu-riscv64} utiliza el modo de emulación \textbf{usuario}, por lo que reproduce la ejecución de las instrucciones del binario \acs{rv} y delega las llamadas al sistema en el sistema operativo del \textit{host}. De este modo, se modela el núcleo procesador \textit{hardware} completo con soporte a RVV, sin necesidad de arrancar un \textit{kernel} Linux específico para \acs{rv}.
+
+La aplicación binaria se ha generado utilizando un enlazado estático, por lo que las bibliotecas necesarias se encuentran incorporadas en el propio binario generado, eliminando el proceso de carga de librerías dinámicas durante su ejecución.
+
+\begin{lstlisting}[
+    style=bash,
+    label={cod:qemu_mfem},
+    caption={Ejecución del ejemplo 2 de MFEM mediante \acs{qemu}}
+]
+$ qemu-riscv64 ./ex2
+\end{lstlisting}
+
+La salida obtenida durante la ejecución del ejemplo se muestra parcialmente en el código \ref{cod:salida_qemu_mfem}. Este ejemplo corresponde a un problema de elasticidad lineal.
+
+\begin{lstlisting}[
+    style=bash,
+    label={cod:salida_qemu_mfem},
+    caption={Fragmento de la salida del ejemplo 2 de MFEM ejecutado en \acs{qemu}}
+]
+Number of finite element unknowns: 4386
+Assembling: r.h.s. ... matrix ... done.
+Size of linear system: 4386
+   Iteration :   0  (B r, r) = 3.24161e-06
+   Iteration :   1  (B r, r) = 2.11966e-06
+   Iteration :   2  (B r, r) = 1.92232e-06
+   Iteration :   3  (B r, r) = 3.10704e-06
+   ...
+   Iteration : 268  (B r, r) = 1.8739e-14
+Average reduction factor = 0.965229
+\end{lstlisting}
+
+Estos resultados han sido verificados para la arquitecutra del equipo anfitrión (x86) y se ha comprobado que son iguales.
+
+La primera línea indica el número de incógnitas generadas tras la discretización del problema. En este caso se obtienen 4,386 incógnitas, que representan los grados de libertad del sistema. En este problema de elasticidad lineal, estos grados de libertad están asociados a las componentes del desplazamiento que se calculan en el dominio discretizado.
+
+A continuación, la línea \texttt{Assembling: r.h.s. ... matrix ... done.} indica que MFEM ha ensamblado el término independiente del sistema, representado por \texttt{r.h.s.}, y la matriz asociada al problema. Este paso es característico del método de elementos finitos, ya que a partir de las contribuciones locales de cada elemento de la malla se construye el sistema algebraico global.
+
+La línea \texttt{Size of linear system: 4386} confirma que el sistema lineal resultante tiene dimensión 4,386. Por tanto, el problema queda formulado como un sistema de ecuaciones lineales cuya solución proporciona la aproximación numérica de los desplazamientos del sólido.
+
+Finalmente, las líneas de iteración muestran la evolución del método iterativo empleado para resolver el sistema lineal. En cada iteración se imprime el valor \texttt{(B r, r)}, que está relacionado con el residuo del \textit{solver}. Este residuo mide, de forma indirecta, cuánto se aleja la solución actual de satisfacer el sistema lineal, por lo que su evolución permite comprobar que el proceso de resolución avanza correctamente.
+
+Por último, la línea \texttt{Average reduction factor = 0.965229} resume el comportamiento global de la convergencia del método iterativo. Este valor representa el factor medio de reducción del residuo entre iteraciones. Al ser menor que 1, indica que, en promedio, el residuo se reduce a lo largo del proceso de resolución. No obstante, al tratarse de un valor cercano a 1, la reducción media por iteración es moderada.
+
+La salida obtenida se comporta de forma similar a la aplicación original sobre arquitectura x86-64 del \textit{host}, con lo que se da por concluido el proceso de migración de la librería y la aplicación. Para una validación exhaustiva es necesario ejecutar una batería de pruebas para otros casos de uso. 
+
+\section{Análisis de la ejecución mediante RAVE}
+Como se ha presentado en la sección \ref{sec:qemu},  \acs{qemu} permite validar funcionalmente la ejecución del binario vectorizado, pero representa una herramienta adecuada para realizar un análisis de rendimiento representativo. Tanto \acs{qemu} como otros emuladores funcionales, Spike por ejemplo, permiten comprobar la corrección de la ejecución, pero no modelan de forma precisa el comportamiento temporal de una implementación concreta de \ac{cpu}. Esta limitación es especialmente relevante en el uso de \acs{rvv}, ya que el rendimiento de una arquitectura vectorial depende de factores propios del \textit{hardware}, como el tamaño del \texttt{vlen} implementado, la organización de las unidades de ejecución, la jerarquía de memoria, las memoria cachés o el comportamiento de los accesos a memoria \cite{riscv_toolchain_issue_1860}.
+
+Por este motivo, los tiempos obtenidos mediante \acs{qemu} no deben interpretarse como una medida directa del rendimiento que tendría el programa que se ejecuta sobre procesador \textit{hardware} real. No obstante, la emulación sí puede aprovecharse para estudiar el comportamiento dinámico del binario. 
+
+En este trabajo se utiliza \ac{rave}, una herramienta desarrollada como \textit{plug-in} de \acs{qemu} que permite analizar la ejecución de aplicaciones que hacen uso de \acs{rvv}, proporcionando métricas sobre instrucciones escalares y vectoriales, longitudes vectoriales utilizadas y tipos de operaciones ejecutadas \cite{vizcaino_rave_2025}.
+
+\ac{rave} se conecta en el proceso de traducción de instruciones \ac{tcg}, realizando cuatro operacioes básicas:
+\begin{enumerate}
+\item \textbf{Interceptación de instrucciones.} A medida que \ac{qemu} emula el programa, \ac{rave} accede y clasifica las instrucciones, calificándolas com escalares, vectoriales o de traza.
+\item \textbf{Colección de métricas.}  Se recopilan los contadores del rendimiento de ejecución de las instrucciones vectoriales.
+\item \textbf{API y regiones de ejecución.} El desarrollador puede insertar instrucciones especiales para el trazado de instrucciones en regiones del código. Ello permite que \ac{rave} centre su análisis en las regiones indicadas.
+\item \textbf{Exportación de trazas.} En la fase final se consolidan las métricas y se generan las trazas finales que pueden mostrarse en otras herramientas de visualización. 
+\end{enumerate}
+
+En la salida, \ac{rave} proporciona distintos contadores de ejecución, entre los que se incluyen el número total de instrucciones ejecutadas, la proporción de instrucciones escalares y vectoriales, la longitud vectorial media, los \textit{bytes} movidos y las \ac{flops} ejecutadas de forma escalar o vectorial. En particular, el análisis de la longitud vectorial activa permite comprobar si el programa aprovecha de forma efectiva el tamaño máximo de los registros vectoriales disponibles en la configuración evaluada \cite{vizcaino_rave_session}.
+
+\subsection{Instalación y configuración}
+Para instalar \ac{rave} se utilizan las instrucciones de compilación disponibles en su repositorio oficial \cite{rave_gitlab}. De forma resumida, el proceso consta de los siguientes pasos~\cite{vizcaino_rave_2025}:
+
+\begin{enumerate}
+    \item Compilar una versión de \acs{qemu} compatible con la extensión vectorial de \acs{rv}, mostrado en el apartado anterior.
+    \item Instalar \texttt{elfutils}, un conjunto de herramientas y bibliotecas utilizadas para analizar binarios ELF y obtener información de depuración.
+    \item Crear un sistema de ficheros raíz Linux para \acs{rv} que incluya las bibliotecas, cabeceras y dependencias necesarias para ejecutar los algoritmos de \ac{mef}.
+    \item Compilar e instalar el \textit{plugin} \ac{rave} para \acs{qemu}.
+\end{enumerate}
+
+Tras completar la instalación de \ac{rave}, se realiza un análisis orientado a estudiar el efecto de la longitud vectorial en la ejecución del binario. A partir de la misma carga de trabajo empleada en la validación funcional con \acs{qemu} mostrada en el código \ref{cod:qemu_mfem}, se ejecutó el programa mediante \ac{qemu}+\ac{rave} para obtener métricas dinámicas de ejecución. El experimento se repitió en cuatro configuraciones:
+
+\begin{itemize}
+    \item Ejecución sin uso de instrucciones vectoriales.
+    \item Ejecución con \texttt{VLEN = 128} \textit{bits}.
+    \item Ejecución con \texttt{VLEN = 2,048} \textit{bits}.
+    \item Ejecución con \texttt{VLEN = 16,384} \textit{bits}.
+\end{itemize}
+
+El valor \texttt{VLEN = 16,384} resulta especialmente interesante, ya que coincide con el tamaño máximo que puede tener un registro vectorial, y permite observar como un \texttt{VLEN} mayor no implica necesariamente una mejora en todas las cargas de trabajo.
+
+\subsection{Resultados}
+La tabla \ref{tab:rave_global} resume las principales métricas obtenidas al ejecutar el ejemplo 2 de la librería MFEM mediante \ac{rave}. Para facilitar la comparación entre configuraciones, el número de instrucciones se expresa en millones.
+
+\begin{table}[H]
+    \centering
+    \caption{Resumen de instrucciones ejecutadas en función de \texttt{vlen}}
+    \begin{tabular}{|r|r|r|r|r|r|}
+        \hline
+        \rowcolor{Grey01!80}  
+        \multicolumn{1}{|c|}{\textbf{VLEN (bits)}} & \multicolumn{1}{|c|}{\textbf{Total instr.}}   & \multicolumn{1}{|c|}{\textbf{Escalares}} & \multicolumn{1}{|c|}{\textbf{\texttt{vsetvl}}} & \multicolumn{1}{|c|}{\textbf{Vectoriales}} & \multicolumn{1}{|c|}{\textbf{Reducción}} \\ \hline
+        Sin \acs{rvv}      & 2,263.73 & 2,263.73 & 0.00  & 0.00   & $1,00\times$ \\
+        128   & 752.41  & 441.43  & 93.23 & 217.75 & $3,01\times$ \\
+        2,048  & 402.38  & 339.49  & 19.29 & 43.60  & $5,63\times$ \\
+        16,384 & 400.38  & 338.57  & 18.99 & 42.82  & $5,65\times$ \\
+        \hline
+    \end{tabular}
+    \label{tab:rave_global}
+\end{table}
+
+El resultado más relevante es la reducción significativa del número de instrucciones ejecutadas al habilitar la vectorización. Este comportamiento es coherente con el paradigma \ac{simd}, donde una única instrucción vectorial opera sobre varios elementos de datos y sustituye a múltiples instrucciones escalares, como se explicó en \ref{sec:vectors}.
+
+Para la ejecución sin \acs{rvv}, el ejemplo se compiló sin soporte vectorial, generando únicamente instrucciones escalares. En esta configuración se requieren 2,263.73 millones de instrucciones. Al habilitar \acs{rvv} con \texttt{VLEN = 128}, el número total se reduce hasta 752.41 millones, lo que supone una mejora de $3.01\times$. Con \texttt{VLEN = 2,048}, la reducción alcanza los 402.38 millones de instrucciones, equivalente a $5.63\times$ respecto a la versión escalar. Sin embargo, al aumentar \texttt{VLEN} hasta 16,384 \textit{bits}, no supone una mejora significativa, ya que el total solo disminuye hasta 400.38 millones.
+
+Este estancamiento puede interpretarse a partir de la figura \ref{fig:long_vectors_datos}. Al aumentar \texttt{VLEN}, cada instrucción vectorial puede procesar más elementos y se reduce el número de iteraciones necesarias. No obstante, cuando el registro vectorial ya es suficientemente grande para cubrir el bloque de datos disponible, seguir aumentando su tamaño apenas aporta beneficio. En ese punto, la mejora queda limitada por otros factores, como la parte escalar del programa, la estructura de los bucles o el patrón de acceso a memoria, de forma coherente con la ley de Amdahl \cite{mauser_runsoc_2026}. Además, en \acs{rvv}, la longitud vectorial activa no depende únicamente del \texttt{VLEN} máximo, sino también de los límites de los bucles y del tamaño de los bloques procesados \cite{vizcaino_rave_session}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{long_vectors_datos.png}
+    \caption{Efecto del aumento de \texttt{VLEN} sobre el número de operaciones vectoriales necesarias para procesar un bloque de datos}
+    \label{fig:long_vectors_datos}
+\end{figure}
+
+\subsection{Desglose entre instrucciones escalares, \texttt{vsetvl} y vectoriales}
+La figura \ref{fig:rave_desglose_instrucciones} muestra el desglose de instrucciones para las tres ejecuciones vectoriales. Se observa que al pasar de \texttt{VLEN = 128} a \texttt{VLEN = 2,048} disminuye el número de instrucciones vectoriales, además de las veces que se emplea \texttt{vsetvl}. Esto es razonable, ya que al procesar más elementos por instrucción se necesitan menos iteraciones vectoriales y, por tanto, menos reconfiguraciones de \texttt{vl}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{rave_desglose_instrucciones.png}
+    \caption{Desglose del número de instrucciones escalares, \texttt{vsetvl} y vectoriales}
+    \label{fig:rave_desglose_instrucciones}
+\end{figure}
+
+\subsection{Longitud vectorial media por tipo de dato}
+La tabla \ref{tab:rave_avgvl} resume la longitud vectorial media observada para los principales tamaños de elemento.
+
+\begin{table}[H]
+    \centering
+    \caption{Longitud vectorial media observada en función de \texttt{VLEN} y \texttt{SEW}}
+    \begin{tabular}{|r|r|r|r|r|}
+        \hline
+        \rowcolor{Grey01!80}  
+        \multicolumn{1}{|c|}{\textbf{VLEN (bits)}} & \multicolumn{1}{|c|}{\texttt{SEW}=8}   & \multicolumn{1}{|c|}{\texttt{SEW}=32} & \multicolumn{1}{|c|}{\texttt{SEW}=64} \\ \hline
+        128   & 15.98   & 1.99   & 1.88  \\
+        2048  & 252.16  & 22.70  & 11.70 \\
+        16384 & 2,015.41 & 144.73 & 22.74 \\
+        \hline
+    \end{tabular}
+    \label{tab:rave_avgvl}
+\end{table}
+
+Los datos muestran que las instrucciones con \texttt{SEW}=8 sí alcanzan valores de \texttt{vl} muy altos en las configuraciones grandes. Sin embargo, las instrucciones con \texttt{SEW}=64, que son especialmente relevantes en aplicaciones científicas por el uso de datos de doble precisión, presentan una longitud vectorial media mucho más baja. En \texttt{VLEN = 16,384}, aunque el máximo teórico para datos de 64 \textit{bits} sería de 256 elementos por instrucción, la longitud vectorial media observada es de solo 22.74 elementos.
+
+Este resultado ayuda a explicar el estancamiento observado. La arquitectura emulada permite vectores mucho más largos, pero el programa no siempre dispone de suficientes elementos consecutivos o de bucles internos suficientemente largos para aprovecharlos. Por ello, el aumento de \texttt{VLEN} no se traduce automáticamente en una reducción proporcional del número de instrucciones.
+
+\subsection{Tipo de instrucciones vectoriales ejecutadas}
+El informe generado por \ac{rave} también permite analizar qué tipo de instrucciones vectoriales se están ejecutando. En las configuraciones vectoriales, la mayor parte de las instrucciones corresponden a \texttt{SEW}=64, seguidas por \texttt{SEW}=32 y, en menor medida, \texttt{SEW}=8, lo que indica que la aplicación combina operaciones sobre datos de doble precisión con operaciones enteras o auxiliares.
+
+En el caso de \texttt{SEW}=64 (código \ref{cod:vec_mem}), se observa una proporción relevante de instrucciones de memoria. Para \texttt{VLEN = 2,048}, las instrucciones vectoriales de memoria representan el 25.14~\% de las instrucciones vectoriales de ese tamaño de elemento, done el 63.61~\% son accesos unitarios y el 36.39~\% son accesos indexados.
+
+\begin{lstlisting}[
+    style=bash,
+    label={cod:vec_mem},
+    caption={Porcentaje del tipo de instrucción vectorial para \texttt{sew=64} \textit{bits}}
+]
+SEW 64 vector instr: 25797653 (59.17 %)  [avg VL: 11.70 elements]
+                        |- Arith: 4917721 (19.06 %)  [avg VL: 12.36 elements]
+                        |    |- FP: 2553852 (51.93 %)
+                        |    |- INT: 2363869 (48.07 %)
+                        |- Reduction: 2433876 (9.43 %)  [avg VL: 12.21 elements]
+                        |    |- FP: 2433876 (100.00 %)
+                        |    |- INT: 0
+                        |- Memory: 6485164 (25.14 %)  [avg VL: 11.20 elements]
+                        |    |- unit: 4125394 (63.61 %)
+                        |    |- strided: 0
+                        |    |- indexed: 2359770 (36.39 %)
+                        |    |- whole-register: 0
+                        |- Mask: 0
+                        |- Other: 11960892 (46.36 %)  [avg VL: 11.59 elements]
+\end{lstlisting}
+
+Este dato es relevante porque los accesos unitarios son, en general, los más favorables para una arquitectura vectorial, ya que acceden a posiciones consecutivas de memoria. En cambio, los accesos indexados son más complejos, ya que cada elemento vectorial puede acceder a una dirección distinta. En aplicaciones científicas y de elementos finitos, este tipo de accesos pueden aparecer al trabajar con estructuras dispersas, mallas no triviales o ensamblados indirectos, por tanto, aunque el código esté vectorizado, el patrón de acceso a memoria puede limitar el rendimiento real sobre \textit{hardware}.
+
+También se observa una presencia significativa de instrucciones clasificadas como \textit{Other}. Esta categoría agrupa operaciones auxiliares como movimientos, reordenamientos, mezclas de registros o transferencias entre valores escalares y vectoriales \cite{vizcaino_rave_2025}. Una proporción elevada de este tipo de instrucciones puede indicar sobrecoste asociado a la preparación de los datos, al control vectorial o a transformaciones introducidas por el compilador. Por ello, en futuras optimizaciones sería interesante estudiar si parte de estas operaciones auxiliares puede reducirse mediante cambios en la estructura de los bucles o en la representación de los datos.
+
+\section{Conclusiones}
+Los resultados obtenidos permiten extraer varias conclusiones. En primer lugar, la activación de \acs{rvv} reduce de forma clara el número total de instrucciones ejecutadas. La reducción pasa de 2,263.73 millones de instrucciones en la ejecución escalar a aproximadamente 400 millones en las mejores configuraciones vectoriales. Esto confirma que el binario vectorizado está aprovechando la extensión V y que el uso de instrucciones vectoriales permite compactar una parte importante del trabajo computacional.
+
+En segundo lugar, el incremento de \texttt{VLEN} tiene un efecto positivo, pero no ilimitado. La mejora entre \texttt{VLEN = 128} y \texttt{VLEN = 2,048} es muy significativa, mientras que la mejora entre \texttt{VLEN = 2,048} y \texttt{VLEN = 16,384} es prácticamente despreciable. Este comportamiento indica que, para esta aplicación concreta, el paralelismo vectorial disponible ya se explota casi por completo con \texttt{VLEN = 2,048}. A partir de ese punto, el programa no genera suficiente trabajo vectorial continuo como para beneficiarse de registros más largos.
+
+En tercer lugar, los resultados muestran que todavía existe una fracción importante de ejecución escalar. Aunque se ejecutan instrucciones vectoriales y una parte relevante de los \textit{bytes} movidos se transfiere mediante operaciones vectoriales, las instrucciones escalares siguen representando más del 84~\% del total en las configuraciones \texttt{VLEN = 2,048} y \texttt{VLEN = 16,384}. Esto no invalida la vectorización, ya que al aumentar \texttt{VLEN} se reduce precisamente el número de instrucciones vectoriales necesarias, pero sí indica que existen regiones del código o tareas auxiliares que permanecen fuera del paralelismo vectorial.
+
+Finalmente, el análisis del tipo de instrucciones vectoriales sugiere que el patrón de acceso a memoria puede ser un factor relevante. La presencia de accesos indexados en operaciones de 64 \textit{bits} muestra que no todo el tráfico vectorial corresponde a accesos contiguos. En una arquitectura real, estos accesos pueden tener mayor coste que los accesos unitarios, por lo que conviene tenerlos en cuenta en futuras fases de optimización.
