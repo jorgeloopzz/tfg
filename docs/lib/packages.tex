@@ -6,6 +6,12 @@
 \usepackage[Glenn]{fncychap}
 
 
+% ------------------------------------
+%
+%               MATHS
+%
+% ------------------------------------
+\usepackage{amsmath}
 
 
 % ------------------------------------
@@ -34,7 +40,10 @@
     \useunder{\uline}{\ul}{}
 \usepackage{longtable}
 
-
+% Carga el paquete xcolor para colores en tablas
+\usepackage[table]{xcolor} 
+\definecolor{Grey01}{rgb}{0.9, 0.9, 0.9}
+\usepackage{tabularx}
 
 
 % ------------------------------------
@@ -50,6 +59,8 @@
 
 % Include ToF, Acronyms, etc in the ToC
 \usepackage[nottoc]{tocbibind}
+
+\usepackage{tabularx}
 
 % Avoid "`h' float specifier changed to `ht'" warning
 \usepackage{float}
@@ -81,10 +92,10 @@
 \usepackage[hidelinks]{hyperref} % 'hidelinks' option remove ugly box around references.
     \hypersetup{
         % Document properties
-        pdftitle={Poner título},
+        pdftitle={Integración de acelerador hardware optimizado en SoC FPGA para extensiones vectoriales de RISC-V},
         pdfauthor={Jorge López Viera},
         pdfsubject={Bachelor´s Degree Final Project},
-        pdfkeywords={RISC-V, FPGA, ISA, Linker},
+        pdfkeywords={RISC-V, ISA, RVV, CVA6, Ara, Cheshire, FPGA, vcu128, Linker, gem5, QEMU, RAVE, FEM, MFEM, HPC, IA, Linux, GCC, Cross-compiling},
         % Bookmark settings
         bookmarksnumbered=true,
         urlcolor=black,
@@ -138,9 +149,9 @@
 % ------------------------------------
 \usepackage{listings}
     \lstset{
-        frame=lines,
+        frame=trbl,
         numbers=left,
-        numberstyle=\tiny,
+        numberstyle=\footnotesize,
         breaklines=true,                 % Romper líneas largas
         showstringspaces=false,
         backgroundcolor=\color{code-background},

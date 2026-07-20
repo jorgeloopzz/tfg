@@ -3,6 +3,7 @@
 %            RISC-V STYLE
 %
 % ------------------------------------
+% Adapted from https://mirrors.ibiblio.org/CTAN/macros/latex/contrib/listings/lstdrvrs.pdf
 \definecolor{mauve}{rgb}{0.58,0,0.82}
 
 % ---------------------------------------------------------
@@ -44,39 +45,83 @@
 % PASO 2: Actual style creation
 % ---------------------------------------------------------
 \lstdefinestyle{miRISCV}{
-  language=[RISC-V]Assembler,
-  commentstyle=\itshape\color{green!50!black},
-  keywordstyle=[1]\color{blue!80!black},    % Blue instructions
-  keywordstyle=[2]\color{orange!80!black},  % Orange directives
-  keywordstyle=[3]\color{red!50!black},     % Red registers
-  stringstyle=\color{mauve},
-  identifierstyle=\color{teal},
+  language=[riscv]Assembler,
+  keywordstyle=\color{blue},
+  keywordstyle=[2]\color{teal},
+  keywordstyle=[3]\color{red},
+  keywordstyle=[4]\color{orange!80!black},
+  keywordstyle=[5]\color{purple},
+  keywordstyle=[6]\color{cyan!80!black},
+  commentstyle=\color{green!50!black}
 }
 
 % ------------------------------------
 %
-%            C++ STYLE
+%            GNU MAKE STYLE
 %
 % ------------------------------------
-\definecolor{clr-text}{RGB}{0,0,0}
-\definecolor{clr-string}{RGB}{163,21,21}
-\definecolor{clr-namespace}{RGB}{0,0,0}
-\definecolor{clr-preprocessor}{RGB}{128,128,128}
-\definecolor{clr-keyword}{RGB}{0,0,255}
-\definecolor{clr-type}{RGB}{43,145,175}
-\definecolor{clr-variable}{RGB}{0,0,0}
-\definecolor{clr-constant}{RGB}{111,0,138} % macro color
-\definecolor{clr-comment}{RGB}{0,128,0}
+% Adapted from https://mirrors.ibiblio.org/CTAN/macros/latex/contrib/listings/lstdrvrs.pdf
+\lstdefinestyle{makestyle}{
+    language=[gnu]make,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\bfseries\color{blue},
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{red},
+    showstringspaces=false,
+    breaklines=true
+}
 
-\lstdefinestyle{cppstyle}{
-  language=C++,
-	basicstyle=\color{clr-text}, % any text
-	stringstyle=\color{clr-string},
-	identifierstyle=\color{clr-variable}, % just about anything that isn't a directive, comment, string or known type
-	commentstyle=\color{clr-comment},
-	directivestyle=\color{clr-preprocessor}, % preprocessor commands
-	% listings doesn't differentiate between types and keywords (e.g. int vs return)
-	% use the user types color
-	keywordstyle=\color{clr-type},
-	keywordstyle=\color{clr-constant} % you'll need to define these or use a custom language
-}   
+% ------------------------------------
+%
+%            BASH STYLE
+%
+% ------------------------------------
+% Adapted from https://mirrors.ibiblio.org/CTAN/macros/latex/contrib/listings/lstdrvrs.pdf
+\lstset{%
+  resetmargins=false,%
+  rulesepcolor=\color{black},%
+  columns=fixed,%               % to prevent inserting spaces
+  fontadjust=true,%
+  keepspaces=true,%
+  basewidth=0.5em,%
+  captionpos=t,%
+  abovecaptionskip=\smallskipamount,% same amount as default
+  belowcaptionskip=\smallskipamount,% in caption package
+}
+
+\lstdefinestyle{bash}{%
+  backgroundcolor=\color{code-background},%
+  basicstyle=\small\ttfamily,%
+  identifierstyle=\color{black},%
+  keywordstyle=\color{blue},%
+  keywordstyle={[2]\color{cyan}},%
+  keywordstyle={[3]\color{olive}},%
+  stringstyle=\color{teal},%
+  commentstyle=\itshape\color{orange},%
+}
+
+% ------------------------------------
+%
+%            PYTHON STYLE
+%
+% ------------------------------------
+% Adapted from https://mirrors.ibiblio.org/CTAN/macros/latex/contrib/listings/lstdrvrs.pdf
+\definecolor{purple2}{RGB}{153,0,153} % there's actually no standard purple
+\definecolor{green2}{RGB}{0,153,0} % a darker green
+
+\lstdefinestyle{python}{%
+  language=Python,                   % the language
+  % Color settings to match IDLE style
+  keywordstyle=\color{orange},       % core keywords
+  keywordstyle={[2]\color{purple2}}, % built-ins
+  stringstyle=\color{green2},%
+  commentstyle=\color{red},%
+}
+
+\lstdefinestyle{c++}{language=C++,
+                basicstyle=\ttfamily,
+                keywordstyle=\color{blue}\ttfamily,
+                stringstyle=\color{red}\ttfamily,
+                commentstyle=\color{gray}\ttfamily,
+                morecomment=[l][\color{magenta}]{\#}
+}

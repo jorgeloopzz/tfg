@@ -1,295 +1,772 @@
 
 @book{patterson_guipractica_2018,
-	edition = {First},
-	title = {Guía Práctica de {RISC}-V: El Atlas de una Arquitectura Abierta},
-	isbn = {978-0-9992491-2-3},
-	shorttitle = {Guía Práctica de {RISC}-V},
-	pagetotal = {184},
-	author = {Patterson, David and Waterman, Andrew},
-	date = {2018},
-	langid = {spanish},
+  edition    = {First},
+  title      = {Guía Práctica de {RISC}-V: El Atlas de una Arquitectura Abierta},
+  isbn       = {978-0-9992491-2-3},
+  shorttitle = {Guía Práctica de {RISC}-V},
+  pagetotal  = {184},
+  author     = {Patterson, David and Waterman, Andrew},
+  date       = {2018},
+  langid     = {spanish}
+}
+
+@misc{gem5,
+  title = {The gem5 Simulator: Version 20.0+},
+  url = {http://arxiv.org/abs/2007.03152},
+  doi = {10.48550/arXiv.2007.03152},
+  shorttitle = {The gem5 Simulator},
+  abstract = {The open-source and community-supported gem5 simulator is one of the most popular tools for computer architecture research. This simulation infrastructure allows researchers to model modern computer hardware at the cycle level, and it has enough fidelity to boot unmodified Linux-based operating systems and run full applications for multiple architectures including x86, Arm®, and {RISC}-V. The gem5 simulator has been under active development over the last nine years since the original gem5 release. In this time, there have been over 7000 commits to the codebase from over 250 unique contributors which have improved the simulator by adding new features, fixing bugs, and increasing the code quality. In this paper, we give an overview of gem5’s usage and features, describe the current state of the gem5 simulator, and enumerate the major changes since the initial release of gem5. We also discuss how the gem5 simulator has transitioned to a formal governance model to enable continued improvement and community support for the next 20 years of computer architecture research.},
+  number = {{arXiv}:2007.03152},
+  publisher = {{arXiv}},
+  author = {Lowe-Power, Jason and Ahmad, Abdul Mutaal and Akram, Ayaz and Alian, Mohammad and Amslinger, Rico and Andreozzi, Matteo and Armejach, Adrià and Asmussen, Nils and Beckmann, Brad and Bharadwaj, Srikant and Black, Gabe and Bloom, Gedare and Bruce, Bobby R. and Carvalho, Daniel Rodrigues and Castrillon, Jeronimo and Chen, Lizhong and Derumigny, Nicolas and Diestelhorst, Stephan and Elsasser, Wendy and Escuin, Carlos and Fariborz, Marjan and Farmahini-Farahani, Amin and Fotouhi, Pouya and Gambord, Ryan and Gandhi, Jayneel and Gope, Dibakar and Grass, Thomas and Gutierrez, Anthony and Hanindhito, Bagus and Hansson, Andreas and Haria, Swapnil and Harris, Austin and Hayes, Timothy and Herrera, Adrian and Horsnell, Matthew and Jafri, Syed Ali Raza and Jagtap, Radhika and Jang, Hanhwi and Jeyapaul, Reiley and Jones, Timothy M. and Jung, Matthias and Kannoth, Subash and Khaleghzadeh, Hamidreza and Kodama, Yuetsu and Krishna, Tushar and Marinelli, Tommaso and Menard, Christian and Mondelli, Andrea and Moreto, Miquel and Mück, Tiago and Naji, Omar and Nathella, Krishnendra and Nguyen, Hoa and Nikoleris, Nikos and Olson, Lena E. and Orr, Marc and Pham, Binh and Prieto, Pablo and Reddy, Trivikram and Roelke, Alec and Samani, Mahyar and Sandberg, Andreas and Setoain, Javier and Shingarov, Boris and Sinclair, Matthew D. and Ta, Tuan and Thakur, Rahul and Travaglini, Giacomo and Upton, Michael and Vaish, Nilay and Vougioukas, Ilias and Wang, William and Wang, Zhengrong and Wehn, Norbert and Weis, Christian and Wood, David A. and Yoon, Hongil and Zulian, Éder F.},
+  urldate = {2026-06-29},
+  date = {2020-09-30},
+  langid = {english},
+  eprinttype = {arxiv},
+  eprint = {2007.03152 [cs.AR]},
+ keywords = {Computer Science - Hardware Architecture},
+}
+
+@misc{Ripes,
+  author       = {Morten Borup Petersen},
+  title        = {Ripes},
+  howpublished = {\url{https://github.com/mortbopet/Ripes}}
+}
+
+@article{creator,
+  title    = {CREATOR-Sail: A RISC-V web simulator based on Sail ISA specification},
+  journal  = {Journal of Systems Architecture},
+  volume   = {176},
+  pages    = {103809},
+  year     = {2026},
+  issn     = {1383-7621},
+  doi      = {https://doi.org/10.1016/j.sysarc.2026.103809},
+  url      = {https://www.sciencedirect.com/science/article/pii/S138376212600127X},
+  author   = {Juan Carlos Cano-Resa and Felix Garcia-Carballeira and Diego Camarmas-Alonso and Alejandro Calderon-Mateos},
+  keywords = {RISC-V, Sail, Web simulator, Extensible simulator, Instruction set architecture}
+}
+
+@software{spike,
+  title     = {riscv-software-src/riscv-isa-sim},
+  url       = {https://github.com/riscv-software-src/riscv-isa-sim},
+  abstract  = {Spike, a {RISC}-V {ISA} Simulator},
+  publisher = {{RISC}-V Software},
+  urldate   = {2026-05-28},
+  date      = {2026-05-27},
+  note      = {original-date: 2011-08-26T20:00:24Z}
+}
+
+@online{qemu,
+  title   = {{QEMU}},
+  url     = {https://www.qemu.org/},
+  urldate = {2026-05-28}
 }
 
 @book{goossens_guide_2023,
-	location = {Cham, Switzerland},
-	title = {Guide to computer processor architecture: a {RISC}-V approach, with high-level synthesis},
-	isbn = {978-3-031-18023-1 978-3-031-18022-4},
-	series = {Undergraduate topics in computer science},
-	shorttitle = {Guide to computer processor architecture},
-	pagetotal = {438},
-	publisher = {Springer},
-	author = {Goossens, Bernard},
-	date = {2023},
+  location   = {Cham, Switzerland},
+  title      = {Guide to computer processor architecture: a {RISC}-V approach, with high-level synthesis},
+  isbn       = {978-3-031-18023-1 978-3-031-18022-4},
+  series     = {Undergraduate topics in computer science},
+  shorttitle = {Guide to computer processor architecture},
+  pagetotal  = {438},
+  publisher  = {Springer},
+  author     = {Goossens, Bernard},
+  date       = {2023}
 }
 
 @article{alden_look_2024,
-	title = {A look at dynamic linking},
-	url = {https://lwn.net/Articles/961117/},
-	journaltitle = {{LWN}.net},
-	author = {Alden, Daroc},
-	urldate = {2025-10-01},
-	date = {2024-02-13},
-	langid = {american},
+  title        = {A look at dynamic linking},
+  url          = {https://lwn.net/Articles/961117/},
+  journaltitle = {{LWN}.net},
+  author       = {Alden, Daroc},
+  urldate      = {2025-10-01},
+  date         = {2024-02-13},
+  langid       = {american}
 }
 
 @book{silberschatz_operating_2018,
-	location = {Hoboken, {NJ}},
-	edition = {10th edition},
-	title = {Operating system concepts},
-	isbn = {978-1-119-32091-3},
-	publisher = {Wiley},
-	author = {Silberschatz, Abraham and Galvin, Peter B. and Gagne, Greg},
-	date = {2018},
-	note = {{OCLC}: 1004849022},
+  location  = {Hoboken, {NJ}},
+  edition   = {10th edition},
+  title     = {Operating system concepts},
+  isbn      = {978-1-119-32091-3},
+  publisher = {Wiley},
+  author    = {Silberschatz, Abraham and Galvin, Peter B. and Gagne, Greg},
+  date      = {2018},
+  note      = {{OCLC}: 1004849022}
 }
 
 @online{demonics_procesadores_2016,
-	title = {{PROCESADORES} {VLIW} Y {VECTORIALES} (Parte {III})},
-	url = {https://aprendeyprogramablog.wordpress.com/2016/11/24/procesadores-vliw-y-vectoriales-parte-iii/},
-	titleaddon = {aprende y programa},
-	author = {{DEMONICS}},
-	urldate = {2025-09-08},
-	date = {2016-11-24},
-	langid = {spanish},
+  title      = {{PROCESADORES} {VLIW} Y {VECTORIALES} (Parte {III})},
+  url        = {https://aprendeyprogramablog.wordpress.com/2016/11/24/procesadores-vliw-y-vectoriales-parte-iii/},
+  titleaddon = {aprende y programa},
+  author     = {{DEMONICS}},
+  urldate    = {2025-09-08},
+  date       = {2016-11-24},
+  langid     = {spanish}
 }
 
 @report{andrew_waterman_risc-v_2025,
-	title = {The {RISC}-V Instruction Set Manual, Volume I: Unprivileged Architecture},
-	url = {https://riscv.org/specifications/ratified/},
-	urldate = {2025-10-11},
-	date = {2025-05},
+  title   = {The {RISC}-V Instruction Set Manual, Volume I: Unprivileged Architecture},
+  url     = {https://riscv.org/specifications/ratified/},
+  urldate = {2025-10-11},
+  date    = {2025-05}
 }
 
 @report{andrew_waterman_risc-v_nodate,
-	title = {The {RISC}-V Instruction Set Manual, Volume {II}: Privileged Architecture},
-	url = {https://riscv.org/specifications/ratified/},
-	urldate = {2025-10-09},
+  title   = {The {RISC}-V Instruction Set Manual, Volume {II}: Privileged Architecture},
+  url     = {https://riscv.org/specifications/ratified/},
+  urldate = {2025-10-09}
 }
 
 @article{armstrong_isa_2019,
-	title = {{ISA} semantics for {ARMv}8-a, {RISC}-v, and {CHERI}-{MIPS}},
-	volume = {3},
-	issn = {2475-1421},
-	url = {https://dl.acm.org/doi/10.1145/3290384},
-	doi = {10.1145/3290384},
-	abstract = {Architecture specifications notionally define the fundamental interface between hardware and software: the envelope of allowed behaviour for processor implementations, and the basic assumptions for software development and verification. But in practice, they are typically prose and pseudocode documents, not rigorous or executable artifacts, leaving software and verification on shaky ground.
-            In this paper, we present rigorous semantic models for the sequential behaviour of large parts of the mainstream {ARMv}8-A, {RISC}-V, and {MIPS} architectures, and the research {CHERI}-{MIPS} architecture, that are complete enough to boot operating systems, variously Linux, {FreeBSD}, or {seL}4. Our {ARMv}8-A models are automatically translated from authoritative {ARM}-internal definitions, and (in one variant) tested against the {ARM} Architecture Validation Suite.
-            We do this using a custom language for {ISA} semantics, Sail, with a lightweight dependent type system, that supports automatic generation of emulator code in C and {OCaml}, and automatic generation of proof-assistant definitions for Isabelle, {HOL}4, and (currently only for {MIPS}) Coq. We use the former for validation, and to assess specification coverage. To demonstrate the usability of the latter, we prove (in Isabelle) correctness of a purely functional characterisation of {ARMv}8-A address translation. We moreover integrate the {RISC}-V model into the {RMEM} tool for (user-mode) relaxed-memory concurrency exploration. We prove (on paper) the soundness of the core Sail type system.
-            We thereby take a big step towards making the architectural abstraction actually well-defined, establishing foundations for verification and reasoning.},
-	pages = {1--31},
-	issue = {{POPL}},
-	journaltitle = {Proceedings of the {ACM} on Programming Languages},
-	shortjournal = {Proc. {ACM} Program. Lang.},
-	author = {Armstrong, Alasdair and Bauereiss, Thomas and Campbell, Brian and Reid, Alastair and Gray, Kathryn E. and Norton, Robert M. and Mundkur, Prashanth and Wassell, Mark and French, Jon and Pulte, Christopher and Flur, Shaked and Stark, Ian and Krishnaswami, Neel and Sewell, Peter},
-	urldate = {2025-10-11},
-	date = {2019-01-02},
-	langid = {english},
+  title        = {{ISA} semantics for {ARMv}8-a, {RISC}-v, and {CHERI}-{MIPS}},
+  volume       = {3},
+  issn         = {2475-1421},
+  url          = {https://dl.acm.org/doi/10.1145/3290384},
+  doi          = {10.1145/3290384},
+  abstract     = {Architecture specifications notionally define the fundamental interface between hardware and software: the envelope of allowed behaviour for processor implementations, and the basic assumptions for software development and verification. But in practice, they are typically prose and pseudocode documents, not rigorous or executable artifacts, leaving software and verification on shaky ground.
+                  In this paper, we present rigorous semantic models for the sequential behaviour of large parts of the mainstream {ARMv}8-A, {RISC}-V, and {MIPS} architectures, and the research {CHERI}-{MIPS} architecture, that are complete enough to boot operating systems, variously Linux, {FreeBSD}, or {seL}4. Our {ARMv}8-A models are automatically translated from authoritative {ARM}-internal definitions, and (in one variant) tested against the {ARM} Architecture Validation Suite.
+                  We do this using a custom language for {ISA} semantics, Sail, with a lightweight dependent type system, that supports automatic generation of emulator code in C and {OCaml}, and automatic generation of proof-assistant definitions for Isabelle, {HOL}4, and (currently only for {MIPS}) Coq. We use the former for validation, and to assess specification coverage. To demonstrate the usability of the latter, we prove (in Isabelle) correctness of a purely functional characterisation of {ARMv}8-A address translation. We moreover integrate the {RISC}-V model into the {RMEM} tool for (user-mode) relaxed-memory concurrency exploration. We prove (on paper) the soundness of the core Sail type system.
+                  We thereby take a big step towards making the architectural abstraction actually well-defined, establishing foundations for verification and reasoning.},
+  pages        = {1--31},
+  issue        = {{POPL}},
+  journaltitle = {Proceedings of the {ACM} on Programming Languages},
+  shortjournal = {Proc. {ACM} Program. Lang.},
+  author       = {Armstrong, Alasdair and Bauereiss, Thomas and Campbell, Brian and Reid, Alastair and Gray, Kathryn E. and Norton, Robert M. and Mundkur, Prashanth and Wassell, Mark and French, Jon and Pulte, Christopher and Flur, Shaked and Stark, Ian and Krishnaswami, Neel and Sewell, Peter},
+  urldate      = {2025-10-11},
+  date         = {2019-01-02},
+  langid       = {english}
 }
 
 @misc{garcia_carballeira_guireferencia_2022,
-	title = {Guía de referencia de {RISC}-V},
-	url = {https://creatorsim.github.io/creator/docs/risc_v_reference_guide.pdf},
-	author = {García Carballeira, Félix},
-	urldate = {2025-10-22},
-	date = {2022-10-10},
+  title   = {Guía de referencia de {RISC}-V},
+  url     = {https://creatorsim.github.io/creator/docs/risc_v_reference_guide.pdf},
+  author  = {García Carballeira, Félix},
+  urldate = {2025-10-22},
+  date    = {2022-10-10}
 }
 
 @online{riscv-ecosystem,
-	title = {{RISC}-V Software Ecosystem - Home - {RISC}-V Tech Hub},
-	url = {https://riscv.atlassian.net/wiki/spaces/HOME/pages/16154661/RISC-V+Software+Ecosystem},
-	urldate = {2025-10-31},
+  title   = {{RISC}-V Software Ecosystem - Home - {RISC}-V Tech Hub},
+  url     = {https://riscv.atlassian.net/wiki/spaces/HOME/pages/16154661/RISC-V+Software+Ecosystem},
+  urldate = {2025-10-31}
 }
 
 @software{riscv-toolchain,
-	title = {riscv-collab/riscv-gnu-toolchain},
-	url = {https://github.com/riscv-collab/riscv-gnu-toolchain},
-	abstract = {{GNU} toolchain for {RISC}-V, including {GCC}},
-	publisher = {{RISC}-V Collaboration},
-	urldate = {2025-09-18},
-	date = {2025-09-18},
-	note = {original-date: 2014-09-08T05:22:03Z},
+  title     = {riscv-collab/riscv-gnu-toolchain},
+  url       = {https://github.com/riscv-collab/riscv-gnu-toolchain},
+  abstract  = {{GNU} toolchain for {RISC}-V, including {GCC}},
+  publisher = {{RISC}-V Collaboration},
+  urldate   = {2025-09-18},
+  date      = {2025-09-18},
+  note      = {original-date: 2014-09-08T05:22:03Z}
 }
 
 @software{riscv-isa-sim,
-	title = {riscv-software-src/riscv-isa-sim},
-	url = {https://github.com/riscv-software-src/riscv-isa-sim},
-	abstract = {Spike, a {RISC}-V {ISA} Simulator},
-	publisher = {{RISC}-V Software},
-	urldate = {2025-09-18},
-	date = {2025-09-17},
-	note = {original-date: 2011-08-26T20:00:24Z},
+  title     = {riscv-software-src/riscv-isa-sim},
+  url       = {https://github.com/riscv-software-src/riscv-isa-sim},
+  abstract  = {Spike, a {RISC}-V {ISA} Simulator},
+  publisher = {{RISC}-V Software},
+  urldate   = {2025-09-18},
+  date      = {2025-09-17},
+  note      = {original-date: 2011-08-26T20:00:24Z}
 }
 
 @online{ods,
-	title = {Objetivos de Desarrollo Sostenible {\textbar} Programa De Las Naciones Unidas Para El Desarrollo},
-	url = {https://www.undp.org/es/sustainable-development-goals},
-	titleaddon = {{UNDP}},
-	urldate = {2026-02-01},
-	langid = {spanish},
+  title      = {Objetivos de Desarrollo Sostenible {\textbar} Programa De Las Naciones Unidas Para El Desarrollo},
+  url        = {https://www.undp.org/es/sustainable-development-goals},
+  titleaddon = {{UNDP}},
+  urldate    = {2026-02-01},
+  langid     = {spanish}
 }
 
 @article{stallings_arquitecturas_nodate,
-	title = {Arquitecturas vectoriales, {SIMD} y extensiones multimedia},
-	urldate = {2025-10-11},
-	author = {Stallings, William and El-Rewini, Hesham and Abd-El-Barr, Mostafa},
-	langid = {spanish},
+  title   = {Arquitecturas vectoriales, {SIMD} y extensiones multimedia},
+  urldate = {2025-10-11},
+  author  = {Stallings, William and El-Rewini, Hesham and Abd-El-Barr, Mostafa},
+  langid  = {spanish}
 }
 
 @video{era_ingenieria_arquitectura_2021,
-	title = {Arquitectura de Computadoras I S9 17 Arquitectura vectorial},
-	url = {https://www.youtube.com/watch?v=MChTN6deZ20},
-	editora = {{ERA Ingeniería}},
-	editoratype = {collaborator},
-	urldate = {2026-02-11},
-	date = {2021-09-20},
+  title       = {Arquitectura de Computadoras I S9 17 Arquitectura vectorial},
+  url         = {https://www.youtube.com/watch?v=MChTN6deZ20},
+  editora     = {{ERA Ingeniería}},
+  editoratype = {collaborator},
+  urldate     = {2026-02-11},
+  date        = {2021-09-20}
 }
 
 @online{difference_linking,
-	title = {The Difference Between Static and Dynamic Linking},
-	url = {https://www.linkedin.com/pulse/difference-between-static-dynamic-linking-amr-abdel-fattah},
-	urldate = {2025-09-11},
-	langid = {spanish},
+  title   = {The Difference Between Static and Dynamic Linking},
+  url     = {https://www.linkedin.com/pulse/difference-between-static-dynamic-linking-amr-abdel-fattah},
+  urldate = {2025-09-11},
+  langid  = {spanish}
 }
 
 @online{oasis,
-	title = {Open Ai-Driven Stack para Plataformas HPEC Mejoradas en Sistemas Integrados (OASIS-HARMONIE){\textbar} {accedaCRIS}},
-	url = {https://accedacris.ulpgc.es/cris/project/pj02841/informacionnew.html},
-	urldate = {2026-02-04},
+  title   = {Open Ai-Driven Stack para Plataformas HPEC Mejoradas en Sistemas Integrados (OASIS-HARMONIE){\textbar} {accedaCRIS}},
+  url     = {https://accedacris.ulpgc.es/cris/project/pj02841/informacionnew.html},
+  urldate = {2026-02-04}
+}
+
+@online{stratum_canarias7,
+	title = {La revolución silenciosa que se gesta en un quirófano canario: así quiere Stratum cambiar la cirugía cerebral},
+	url = {https://www.canarias7.es/sociedad/ciencia/revolucion-silenciosa-gesta-quirofano-canario-quiere-stratum-20260705060000-nt.html},
+	shorttitle = {La revolución silenciosa que se gesta en un quirófano canario},
+	abstract = {La {ULPGC} lidera un proyecto europeo dotado de 10 millones de euros para mejorar la precisión en la extirpación de tumores cerebrales},
+	titleaddon = {Canarias7},
+	author = {Rodríguez, Carmen Delia Aranda},
+	urldate = {2026-07-14},
+	date = {2026-07-05},
+	langid = {spanish},
+	note = {Section: sociedad},
 }
 
 @article{avx_introduction,
-	title = {Introduction to Intel® Advanced Vector Extensions},
-	author = {Lomont, Chris},
-	date = {2011},
-	langid = {english},
-	urldate = {2026-03-09},
+  title   = {Introduction to Intel® Advanced Vector Extensions},
+  author  = {Lomont, Chris},
+  date    = {2011},
+  langid  = {english},
+  urldate = {2026-03-09}
 }
 
 @article{sve_arm,
-	title = {The {ARM} Scalable Vector Extension},
-	volume = {37},
-	rights = {https://ieeexplore.ieee.org/Xplorehelp/downloads/license-information/{IEEE}.html},
-	issn = {0272-1732},
-	url = {http://ieeexplore.ieee.org/document/7924233/},
-	doi = {10.1109/MM.2017.35},
-	pages = {26--39},
-	number = {2},
-	journaltitle = {{IEEE} Micro},
-	shortjournal = {{IEEE} Micro},
-	author = {Stephens, Nigel and Biles, Stuart and Boettcher, Matthias and Eapen, Jacob and Eyole, Mbou and Gabrielli, Giacomo and Horsnell, Matt and Magklis, Grigorios and Martinez, Alejandro and Premillieu, Nathanael and Reid, Alastair and Rico, Alejandro and Walker, Paul},
-	urldate = {2026-03-09},
-	date = {2017-03},
-	langid = {english},
+  title        = {The {ARM} Scalable Vector Extension},
+  volume       = {37},
+  rights       = {https://ieeexplore.ieee.org/Xplorehelp/downloads/license-information/{IEEE}.html},
+  issn         = {0272-1732},
+  url          = {http://ieeexplore.ieee.org/document/7924233/},
+  doi          = {10.1109/MM.2017.35},
+  pages        = {26--39},
+  number       = {2},
+  journaltitle = {{IEEE} Micro},
+  shortjournal = {{IEEE} Micro},
+  author       = {Stephens, Nigel and Biles, Stuart and Boettcher, Matthias and Eapen, Jacob and Eyole, Mbou and Gabrielli, Giacomo and Horsnell, Matt and Magklis, Grigorios and Martinez, Alejandro and Premillieu, Nathanael and Reid, Alastair and Rico, Alejandro and Walker, Paul},
+  urldate      = {2026-03-09},
+  date         = {2017-03},
+  langid       = {english}
 }
 
-@INPROCEEDINGS{8324097,
-	author={Amiri, Hossein and Shahbahrami, Asadollah},
-	booktitle={2017 Artificial Intelligence and Signal Processing Conference (AISP)}, 
-	title={High performance implementation of 2D convolution using Intel's advanced vector extensions}, 
-	year={2017},
-	volume={},
-	number={},
-	pages={25-30},
-	keywords={Convolution;Two dimensional displays;Kernel;Registers;Signal processing algorithms;Broadcasting;Multimedia communication;Parallel Programming;2D convolution;Vectorization;SIMDization;AVX2},
-	doi={10.1109/AISP.2017.8324097}
+@inproceedings{8324097,
+  author    = {Amiri, Hossein and Shahbahrami, Asadollah},
+  booktitle = {2017 Artificial Intelligence and Signal Processing Conference (AISP)},
+  title     = {High performance implementation of 2D convolution using Intel's advanced vector extensions},
+  year      = {2017},
+  volume    = {},
+  number    = {},
+  pages     = {25-30},
+  keywords  = {Convolution;Two dimensional displays;Kernel;Registers;Signal processing algorithms;Broadcasting;Multimedia communication;Parallel Programming;2D convolution;Vectorization;SIMDization;AVX2},
+  doi       = {10.1109/AISP.2017.8324097}
 }
 
-@INPROCEEDINGS{11333831,
-  author={Gb, Rakshith and Patel, Ajay Kumar and Lal, Dhanus M and Hajela, Ragesh and Doteguchi, Masahiro and Sharma, Priyanka},
-  booktitle={2025 Supercomputing India (SCI)}, 
-  title={oneDAL Optimization for ARM Scalable Vector Extension: Maximizing Efficiency for High-Performance Data Science}, 
-  year={2025},
-  volume={},
-  number={},
-  pages={1-8},
-  keywords={Support vector machines;Program processors;Computer architecture;Machine learning;Benchmark testing;Vectors;Libraries;Space vector modulation;Kernel;Optimization;High-Performance Computing (HPC);ARM Scalable Vector Extension (SVE);oneAPI Data Analytics Library (oneDAL);Math Kernel Library (MKL);Vector Statistical Library (VSL);OpenRNG;OpenBLAS;Machine Learning (ML);Data Analytics;Performance Optimization;ARM Architecture},
-  doi={10.1109/SCI68648.2025.11333831}}
+@inproceedings{11333831,
+  author    = {Gb, Rakshith and Patel, Ajay Kumar and Lal, Dhanus M and Hajela, Ragesh and Doteguchi, Masahiro and Sharma, Priyanka},
+  booktitle = {2025 Supercomputing India (SCI)},
+  title     = {oneDAL Optimization for ARM Scalable Vector Extension: Maximizing Efficiency for High-Performance Data Science},
+  year      = {2025},
+  volume    = {},
+  number    = {},
+  pages     = {1-8},
+  keywords  = {Support vector machines;Program processors;Computer architecture;Machine learning;Benchmark testing;Vectors;Libraries;Space vector modulation;Kernel;Optimization;High-Performance Computing (HPC);ARM Scalable Vector Extension (SVE);oneAPI Data Analytics Library (oneDAL);Math Kernel Library (MKL);Vector Statistical Library (VSL);OpenRNG;OpenBLAS;Machine Learning (ML);Data Analytics;Performance Optimization;ARM Architecture},
+  doi       = {10.1109/SCI68648.2025.11333831}
+}
 
-@ARTICLE{9852983,
-  author={Edamatsu, Takuya and Takahashi, Daisuke},
-  journal={IEEE Transactions on Emerging Topics in Computing}, 
-  title={Fast Multiple-Precision Integer Division Using Intel AVX-512}, 
-  year={2023},
-  volume={11},
-  number={1},
-  pages={224-236},
-  keywords={Instruction sets;Arithmetic;Registers;Approximation algorithms;Costs;Computer architecture;Time measurement;AVX-512;divide-and-conquer;integer division;multi-precision arithmetic;SIMD},
-  doi={10.1109/TETC.2022.3196147}}
+@article{9852983,
+  author   = {Edamatsu, Takuya and Takahashi, Daisuke},
+  journal  = {IEEE Transactions on Emerging Topics in Computing},
+  title    = {Fast Multiple-Precision Integer Division Using Intel AVX-512},
+  year     = {2023},
+  volume   = {11},
+  number   = {1},
+  pages    = {224-236},
+  keywords = {Instruction sets;Arithmetic;Registers;Approximation algorithms;Costs;Computer architecture;Time measurement;AVX-512;divide-and-conquer;integer division;multi-precision arithmetic;SIMD},
+  doi      = {10.1109/TETC.2022.3196147}
+}
 
 @article{rvv_bsc,
-	title = {Introduction to the {RISC}-V Vector Extension},
-	author = {Ibáñez, Roger Ferrer},
-	urldate = {2026-02-16},
-	date = {2022-09},
-	langid = {english},
+  title   = {Introduction to the {RISC}-V Vector Extension},
+  author  = {Ibáñez, Roger Ferrer},
+  urldate = {2026-02-16},
+  date    = {2022-09},
+  langid  = {english}
 }
 
 @online{arm-ltd,
-  title = {What Is Instruction Set Architecture ({{ISA}})?},
-  author = {{Arm Ltd.}},
-  url = {https://www.arm.com/glossary/isa},
+  title   = {What Is Instruction Set Architecture ({{ISA}})?},
+  author  = {{Arm Ltd.}},
+  url     = {https://www.arm.com/glossary/isa},
   urldate = {2026-01-21}
 }
 
 @online{risc-v-market,
-	title = {{RISC}-V Market Trends And Predictions Till 2030},
-	url = {https://www.electronicsforu.com/technology-trends/risc-v-market-trends-predictions-till-2030},
-	date = {2024-06-07},
-	note = {Section: Exclusive},
-	urldate = {2026-01-02}
+  title   = {Informe de tamaño, participación y crecimiento del mercado de {RISC}-V (2025-2034)},
+  url     = {https://www.gminsights.com/es/industry-analysis/risc-v-market},
+  date    = {2024-06-07},
+  note    = {Section: Exclusive},
+  urldate = {2026-01-02}
 }
 
 @techreport{Asanović:EECS-2014-146,
-    Author= {Asanović, Krste and Patterson, David A.},
-    Title= {Instruction Sets Should Be Free: The Case For RISC-V},
-	date = {2014-08},
-    Url= {http://www2.eecs.berkeley.edu/Pubs/TechRpts/2014/EECS-2014-146.html},
-    Number= {UCB/EECS-2014-146},
+  author = {Asanović, Krste and Patterson, David A.},
+  title  = {Instruction Sets Should Be Free: The Case For RISC-V},
+  date   = {2014-08},
+  url    = {http://www2.eecs.berkeley.edu/Pubs/TechRpts/2014/EECS-2014-146.html},
+  number = {UCB/EECS-2014-146}
 }
 
 @online{riseproject,
-	title = {Rise: {RISC}-V Software Ecosystem – Linux Foundation Project},
-	url = {https://riseproject.dev/},
-	shorttitle = {Rise},
-	urldate = {2026-03-23},
-	langid = {american},
-	file = {Snapshot:/Users/jorge/Zotero/storage/GF5P22JR/riseproject.dev.html:text/html},
+  title      = {Rise: {RISC}-V Software Ecosystem – Linux Foundation Project},
+  url        = {https://riseproject.dev/},
+  shorttitle = {Rise},
+  urldate    = {2026-03-23},
+  langid     = {american},
+  file       = {Snapshot:/Users/jorge/Zotero/storage/GF5P22JR/riseproject.dev.html:text/html}
 }
 
 @online{rv_switzerland,
-	title = {{RISC}-V moves to neutral Switzerland over trade disruption {\textbar} Fierce Sensors},
-	url = {https://www.fiercesensors.com/electronics/risc-v-moves-to-neutral-switzerland-over-trade-disruption},
-	author = {Hamblen, Matt},
-	urldate = {2026-03-23},
-	date = {2019-11-25},
-	langid = {english},
+  title   = {{RISC}-V moves to neutral Switzerland over trade disruption {\textbar} Fierce Sensors},
+  url     = {https://www.fiercesensors.com/electronics/risc-v-moves-to-neutral-switzerland-over-trade-disruption},
+  author  = {Hamblen, Matt},
+  urldate = {2026-03-23},
+  date    = {2019-11-25},
+  langid  = {english}
 }
 
 @article{riscv_annual_report,
-	title = {{RISC}-V Annual Report 2025},
-	url = {https://riscv.org/about/annual-report/},
-	journaltitle = {{RISC}-V International},
-	urldate = {2026-02-23},
-	date = {2026-01-29},
-	langid = {american},
+  title        = {{RISC}-V Annual Report 2025},
+  url          = {https://riscv.org/about/annual-report/},
+  journaltitle = {{RISC}-V International},
+  urldate      = {2026-02-23},
+  date         = {2026-01-29},
+  langid       = {american}
 }
 
 @software{rvm_github,
-	title = {emb-riscv/specs-markdown},
-	url = {https://github.com/emb-riscv/specs-markdown},
-	abstract = {The preliminary '{RISC}-V microcontroller profile' specs; for convenience, use markdown.},
-	publisher = {The Embedded {RISC}-V Project},
-	urldate = {2026-03-24},
-	date = {2025-04-01},
-	note = {original-date: 2018-01-28T13:30:07Z},
+  title     = {emb-riscv/specs-markdown},
+  url       = {https://github.com/emb-riscv/specs-markdown},
+  abstract  = {The preliminary '{RISC}-V microcontroller profile' specs; for convenience, use markdown.},
+  publisher = {The Embedded {RISC}-V Project},
+  urldate   = {2026-03-24},
+  date      = {2025-04-01},
+  note      = {original-date: 2018-01-28T13:30:07Z}
 }
 
 @online{riscv_rva23,
-	title = {{RISC}-V Announces Ratification of the {RVA}23 Profile Standard},
-	url = {https://riscv.org/blog/risc-v-announces-ratification-of-the-rva23-profile-standard/},
-	titleaddon = {{RISC}-V International},
-	author = {Sharma, Anisha},
-	urldate = {2026-03-24},
-	date = {2024-10-21},
+  title      = {{RISC}-V Announces Ratification of the {RVA}23 Profile Standard},
+  url        = {https://riscv.org/blog/risc-v-announces-ratification-of-the-rva23-profile-standard/},
+  titleaddon = {{RISC}-V International},
+  author     = {Sharma, Anisha},
+  urldate    = {2026-03-24},
+  date       = {2024-10-21},
+  langid     = {american}
+}
+
+@online{norma_une,
+  title   = {{UNE} 157001:2014 Criterios generales para la elaboración formal...},
+  url     = {https://www.une.org/encuentra-tu-norma/busca-tu-norma/norma?c=norma-une-157001-2014-n0052985},
+  urldate = {2026-05-30}
+}
+
+@software{neorv32,
+  author    = {stnolting and
+               Unai Martinez-Corral and
+               Andreas and
+               Lukas Pajak and
+               Michael Fischer and
+               Mikael Mortensen and
+               SirBramble and
+               NikLeberg and
+               zipotron and
+               Lars Asplund and
+               Henrik Brix Andersen and
+               Kurtis Dinelle and
+               Vincenzo Marturano and
+               Unai Sainz-Estebanez and
+               T. Meissner and
+               Pepijn de Vos and
+               Matthew Gilpin and
+               Anthony Donlon and
+               Olof Kraigher and
+               Andreas Wenzel and
+               Ahmed Charles and
+               Marco and
+               Rémi Marche and
+               Alvaro G. M. and
+               Hugh Breslin and
+               Gideon and
+               vhdlnerd and
+               14sea and
+               Teuku Zikri Fatahillah},
+  title     = {stnolting/neorv32: v1.13.1},
+  month     = may,
+  year      = 2026,
+  publisher = {Zenodo},
+  version   = {v1.13.1},
+  doi       = {10.5281/zenodo.20174294},
+  url       = {https://doi.org/10.5281/zenodo.20174294}
+}
+
+@article{cva6,
+  author  = {F. {Zaruba} and L. {Benini}},
+  journal = {IEEE Transactions on Very Large Scale Integration (VLSI) Systems},
+  title   = {The Cost of Application-Class Processing: Energy and Performance Analysis of a Linux-Ready 1.7-GHz 64-Bit RISC-V Core in 22-nm FDSOI Technology},
+  year    = {2019},
+  volume  = {27},
+  number  = {11},
+  pages   = {2629-2640},
+  doi     = {10.1109/TVLSI.2019.2926114},
+  issn    = {1557-9999},
+  month   = {11},
+  urldate = {2026-06-01}
+}
+
+@online{pulp,
+  title   = {{PULP} {FAQs}},
+  url     = {https://pulp-platform.org/},
+  urldate = {2026-06-01},
+  file    = {PULP FAQs:/home/jorge/Zotero/storage/68W8PGCK/pulp-platform.org.html:text/html}
+}
+
+@online{openhw,
+  title    = {{OpenHW} Group {\textbar} {OpenHW} Foundation},
+  url      = {https://openhwfoundation.org/},
+  abstract = {{OpenHW} Foundation is an Eclipse Foundation Working Group driven by its members and individual contributors where hardware and software designers collaborate on …},
+  urldate  = {2026-06-01},
+  langid   = {english},
+  file     = {Snapshot:/home/jorge/Zotero/storage/PBDWGGTC/openhwfoundation.org.html:text/html}
+}
+
+@article{ara,
+  title        = {Ara2: Exploring Single- and Multi-Core Vector Processing With an Efficient {RVV} 1.0 Compliant Open-Source Processor},
+  volume       = {73},
+  rights       = {https://ieeexplore.ieee.org/Xplorehelp/downloads/license-information/{IEEE}.html},
+  issn         = {0018-9340, 1557-9956, 2326-3814},
+  url          = {https://ieeexplore.ieee.org/document/10500752/},
+  doi          = {10.1109/TC.2024.3388896},
+  shorttitle   = {Ara2},
+  pages        = {1822--1836},
+  number       = {7},
+  journaltitle = {{IEEE} Transactions on Computers},
+  shortjournal = {{IEEE} Trans. Comput.},
+  author       = {Perotti, Matteo and Cavalcante, Matheus and Andri, Renzo and Cavigelli, Lukas and Benini, Luca},
+  urldate      = {2025-05-07},
+  date         = {2024-07},
+  file         = {Versión enviada:/home/jorge/Zotero/storage/LCITIBG6/Perotti et al. - 2024 - Ara2 Exploring Single- and Multi-Core Vector Processing With an Efficient RVV 1.0 Compliant Open-So.pdf:application/pdf}
+}
+
+@book{qemu-kvm,
+  location   = {Erscheinungsort nicht ermittelbar},
+  edition    = {1st ed},
+  title      = {Mastering {KVM} virtualization: dive in to the cutting edge techniques of Linux {KVM} virtualization, and build the virtualization solutons your datacentre demands},
+  isbn       = {978-1-78439-905-4 978-1-78439-691-6},
+  series     = {Community Experience Distilled},
+  shorttitle = {Mastering {KVM} virtualization},
+  abstract   = {A robust datacenter is essential for any organization - but you don't want to waste resources. With {KVM} you can virtualize your datacenter, transforming a Linux operating system into a powerful hypervisor that allows you to manage multiple {OS} with minimal fuss. This book doesn't just show you how to virtualize with {KVM} - it shows you how to do it well. Written to make you an expert on {KVM}, you'll learn to manage the three essential pillars of scalability, performance and security - as well as some useful integrations with cloud services such as {OpenStack}. From the fundamentals of setting up a standalone {KVM} virtualization platform, and the best tools to harness it effectively, including virt-manager, and kimchi-project, everything you do is built around making {KVM} work for you in the real-world, helping you to interact and customize it as you need it. With further guidance on performance optimization for Microsoft Windows and {RHEL} virtual machines, as well as proven strategies for backup and disaster recovery, you'll can be confident that your virtualized data center is working for your organization - not hampering it. Finally, the book will empower you to unlock the full potential of cloud through {KVM}. Migrating your physical machines to the cloud can be challenging, but once you've mastered {KVM}, it's a little easie},
+  pagetotal  = {468},
+  publisher  = {Packt Publishing},
+  author     = {Chirammal, Humble Devassy and Mukhedkar, Prasad and Vettathu, Anil},
+  date       = {2016},
+  langid     = {english},
+  file       = {Mastering KVM Virtualization-GEEKBOY.IR:/home/jorge/Zotero/storage/YCLGYCZL/Chirammal et al. - 2016 - Mastering KVM virtualization dive in to the cutting edge techniques of Linux KVM virtualization, an.pdf:application/pdf}
+}
+
+@online{nafem,
+	title = {{NAFEMS} Engineering Modelling, Analysis, Simulation Community},
+	url = {https://www.nafems.org/},
+	abstract = {{NAFEMS} is the International Association for the Engineering Modelling, Analysis and Simulation Community},
+	titleaddon = {{NAFEMS}},
+	author = {www.duodesign.co.uk},
+	urldate = {2026-06-24},
+	langid = {english},
+}
+
+@incollection{elamin2023fem,
+	title = {Finite Element Method},
+	rights = {https://www.elsevier.com/tdm/userlicense/1.0/},
+	isbn = {978-0-323-90511-4},
+	url = {https://linkinghub.elsevier.com/retrieve/pii/B9780323905114000058},
+	doi = {10.1016/B978-0-323-90511-4.00005-8},
+	pages = {xix--lx},
+	booktitle = {Numerical Modeling of Nanoparticle Transport in Porous Media},
+	publisher = {Elsevier},
+	author = {El-Amin, Mohamed F.},
+	urldate = {2026-03-12},
+	date = {2023},
+	langid = {english},
+	file = {PDF:/home/jorge/Zotero/storage/BNKM56WK/El-Amin - 2023 - Finite Element Method.pdf:application/pdf},
+}
+
+@video{efficientengineer_fem,
+	title = {Understanding the Finite Element Method},
+	url = {https://www.youtube.com/watch?v=GHjopp47vvQ},
+	editora = {{The Efficient Engineer}},
+	editoratype = {collaborator},
+	urldate = {2026-06-23},
+	date = {2021-04-27},
+}
+
+@online{nafems,
+	title = {{NAFEMS} Engineering Modelling, Analysis, Simulation Community},
+	url = {https://www.nafems.org/},
+	abstract = {{NAFEMS} is the International Association for the Engineering Modelling, Analysis and Simulation Community},
+	titleaddon = {{NAFEMS}},
+	author = {www.duodesign.co.uk},
+	urldate = {2026-06-24},
+	langid = {english},
+}
+
+@article{freefem,
+  AUTHOR = {Hecht, F.},
+  TITLE = {New development in FreeFem++},
+  JOURNAL = {J. Numer. Math.},
+  FJOURNAL = {Journal of Numerical Mathematics},
+  VOLUME = {20}, YEAR = {2012},
+  NUMBER = {3-4}, PAGES = {251--265},
+  ISSN = {1570-2820},
+  MRCLASS = {65Y15},
+  MRNUMBER = {3043640},
+  URL = {https://freefem.org/}
+}
+
+@misc{sparselizard_2017,
+	title = {Sparselizard - the user friendly finite element c++ library},
+	abstract = {This is the documentation for sparselizard - the user friendly finite element c++ library},
+	author = {Halbach, Alexandre},
+	date = {2017-12-23},
+	eprinttype = {hdl},
+	eprint = {https://orbi.uliege.be/handle/2268/216780},
+}
+
+@online{mfem,
+	title = {{MFEM} - Finite Element Discretization Library},
+	url = {https://mfem.org/},
+	urldate = {2026-03-12},
+}
+
+@online{mfem-features,
+	title = {{MFEM} - Features},
+	url = {https://mfem.org/features/},
+	urldate = {2026-03-12},
+}
+
+@online{mfem-examples,
+	title = {{MFEM} - Examples},
+	url = {https://mfem.org/examples},
+	urldate = {2026-03-12},
+}
+
+@misc{cheshire,
+	title = {Cheshire: A Lightweight, Linux-Capable {RISC}-V Host Platform for Domain-Specific Accelerator Plug-In},
+	url = {http://arxiv.org/abs/2305.04760},
+	doi = {10.48550/arXiv.2305.04760},
+	shorttitle = {Cheshire},
+	number = {{arXiv}:2305.04760},
+	publisher = {{arXiv}},
+	author = {Ottaviano, Alessandro and Benz, Thomas and Scheffler, Paul and Benini, Luca},
+	urldate = {2025-04-23},
+	date = {2023-07-06},
+	langid = {english},
+	eprinttype = {arxiv},
+	eprint = {2305.04760 [cs]},
+	keywords = {Computer Science - Hardware Architecture},
+}
+
+@masterthesis{tfg-rene,
+  title        = {Estudio e Implementación de extensiones dedicadas del juego de instrucciones de {RISC}-V},
+  author       = {Paredes, René Rodríguez and Carballo,  {PEDRO} {P.}},
+  year         = 2025,
+  month        = {Julio},
+  address      = {Las Palmas de Gran Canaria},
+  note         = {Disponible online en \url{https://accedacris.ulpgc.es/jspui/handle/10553/144345}},
+  school       = {Universidad de Las Palmas de Gran Canaria},
+  type         = {Tesis de grado}
+}
+
+@online{riscv_toolchain_issue_1860,
+	title = {{QUESTION}: can vector extension deteriorate performance? · Issue \#1860},
+	url = {https://github.com/riscv-collab/riscv-gnu-toolchain/issues/1860},
+	titleaddon = {{GitHub}},
+	urldate = {2026-06-28},
+	langid = {english},
+}
+
+@article{cva6_gem5,
+	title = {Architectural Exploration and Performance Enhancement of the {CVA}6 {RISC}-V Core Using the Gem5 Simulation Framework},
+	volume = {13},
+	rights = {https://creativecommons.org/licenses/by/4.0/legalcode},
+	issn = {2169-3536},
+	url = {https://ieeexplore.ieee.org/document/11050389/},
+	doi = {10.1109/ACCESS.2025.3583201},
+	abstract = {As embedded devices continue to proliferate in applications ranging from {IoT} to edge computing, optimizing {SoC} architectures like {CVA}6 for performance and efficiency has become increasingly critical. This study not only evaluates the {CVA}6 architecture but also introduces a novel, scalable methodology for design space exploration, applicable to a wide range of {SoC} designs. A high-accuracy {CVA}6 model was developed using the gem5 simulator, achieving less than 5\% error in the {RISC}-V microbenchmark suite and {MiBench} suite in both the system simulation (bare metal mode) and the full system ({FS}) modes. Through this model, we systematically analyzed {CVA}6’s architectural choices and their impact on performance and resource utilization. To further enhance the architecture, we integrated machine learning algorithms to optimize performance and resource efficiency. This approach resulted in two distinct optimized models: a resource-efficient variant that reduced resource consumption by 12\% with only a 0.2\% decrease in {RMS} micro-benchmark {IPC}, and a performance-optimized model that improved performance by 29.5\% while increasing resource usage by just 4.20\%. Our findings not only provide a deeper understanding of {CVA}6’s performance characteristics but also demonstrate the effectiveness of machine learning in architectural optimization. This paper details the evaluation methodology, experimental results, and key insights, offering a framework that can be generalized to other {SoC} designs. This work connects architectural analysis with machine learning-based optimization, offering useful insights for future research and development of embedded systems. This work could impact the design of next-generation {SoCs}, paving the way for smarter, faster, and more efficient solutions for cutting-edge applications.},
+	pages = {111249--111259},
+	journaltitle = {{IEEE} Access},
+	shortjournal = {{IEEE} Access},
+	author = {Shahid, Umer and Tahir, Muhammad and Zafar, Bilal and Ahmad, Ayesha and Wasim, Shanzay and Saeed, Bisal},
+	urldate = {2026-05-21},
+	date = {2025},
+	langid = {english},
+	file = {PDF:/home/jorge/Zotero/storage/E23WK8CC/Shahid et al. - 2025 - Architectural Exploration and Performance Enhancement of the CVA6 RISC-V Core Using the Gem5 Simulat.pdf:application/pdf},
+}
+
+@unpublished{glass_recent_2023,
+	title = {Recent Advances in U-Boot},
+	url = {https://static.sched.com/hosted_files/eoss2023/b3/Recent%20Advances%20in%20U-Boot.pdf},
+	note = {Embedded Open Source Summit},
+	author = {Glass, Simon},
+	urldate = {2026-05-29},
+	date = {2023-06-29},
+	langid = {english},
+	file = {PDF:/home/jorge/Zotero/storage/T53GP4YM/Glass - 2023 - Recent Advances in U-Boot.pdf:application/pdf},
+}
+
+@unpublished{thakkar_introduction_2023,
+	title = {Introduction to the Speakers},
+	url = {https://static.sched.com/hosted_files/osseu2023/5c/Early_Splash_Screen_using_Uboot_OSS2023_21sept.pdf},
+	note = {Open Source Summit Europe},
+	author = {Thakkar, Devarsh},
+	urldate = {2026-01-06},
+	date = {2023-09-21},
+	langid = {english},
+	file = {PDF:/home/jorge/Zotero/storage/RGURM2N7/Thakkar - Introduction to the Speakers.pdf:application/pdf},
+}
+
+@online{nuclei,
+	title = {Nuclei-Best {RISC}-V Processor {IP}},
+	url = {https://nucleisys.com/},
+	urldate = {2026-07-06},
+}
+
+@online{spacemit,
+	title = {{SpacemiT}},
+	url = {https://www.spacemit.com/},
+	urldate = {2026-07-06},
+}
+
+@online{aufranc_cnxsoft_three_2025,
+	title = {Three high-performance {RISC}-V processors to watch in H2 2025: {UltraRISC} {UR}-{DP}1000, Zhihe A210, and {SpacemIT} K3 - {CNX} Software},
+	url = {https://www.cnx-software.com/2025/07/22/three-high-performance-risc-v-processors-to-watch-in-h2-2025-ultrarisc-ur-dp1000-zizhe-a210-and-spacemit-k3/},
+	shorttitle = {Three high-performance {RISC}-V processors to watch in H2 2025},
+	abstract = {Some high-performance {RISC}-V processors are in the pipeline for the rest of the year 2025, namely {UltraRISC} {UR}-{DP}1000, Zhihe A210, and {SpacemIT} K3. We},
+	titleaddon = {{CNX} Software - Embedded Systems News},
+	author = {Aufranc ({CNXSoft}), Jean-Luc},
+	urldate = {2026-07-06},
+	date = {2025-07-22},
 	langid = {american},
 }
+
+@online{phoronix_spacemit_k3_rvv,
+	title = {{RISC}-V {RVV} Vector Performance Benchmarks With The {SpacemiT} K3 {SoC}},
+	url = {https://www.phoronix.com/review/risc-v-rvv-vector-benchmarks},
+	abstract = {Since May we have been benchmarking the {SpacemiT} K3 {RISC}-V {SoC} as one of the first to market {RISC}-V chips supporting the {RVA}23 profile.},
+	urldate = {2026-07-06},
+	langid = {english},
+}
+
+@misc{vizcaino_rave_2025,
+	title = {Designing a Qemu Plugin to Profile Multicore Long Vector Risc-V Architectures: Rave},
+	url = {https://www.ssrn.com/abstract=5147912},
+	doi = {10.2139/ssrn.5147912},
+	shorttitle = {Designing a Qemu Plugin to Profile Multicore Long Vector Risc-V Architectures},
+	abstract = {Simulators are crucial during the development of a chip, like the {RISC}-V accelerator designed in the European Processor Initiative project. In this paper, we showcase the limitations of the current emulation solutions in the project and propose using {QEMU} with {RAVE}, a plugin we implement and describe in this document. This methodology can rapidly emulate and analyze applications running on the v1.0 and v0.7.1 {RISC}-V V-extension. Our plugin reports the vector and scalar instructions alongside useful information such as the vector-length being used, the single-element-width, and the register usage, among other vectorization metrics. We provide an {API} used from the emulated Application to control the {RAVE} plugin and the capability to generate vectorization traces that can be analyzed using Paraver. Additionally, we demonstrate the eﬃciency of our solution against other emulators such as Whipser, {ETISS}, Spike, or {FPGA} simulation. Finally, we describe the challenges and solutions for synchronizing and emulating multi-threaded and multi-process binaries, and evaluate the performance of {RAVE} running on multiple processors.},
+	publisher = {{SSRN}},
+	author = {Vizcaino, Pablo and Mantovani, Filippo and Labarta, Jesus and Ibanez, Roger  Ferrer},
+	urldate = {2026-07-09},
+	date = {2025},
+	langid = {english},
+	file = {PDF:/home/jorge/Zotero/storage/H2T2RU88/Vizcaino et al. - 2025 - Designing a Qemu Plugin to Profile Multicore Long Vector Risc-V Architectures Rave.pdf:application/pdf},
+}
+
+@unpublished{vizcaino_rave_session,
+	title = {{RAVE}: {RISC}-V Analyzer of Vector Executions;  a {QEMU} tracing plugin},
+	author = {Vizcaino, Pablo},
+	urldate = {2026-08-07},
+	date = {2024-11-10},
+	file = {RAVE_RISC-V_Technical_Session.pdf:/home/jorge/Zotero/storage/4Y6ZBMVV/RAVE_RISC-V_Technical_Session.pdf:application/pdf},
+}
+
+@online{rave_gitlab,
+	title = {Pablo Vizcaino / {RAVE} · {GitLab}},
+	url = {https://repo.hca.bsc.es/gitlab/pvizcaino/rave},
+	abstract = {{GitLab} Enterprise Edition},
+	titleaddon = {{GitLab}},
+	urldate = {2026-07-09},
+	date = {2026-06-30},
+	langid = {english},
+}
+
+@article{mauser_runsoc_2026,
+	title = {{RunSoC}: A design-space exploration framework for scheduling and allocation of automotive software tasks to semiconductor design partitions in system-on-chips},
+	volume = {237},
+	issn = {01641212},
+	url = {https://linkinghub.elsevier.com/retrieve/pii/S0164121226000646},
+	doi = {10.1016/j.jss.2026.112830},
+	shorttitle = {{RunSoC}},
+	pages = {112830},
+	journaltitle = {Journal of Systems and Software},
+	shortjournal = {Journal of Systems and Software},
+	author = {Mauser, Lucas and Zhang, Xinyu and Krüger, Daniel and Wäschle, Moritz and Wagner, Stefan},
+	urldate = {2026-07-10},
+	date = {2026-07},
+	langid = {english},
+	file = {PDF:/home/jorge/Zotero/storage/PX4EYSAM/Mauser et al. - 2026 - RunSoC A design-space exploration framework for scheduling and allocation of automotive software ta.pdf:application/pdf},
+}
+
+@online{riscv_mode_figure,
+	title = {Project 5},
+	url = {https://www.cs.mu.edu/~brylow/cosc3250/Spring2023/Projects/Project5.html},
+	urldate = {2026-07-13},
+}
+
+@article{ANDERSON202142,
+  title = {MFEM: A modular finite element methods library},
+  journal = {Computers and Mathematics with Applications},
+  volume = {81},
+  pages = {42-74},
+  year = {2021},
+  note = {Development and Application of Open-source Software for Problems with Numerical PDEs},
+  issn = {0898-1221},
+  doi = {https://doi.org/10.1016/j.camwa.2020.06.009},
+  url = {https://www.sciencedirect.com/science/article/pii/S0898122120302583},
+  author = {Robert Anderson and Julian Andrej and Andrew Barker and Jamie Bramwell and Jean-Sylvain Camier and Jakub Cerveny and Veselin Dobrev and Yohann Dudouit and Aaron Fisher and Tzanio Kolev and Will Pazner and Mark Stowell and Vladimir Tomov and Ido Akkerman and Johann Dahm and David Medina and Stefano Zampini},
+}
+
+@online{mclellan_state_2022,
+	title = {The State of the {RISC}-V Union, part {II} - Breakfast Bytes - Cadence Blogs - Cadence Community},
+	url = {https://community.cadence.com/cadence_blogs_8/b/breakfast-bytes/posts/the-state-of-the-risc-v-union-part-ii},
+	abstract = {This is part 2 of my post on {DAC} and {RISC}-V from December. The first post is here . This post will cover Krste's presentation and then Calista back at the end to wrap up the conference and talk about the future. Krste Krste started on a similar ...},
+	author = {{McLellan}, Paul},
+	urldate = {2026-07-14},
+	date = {2022-01-12},
+	langid = {english},
+}
+
+@inproceedings{10.1145/3472456.3472461,
+author = {L\'{o}pez-Parad\'{\i}s, Guillem and Armejach, Adri\`{a} and Moret\'{o}, Miquel},
+title = {gem5 + rtl: A Framework to Enable RTL Models Inside a Full-System Simulator},
+year = {2021},
+isbn = {9781450390682},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/3472456.3472461},
+doi = {10.1145/3472456.3472461},
+abstract = {In recent years there has been a surge of interest in designing custom accelerators for power-efficient high-performance computing. However, available tools to simulate low-level RTL designs often neglect the target system in which the design will operate. This hinders proper testing and debugging of functionalities, and does not allow co-designing the accelerator to obtain a balanced and efficient architecture. In this paper, we introduce gem5 + rtl, a flexible framework that enables simulation of RTL models inside a full-system software simulator. We present the framework’s functionality that allows easy integration of RTL models on a simulated system-on-chip (SoC) that is able to boot Linux and run complex multi-threaded and multi-programmed workloads. We demonstrate the framework with two relevant use cases that integrate a multi-core SoC with a Performance Monitoring Unit (PMU) and the NVIDIA Deep Learning Accelerator (NVDLA), showcasing how the framework enables testing RTL model features and how it can enable co-design taking into account the entire SoC.},
+booktitle = {Proceedings of the 50th International Conference on Parallel Processing},
+articleno = {29},
+numpages = {11},
+keywords = {gem5, Verilator, System-On-Chip (SoC), Simulation, RTL, Heterogeneous computing, GHDL, Accelerators},
+location = {Lemont, IL, USA},
+series = {ICPP '21}
+}
+@INPROCEEDINGS{11240659,
+  author={Zoni, Davide and Galimberti, Andrea and Guarisco, Adriano},
+  booktitle={2025 IEEE/ACM International Conference On Computer Aided Design (ICCAD)}, 
+  title={Rhea: a Framework for Fast Design and Validation of RTL Cache-Coherent Memory Subsystems}, 
+  year={2025},
+  volume={},
+  number={},
+  pages={1-9},
+  abstract={Designing and validating efficient cache-coherent memory subsystems is a critical yet complex task in the development of modern multi-core system-on-chip architectures. Rhea is a unified framework that streamlines the design and system-level validation of RTL cache-coherent memory subsystems. On the design side, Rhea generates synthesizable, highly configurable RTL supporting various architectural parameters. On the validation side, Rhea integrates Verilator’s cycle-accurate RTL simulation with gem5’s full-system simulation, allowing realistic workloads and operating systems to run alongside the actual RTL under test. We apply Rhea to design MSI-based RTL memory subsystems with one and two levels of private caches and scaling up to sixteen cores. Their evaluation with 22 applications from state-of-the-art benchmark suites shows intermediate performance relative to gem5 Ruby’s MI and MOESI models. The hybrid gem5-Verilator co-simulation flow incurs a moderate simulation overhead, up to 2.7 times compared to gem5 MI, but achieves higher fidelity by simulating real RTL hardware. This overhead decreases with scale, down to 1.6 times in sixteen-core scenarios. These results demonstrate Rhea’s effectiveness and scalability in enabling fast development of RTL cache-coherent memory subsystem designs.},
+  keywords={Protocols;Design automation;Scalability;Operating systems;Memory management;Coherence;Benchmark testing;Hardware;System-on-chip;cache coherence;full-system simulation;RTL simulation;cache-coherent memory subsystem;RTL design},
+  doi={10.1109/ICCAD66269.2025.11240659},
+  ISSN={1558-2434},
+  month={Oct},}

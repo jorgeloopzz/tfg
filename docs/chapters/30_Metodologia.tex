@@ -1,0 +1,159 @@
+\chapter{Materiales y métodos} \label{chap:materiales_metodos}
+En este capítulo se presentan el problema a resolver, la metodología a utilizar y los distintos tipos de recursos necesarios para abordar la solución adoptada. En los capítulos siguientes se aborda la solución en detalle, teniendo en cuenta las limitaciones encontradas en cada caso y la solución adoptada.
+
+\section{Planteamiento del problema}
+Tal como se ha indicado anteriormente, la deformación que se produce en el cuerpo humano cuando se le somete a condiciones traumáticas, afecta a los resultados de las operaciones de cirugía, especialmente en el caso de las operaciones del cerebro de la persona. Al retirar parte del cráneo se genera un cambio de presiones que modifica la forma del cerebro que se va a operar. Por tanto, predecir la deformación bajo condiciones controladas supone una información valuable para el neurocirujano. En el IUMA se están desarrollando diversos proyectos en esta línea que están generando resultado prometedores en cuanto a la precisión de los resultados estimados~\cite{oasis,stratum_canarias7}.
+
+Una parte fundamental de la propuesta consiste en seleccionar algoritmos representativos que permitan evaluar el comportamiento de la plataforma sobre una carga de trabajo realista. En el contexto del proyecto OASIS-HARMONIE \cite{oasis}, en donde se busca la implementación de algoritmos de elementos finitos para aplicaciones biomédicas, se ha llevado a cabo la búsqueda de librerías \textit{open source} que apliquen esta metodología. En la literatura es posible encontrar que la mayor parte de las soluciones estudiadas utilizan técnicas basadas en el Método de Elementos Finitos (FEM) para  modelar la deformación de un elemento, propagando dicha deformación mediante técnicas de mallado eficientes. 
+
+Uno de los problemas que se planea es el tiempo de cómputo para el cálculo de las soluciones de las ecuaciones complejas que es preciso resolver para cada nodo de la malla. Normalmente este tipo de problemas requiere de recursos de computación basados en GPU, con un alto consumo energético. El reto que se plantea en este TFG es el estudio de la viabilidad de la implementación de los recursos de base necesarios para compilar y ejecutar este tipo de problemas en arquitecturas RISC-V, que incluyen extensiones vectoriales.
+
+Para ello es preciso disponer de una librería de referencia que dé soporte a las aplicaciones basadas en RISC-V para el cálculo de deformaciones utilizando elementos finitos, siendo portada a RISC-V y evaluando el impacto de ciertas características de las extensiones vectoriales sobre las prestaciones finales. 
+
+Existen distintas herramientas implementadas en C/C++ orientadas al desarrollo de este tipo de aplicaciones. Entre ellas se encuentran \textit{FreeFEM}~\cite{freefem}, enfocada a la resolución numérica de ecuaciones en derivadas parciales mediante una descripción de alto nivel del problema, y \textit{Sparselizard}~\cite{sparselizard_2017}, una librería escrita en C++ orientada a simulaciones multifísicas y adaptativas. Estas herramientas permiten abstraer gran parte de la formulación matemática y facilitan el desarrollo de prototipos, ya que proporcionan mecanismos para definir dominios, mallas, espacios de elementos finitos, formas variacionales y solucionadores numéricos.
+
+Este estudio requiere de plataformas virtuales que permitan experimentar con la arquitectura sin el coste de construir de forma física la plataforma, facilitando la obtención de medidas que guían las decisiones finales. En los capítulos siguientes se muestran distintas alternativas utilizadas para la obtención de métricas de base que dan soporte a dimensionar el sistema de registros de la arquitectura.
+
+\section{Metodología de desarrollo}
+En el presente trabajo se ha adoptado el desarrollo de la arquitectura utilizando herramientas que dan soporte a plataformas virtuales con el objetivo de validar el correcto funcionamiento de la migración de la librería de elementos finitos a la arquitectura RISC-V. Además se plantea la obtención de indicadores significativos del funcionamiento de la arquitectura con soporte a la ejecución de instrucciones vectoriales, con objeto de planificar la ruta hacia la implementación \textit{hardware}.
+
+La metodología planteada se organiza en los siguientes pasos:
+\begin{enumerate}
+\item \textbf{Selección de librerías con soporte a FEM.} El objetivo principal es analizar las distintas opciones de librerías de código abierto que sean candidatas para ser compiladas para RISC-V. El resultado de esta etapa es la selección de la librería candidata.
+\item \textbf{Análisis de la librería FEM seleccionada, compilación y pruebas iniciales.} El objetivo principal es adquirir el conocimiento  de la librería seleccionada, realizar su compilación en la arquitectura del \textit{host} y hacer pruebas iniciales.
+\item \textbf{Compilación cruzada para RISC-V con soporte a la arquitectura vectorial.} Este es un paso importante en el flujo de trabajo, ya que aborda el proceso de compilación cruzada desde el \textit{host} hacia la arquitectura RISC-V con soporte vectorial. Se aplican distintos criterios de optimización al proceso de optimización, dando soporte a la compilación estática o dinámica, para su ejecución utilizando el sistema operativo Linux en la arquitectura destino.
+\item \textbf{Validación para RISC-V en QEMU.} Con objeto de validar la funcionalidad del portado de la librería se hace uso del entorno de emulación y virtualización QEMU sobre el que se arranca el sistema operativo y se ejecuta la aplicación, comparando los resultados obtenidos sobre RISC-V con los obtenidos para la arquitectura x86. La utilización del \textit{plug-in} RAVE permite obtener información adicional sobre la ejecución de instrucciones, vectoriales y no vectoriales de la arquitectura final. 
+\item \textbf{Simulación y medidas de prestaciones sobre plataforma virtual gem5.} gem5 es una plataforma modular para la simulación a nivel de arquitectura del sistema electrónico. En este proyecto ha permitido modelar la arquitectura del sistema bajo diferentes configuraciones vectoriales, obteniendo las latencias de ejecución de la aplicación.
+\item \textbf{Estudio de la ruta hacia la implementación \textit{hardware}.} En el último paso de las metodologías aplicada se ha evaluado la viabilidad de la implementación sobre FPGA del sistema, utilizando soluciones \textit{OpenHardware}.   
+\end{enumerate}
+En la figura se muestra el diagrama del flujo presentado.
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{diagrama_flujo2.jpg}
+    \caption{Diagrama de flujo propuesto}
+    \label{fig:chart}
+\end{figure}
+
+%%%%
+\section{Librerías FEM} \label{tit:FEM}
+Para la selección de la librería FEM se han evaluado distintas alternativas siguiendo algunos criterios establecidos:
+\begin{enumerate}
+    \item Disponibilidad de código abierto en C/C++.
+    \item Capacidad de incluir paralelismo.
+    \item Dependencias reducidas con librerías de terceros.
+    \item Disponibilidad de ejemplos para validar los resultados de ejecución sobre RISC-V.
+\end{enumerate}
+Se han evaluado tres librerías de referencia: FreeFEM~\cite{freefem}, Sparselizard~\cite{sparselizard_2017} y Modular FEM (MFEM)~\cite{mfem}.  
+
+
+\subsection{FreeFEM}
+FreeFEM es una librería y \textit{software} de aplicación de código abierto orientado a la resolución de ecuaciones en derivadas parciales utilizando el \ac{mef}. Utiliza un lenguaje de alto nivel específico para el dominio \ac{dsl}, orientado a la formulación matemática. Su sintaxis es de estilo C++, orientado a funciones y fuertemente tipado. 
+
+El motor de ejecución está escrito en C++, lo que le hace candidato para su portabilidad a RISC-V. Ejemplos e funciones son \texttt{dx()} para indicar la derivada con respecto a $x$, \texttt{int2d} para indicar una derivada en 2D o \texttt{buildmesh()} para la generación de mallas triangulares con un determinado número de elementos. FreeFEM utiliza un lenguaje interpretado que añade una ligera sobrecarga al analizar el código, pero para mallas de tamaño estándar, el tiempo de ensamblado es imperceptible.
+
+La librería soporta simulaciones en 2D o en 3D, refinamiento adaptativo de mallas en función del error de la solución y la conexión con herramientas de tipo \textit{solver} externos. 
+
+El campo de aplicación de FreeFEM es amplio, para distintos problemas de la física y las matemáticas. En la figura \ref{fig:delaunay} se muestra un ejemplo de mallado de Delaunay generado por FreeFEM. 
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\linewidth]{MeshGeneration_Triangulate1.png}
+    \caption{Mallado de Delaunay generado por FreeFEM~\cite{freefem} }
+    \label{fig:delaunay}
+\end{figure}
+
+\subsection{Sparselizard}
+Se trata de otra biblioteca de código abierto y altas prestaciones orientada a la simulación de elementos finitos para distintos problemas físicos y matemáticos. Al igual que FreeFEM, su principal objetivo es resolver ecuaciones en derivadas parciales complejas. Posee diferencias notables en cuanto a su enfoque, ya que está orientado a optimizar la computación al utilizar C++ como lenguaje de programación, frente al caso de FreeFEM que define su propio lenguaje, con un enfoque a la rápida implementación del problema.
+
+Posee un enfoque amplio, tratando diferentes problemas físicos, ya sea en 3D, 2D, y 1D (termo-mecánica, electromagnetismo o acústica). Al igual que para el caso de FreeFEM, dispone de funcionalidades integradas para definir geometrías y generar mallas, con refinamiento adaptativo de malla, mejorando su precisión en aquellos casos en que se requiera una mejora significativa de los resultados.
+
+La utilización directa de C++ permite utilizar las diferentes técnicas avanzadas de programación disponibles, así como las opciones de optimización que permiten los compiladores, generando instrucciones vectoriales para los casos en las que la arquitectura del procesador lo soporte. Su utilización se hace a través de una API de usuario.
+
+Sparselizard utiliza refinamiento \texttt{hp}, eso implica reducir el tamaño de los triángulos para ganar precisión (\texttt{h} -- la malla se ajusta mejora a la geometría) acompañado del cambio del grado del polinomio (\texttt{p} --  modificación de las funciones de forma, cambiando la capacidad de describir deformaciones o tensiones más complejas), teniendo como resultado una reducción del tiempo de simulación. En la figura \ref{fig:laminarflow} se muestra un ejemplo de utilización de Sparselizard para el caso de un flujo laminar en un tubo de 1 mm. En la parte inferior se muestra el mallado realizado.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{laminarflow.png}
+    \caption{Ejemplo de mallado de un flujo laminar realizado en Sparselizard~\cite{sparselizard_2017} }
+    \label{fig:laminarflow}
+\end{figure}
+
+\subsection{MFEM}
+\textit{Modular Finite Element Method} (MFEM) es una biblioteca de \textit{software} libre y de código abierto escrita en C++ para resolver ecuaciones en derivadas parciales utilizando el método de los elementos finitos. A diferencia de FreeFEM o Sparselizard, MFEM se considera como una \textit{toolbox} modular y escalable. Su desarrollo inicial se orientó a su uso en HPC.
+
+Separa estrictamente los problemas de mallado, los espacios de elementos finitos y el álgebra lineal, acercando el problema de elementos finitos a soluciones de álgebra matricial.  
+
+Se trata de una de las librerías líderes en el soporte de elementos finitos de orden arbitrariamente alto (\textit{high-order}), con polinomios complejos sobre mallas curvas. Admite distintos espacios  de discretización: continuos, discontinuos, etc. Esto la hace ideal para resolver problemas complejos de electromagnetismo (ecuaciones de Maxwell), dinámica de fluidos o radioactividad. 
+
+Está diseñada para la computación de alto rendimiento (HPC) y por tanto dispone de aceleración \textit{hardware} desde GPU (CUDA, OpenMP, entre otras). Permite el refinamiento local y adaptativo de la malla con triángulos y tetraedros~\cite{ANDERSON202142}.
+
+MFEM ofrece una escalabilidad elevada que FreeFEM no puede alcanzar tan fácilmente debido a la naturaleza interpretada de su lenguaje. Comparando con Sparselizard, ambas están escritas en C++ y soportan elementos de alto orden ($hp$-adaptatividad). Sin embargo, MFEM está orientada a los ámbitos de investigación, para dar soporte al paralelismo y a la computación científica.
+
+En la figura \ref{fig:mfem-architecture} se muestra la modularidad de la solución MFEM~\cite{ANDERSON202142}. 
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.9\linewidth]{mfems_architecture.jpg}
+    \caption{Arquitectura modular de MFEM~\cite{ANDERSON202142}}
+    \label{fig:mfem-architecture}
+\end{figure}
+
+\subsection{Elección de la librería}
+En función de los criterios establecidos se aportan los datos cualitativos que han llevado a seleccionar MFEM como librería de referencia. Los factores determinantes son los siguientes:
+\begin{itemize}
+\item Sencillez de compilación. A deferencia de las otras librerías, MFEM no ha requerido resolver múltiples dependencias, como en los otros casos.
+\item Disponible en C++, lo que permite su compilación directa utilizando la \textit{toolchain} de RISC-V. 
+\item Modularidad, con énfasis en el soporte vectorial en el módulo \texttt{linalg}.
+\item Escalabilidad, para soporte de aceleradores \textit{hardware}.
+\item Mayor disponibilidad de ejemplos para evaluar su funcionalidad. 
+\end{itemize}
+
+\section{Herramientas}
+La organización \acs{rv} dispone de un listado que agrupa los proyectos más importantes del ecosistema \cite{riscv-ecosystem}, proporcionando una visión general del estado actual del ecosistema \textit{software} para esta arquitectura. A continuación, se muestra dicho listado, con algunas incorporaciones adicionales.
+
+\subsubsection{\textit{Toolchains}}
+Podemos definir como \textit{Toolchains} o cadena de herramientas \acs{rv} como el conjunto de programas interrelacionados cuyo objetivo es transformar el código fuente C o C++ en lenguaje máquina para un determinado procesador con arquitectura \acs{rv}. Como en el caso de \acs{rv} la arquitectura es extensible, es necesario elegir la arquitectura con las extensiones específicas del procesador utilizado, ya sea de 32 o 64 \textit{bits}. Generalmente utiliza herramientas que se ejecutan en un ordenador \textit{host} o anfitrión.
+En los párrafos siguientes se desarrollan los distintos componentes que conforman una \textit{toolchain} estándar de \acs{rv}.
+\begin{itemize}
+    \item \textbf{\textit{\acs{binutils}}}. \acl{binutils} es un conjunto de herramientas para dar soporte a la programación proporcionadas por el proyecto \ac{gnu}. Permiten crear, analizar y manipular código ejecutable y archivos objeto (ensamblador, enlazador, \texttt{objdump}, creador de bibliotecas, soporte para archivos \ac{elf}. etc) para \acs{rv}. Tiene soporte completo \textit{upstream} desde la versión 2.28, lanzada en 2017, implementa las extensiones base \textbf{G} y \textbf{C} para 32 y 64 \textit{bits}.
+    \item \textbf{\textit{\ac{gcc}}}. Compilador con \textit{frontends} para diversos lenguajes de alto nivel y sus bibliotecas estándar. Dispone de soporte completo para las \acp{isa} estándar e integra soporte para \acs{rv} a partir de la versión 7.1 (2017).
+    \item \textbf{\textit{\ac{gnu} gdb}}. Depurador del proyecto \ac{gnu}, con soporte básico para \ac{rv} a partir de la versión 8.3 (2019).
+    \item \textbf{\textit{\ac{glibc}}}. Biblioteca estándar de C utilizada en diversos sistemas Unix para mediar en las llamadas al sistema y funciones comunes de C. La arquitectura \ac{rv} fue añadida en \ac{glibc} en la versión 2.27 (2018), con soporte para las \acsp{abi} ilp32, ilp32d, lp64 y lp64d.
+    \item \textbf{\textit{\ac{llvm}}}. Infraestructura que provee un conjunto de herramientas y bibliotecas para construir compiladores, depuradores y otras herramientas \textit{software}. En la actualidad integra soporte completo para \ac{rv} y de forma experimental desde \ac{llvm} 9.0 (2019).
+\end{itemize}
+
+\subsubsection{Sistemas operativos}
+
+\begin{itemize}
+    \item \textbf{\textit{FreeBSD}}. \ac{os} basado en Unix derivado de \ac{bsd}. A partir de la versión 13.0 (2021), \ac{rv} pasa a \textit{Tier-2}, teniendo así soporte oficial con menor nivel de garantía que las arquitecturas \textit{Tier-1}. Previamente se trataba de un sistema experimental (\textit{Tier-3}).
+    \item \textbf{\textit{Linux}}. Es un \textit{kernel} de \ac{os} tipo Unix con soporte desde 2017 con la versión 4.15, con soporte para 32 y 64 \textit{bits}. Además, varias distribuciones como Debian o OpenSUSE tienen versiones oficiales para \ac{rv}.
+    \item \textbf{\textit{OpenBSD}}. \ac{os} basado en Unix de la familia \ac{bsd} enfocado en la seguridad y simplicidad. Dispone de una versión oficial para \ac{rv} de 64 \textit{bits} desde la versión 7.3.
+\end{itemize}
+
+\subsubsection{Emuladores y simuladores}
+
+\begin{itemize}
+    \item \textbf{\textit{\ac{qemu}}}. Es un emulador y herramienta de virtualización de propósito general que permite ejecutar \textit{software} y sistemas operativos diseñados para una arquitectura diferente de la del \textit{hardware} anfitrión (o \textit{host}). Actuando como emulador, aplica el método de traducción binaria, donde, mediante una capa \textit{software}, las instrucciones de la máquina emulada (\textit{guest}) son traducidas a las equivalentes del \textit{host} (figura \ref{fig:qemu_emulator}). El soporte completo para la arquitectura \acs{rv} fue introducido en la versión 2.12 publicada en 2018~\cite{qemu}.
+    \item \textbf{\textit{Spike}}. Es el simulador oficial de \acs{rv}, que actúa como modelo de referencia (\textit{golden model}) para la arquitectura. Es capaz de reproducir el comportamiento de uno o varios núcleos \acs{rv} a nivel de instrucciones. Puede funcionar en modo \textit{full-system}, simulando un sistema completo con memoria y dispositivos simples, o en modo \textit{proxy}, en el cual las llamadas al sistema operativo son gestionadas por el \textit{host}~\cite{spike}.
+    \item \textbf{\textit{Creator}}. Se trata de un simulador web creado por miembros de la Universidad Carlos III de Madrid que permite programar en el ensamblador de la arquitectura. Proporciona una interfaz en la que se pueden visualizar los valores de los registros en cada momento de la simulación, así como las instrucciones a ejecutar, etiquetas, ciclos de reloj usados, etc, y tiene soporte para la \ac{isa} completa~\cite{creator}.
+    \item \textbf{\textit{Ripes}}. Es un simulador con características similares a \textit{Creator} por su capacidad de modificar el lenguaje máquina de \acs{rv}, añadiendo una interfaz gráfica que permite visualizar la arquitectura del procesador, pudiendo elegir distintas opciones con cierto número de etapas de segmentación o \textit{pipeline}, a la vez que otras estadísticas relacionadas con el rendimiento de la \ac{cpu} como número de ciclos, \ac{cpi}, \ac{ipc}, etc~\cite{Ripes}.
+    \item \textbf{\textit{gem5}}. Es una plataforma modular configurada en Python para la investigación en arquitectura de sistemas electrónicos, que abarca tanto la arquitectura a nivel de sistema como la microarquitectura de procesadores~\cite{gem5}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{qemu-emulator.png}
+    \caption{Arquitectura de \acs{qemu} como emulador. Adaptado de \cite[p.~33]{qemu-kvm}}
+    \label{fig:qemu_emulator}
+\end{figure}
+
+\subsubsection{Otras herramientas}
+
+\begin{itemize}
+    \item \textbf{\textit{\ac{ocd}}}. Herramienta de código abierto para la depuración y programación de microcontroladores y \acp{soc} a bajo nivel mediante interfaces \ac{jtag}, \ac{swd}, etc. Es común su utilización junto a \ac{gdb} y adaptadores de interfaz para las \acp{cpu} empotradas. Soporte de forma oficial la arquitectura e implementa su estándar de depuración.
+    \item \textbf{\textit{Valgrind}}. Conjunto de herramientas de análisis dinámico de programas, que incluye mecanismos para la detección de errores en memoria y multitud de otros errores que pueden surgir durante el desarrollo de programas, en tiempo de ejecución. Integró la compatibilidad con \ac{rv} en 2025.
+    \item \textbf{\textit{U-Boot}}. Es un gestor de arranque (\textit{bootloader}) de código abierto ampliamente utilizado en sistemas embebidos. Su función principal es inicializar el \textit{hardware} de la plataforma y cargar el sistema operativo. Dentro del ecosistema \ac{rv}, su soporte se encuentra en continuo desarrollo, incluyendo compatibilidad con distintas placas de fabricantes como SiFive, Microchip o AndesTech. Además, parte de este soporte se valida mediante pruebas de integración continua empleando \ac{qemu}, lo que permite comprobar de forma automatizada el correcto funcionamiento de U-Boot sobre esta arquitectura \cite{glass_recent_2023, thakkar_introduction_2023}.
+\end{itemize}
+
+\section{Conclusiones}
+En este capítulo se ha definido la metodología seguida para estudiar la ejecución de aplicaciones FEM sobre una arquitectura \acs{rv} con soporte vectorial. Tras comparar distintas librerías, se ha seleccionado MFEM como biblioteca de referencia, por su modularidad y su reducido número de dependencias, entre otras razones. Por último, se han identificado las herramientas necesarias para cubrir las distintas etapas de trabajo; compiladores, simuladores, etc.

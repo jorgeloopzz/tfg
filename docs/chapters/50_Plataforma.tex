@@ -1,0 +1,228 @@
+\chapter{Plataforma} \label{chap:plataforma}
+Tras haber realizado la portabilidad de distintas aplicaciones de elementos finitos sobre la arquitectura \acs{rv} con la extensión vectorial habilitada, en este capítulo se estudia la ruta hacia la implementación \textit{hardware} con objeto de evaluar una plataforma de referencia sobre \ac{fpga} que aporte el soporte necesario para ejecutar estos algoritmos \ac{mef}. 
+
+Se han estudiando distintas opciones presentando a continuación la plataforma de referencia seleccionada. Esta selección se basa en dos criterios básicos: 1) la disponibilidad de las soluciones en código abierto que permite experimentar con el \textit{hardware}, y 2) en la experiencia previa del grupo, lo que acorta la curva de aprendizaje. 
+
+Por tanto se escoge como referencia para la ruta hacia la implementación \textit{hardware } el procesador RISC-V de 64 e\textit{bits} \textbf{CVA6}~\cite{cva6} y el acelerador \textit{hardware} \textbf{Ara}~\cite{ara}. Ambos \textit{cores} están proporcionados por \textit{OpenHardware}~\cite{openhw}. \textbf{CVA6} actúa como núcleo de todo el sistema, y \textbf{Ara} como acelerador que da soporte a la ejecución de las instrucciones vectoriales. Además, ambos diseños se pueden integrar en el \ac{soc} Cheshire. Existen otras alternativas \textit{open source} para procesamiento vectorial con RISC-V, tal como se recoge en~\cite{ara} utilizando como tecnología de implementación los dispositivos FPGA (Vicuna, por ejemplo), aunque no da un soporte completo a la especificación RVV 1.0. Muchas de las implementaciones están orientadas hacia implementación \ac{asic}. En el caso de Ara existen rutas para la implementación \textit{hardware} en FPGA. 
+
+\section{CVA6}
+Este procesador \acs{rv} es altamente configurable y pertenece a la familia \textbf{CORE-V} de \textit{OpenHW Group}~\cite{openhw}. Consta de un \textit{pipeline} de 6 etapas (figura~\ref{fig:cva6}), permitiendo despachar una instrucción por ciclo en orden, aunque es capaz de escribir los datos fuera de orden en cuanto estén listos. Para ello dispone de un \textit{buffer} de reordenación de datos incluida en el \textit{scoreboard} que evita que os datos se corrompan en su escritura. Soporta las extensiones \textbf{IMAC}, y es capaz de ejecutar Linux al disponer de una unidad de gestión de memoria que da soporte a la utilización de memoria virtual, necesaria para que se ejecute el \textit{kernel}. Está diseñado para proporcionar un alto rendimiento mediante \textit{pipelining} optimizado, y además, implementa todos los niveles de privilegio de la arquitectura (M, S, U). Su principal ventaja es que es personalizable ya que admite la integración de \acs{fpu}, \acs{mmu}, unidades de soporte para RVV 1.0 y otros aceleradores \textit{hardware} hechos a medida.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{cva6.png}
+    \caption{Arquitectura del CVA6~\cite{cva6}}
+    \label{fig:cva6}
+\end{figure}
+
+En la figura~\ref{fig:cva6_scope} se muestra el \textit{pipeline} de ejecución de la instrucción y su integración con las unidades de memoria y otros periféricos. 
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{cva6_scope.png}
+    \caption{Etapas de decodificación e integración de CVA6~\cite{cva6}}
+    \label{fig:cva6_scope}
+\end{figure}
+\section{Ara}
+% Otra organización que importante en cuanto al desarrollo y mantenimiento de \textit{hardware} abierto es la plataforma \ac{pulp}~\cite{pulp}, un proyecto empezado por grupos de investigación de las universidades de ETH Zürich y Bolonia con el objetivo de \textit{explorar y desarrollar arquitecturas de computación modernas y eficientes aprovechando la \acs{isa} abierta de \acs{rv} y el diseño de hardware colaborativo y de código abierto}, con especial énfasis en el consumo de energía.
+
+\textit{core} Ara~\cite{ara} ejecuta la extensión vectorial, con una arquitectura bien definida que ayuda a soportarla. Es escalable y eficiente desde el punto de vista energético, planteado para la tecnología 22FDX FD-SOI de GlobalFoundries. Ara está integrado junto con el CVA6, como se puede ver en la figura~\ref{fig:ara}, aprovechándose de todas las ventajas que ofrece este. La arquitectura de Ara incluye los bloques necesarios para dar soporte a la implementación de la extensión RVV 1.0. Podemos destacar los siguientes bloques: 
+
+\begin{enumerate}
+    \item \textbf{\textit{Sequencer}.} Se encarga de gestionar las instrucciones vectoriales activas en Ara, \\asignándolas a sus respectivas unidades de ejecución y reportando el correspondiente estado al microprocesador CVA6.
+    \item \textbf{\textit{\ac{sldu}}.} Es el módulo que gestiona las instrucciones vectoriales complejas que requieran el acceso a operaciones vectoriales como \textit{shuffles} y \textit{slides}.
+    \item \textbf{\textit{\ac{vlsu}}.} Gestiona los accesos a la memoria tanto para la lectura de datos vectoriales como para la escritura de los resultados de cómputo. Además, calcula las direcciones según el tipo de acceso requerido y se comunica con el sistema de memoria mediante la interfaz \ac{axi}.
+    \item \textbf{\textit{Lanes}.} Permite configurar el número de \textit{lanes} (vías de ejecución), donde cada una cuenta con su propio
+    \textit{lane sequencer} encargado de gestionar la ejecución de hasta ocho instrucciones vectoriales simultáneas.
+\end{enumerate}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{ara.png}
+    \caption{Diagrama del Ara~\cite{ara}}
+    \label{fig:ara}
+\end{figure}
+
+Una de las grandes ventajas de Ara es su estrecha integración con el sistema operativo. Dado que acelera exclusivamente operaciones que forman parte de una extensión estandarizada del \ac{isa}, el sistema no requiere controladores específicos; así, cualquier operación que utilice instrucciones vectoriales se ejecuta de forma transparente. En cuanto a su arquitectura, el diseño combina recursos de propósito general (como las cachés L1 y L2 junto con la \ac{fpu}) con recursos específicos del procesador vectorial, entre los que destacan el \ac{vrf} de 64 KB y la \ac{sldu}.
+
+\subsection{Comunicación CVA6 -- Ara}
+
+La comunicación de CVA6 con Ara se realiza a través de la interfaz CV-X-IF (Core-V eXtension Interface). Esta interfaz permite implementar una arquitectura escalar-vectorial desacoplada que permite que Ara procese de forma independiente los datos vectoriales sin afectar a la ejecución del \textit{pipeline} interno del procesador CVA6. La interfaz es capaz de gestionar instrucciones, datos escalares y sincronización de memoria.
+
+Con ello, CVA6 permite conectar el coprocesador sin necesidad de modificar su estructura interna, enviando instrucciones vectoriales al coprocesador Ara. Para ello realiza la transferencia de la instrucción, conjuntamente con los valores de los registros escalares que Ara necesite (como una dirección de memoria base o un operando escalar para una instrucción aritmética). Por tanto, CVA6 controla el flujo de instrucciones, realizando la siguiente secuencia de operaciones sobre las instrucciones: 
+
+\begin{enumerate}
+\item \textbf{Búsqueda y Decodificación (\textit{Fetch \& Decode}) de la instrucción.} CVA6  realiza la búsqueda de la instrucción en memoria de instrucciones y decodifica las instrucciones entrantes.
+\item \textbf{Resolución de especulación en las instrucciones.} Hay dos escenarios posibles. En el caso de que no se encuentren instrucciones vectoriales, CVA6 sigue el proceso especulativo con respecto a los saltos condicionales en procesamiento. Sin embargo, si CVA6 decodifica una instrucción vectorial, no la envía directamente a su procesamiento en la unidad vectorial Ara, sino que espera a resolver el proceso de especulación con respecto a los saltos condicionales que están en el \textit{pipeline}. Ello se debe a que no se ha previsto una unidad de \textit{roll-back} que puede ser costosa en términos de rendimiento de ejecución de instrucciones vectoriales si la CPU predice de forma errónea un salto condicional.
+\item \textbf{Despacho de instrucciones a Ara (\textit{Dispatch}).} Resuelto el proceso de de especulación, se envía la instrucción vectorial a la cola de despacho de Ara que procede a decodificar y secuenciar la instrucción en Ara. 
+\item \textbf{Ejecución desacoplada de la instrucción vectorial.} Las instrucciones vectoriales normalmente consumen muchos ciclos de reloj para completarse. Por ello, CVA6 adopta un modo de ejecución en la que lanza la instrucción vectorial y sigue ejecutando las instrucciones escalares que están en la secuencia de ejecución (\textit{fire-and-forget}). Por su parte Ara, sigue ejecutando las instrucciones aprovechando las unidades funcionales paralelas (\textit{lanes}) disponibles.
+\end{enumerate}
+
+\subsection{Comunicación con memoria}
+La comunicación de la memoria del sistema es un aspecto crítico debido al acceso masivo de matrices de datos que es necesario comunicar hacia/desde la unidad vectorial. Por tanto se evita utilizar la caché de datos de nivel 1 (L1) de tamaño reducido que posee CVA6 (32 \textit{kilobytes}). Ara dispone de su propia unidad de Carga/Almacenamiento Vectorial (VLSU) que incrementa el ancho de banda con memoria ya que tiene acceso directo a la caché de nivel 2 (L2) de la arquitectura. La comunicación se realiza mediante un bus AXI4, acompañado de una serie de filtros que envía solicitudes de invalidación a la caché L1 para garantizar la coherencia de los datos.
+
+Si el sistema dispone de una MMU, Ara puede utilizar direcciones de memoria virtual. Esto se require si se integra el sistema con Linux. Para ello la interfaz CV-X-IF dispone de señales adicionales que permiten compartir la MMU del SoC. En este caso, si Ara precisa acceder a una dirección virtual, la petición se envía a un árbitro disponible en la Unidad de Carga/Almacenamiento de CVA6. Este árbitro alimenta a los \textit{buffers} de Traducción Anticipada (TLB) compartidos de CVA6 y de Ara. Por tanto posibilita el acceso a la memoria física una vez traducida la dirección virtual.
+
+\subsection{\textit{Lanes}}
+Ara utiliza el concepto de \textit{Lane} para implementar las unidades de procesamiento de forma modular. Cada una de estas unidades incluye una \ac{alu} para operaciones vectoriales, una unidad de multiplicación vectorial de punto flotante, un banco de registros vectorial, un secuenciador de instrucciones para el \textit{Lane} y una unidad para la gestión de operandos. El número de \textit{Lanes} es configurable. En cada \textit{lane}, el valor \texttt{VLEN} del banco de registros también es configurable. Indicar que los \textit{lanes} son los que realizan el procesamiento final de las operaciones vectoriales y por tanto condicionan la ruta crítica de la unidad.
+
+
+\section{Cheshire}
+Cheshire es una plataforma \acs{SoC} basada en \acs{rv} de 64 \textit{bits}, diseñada para actuar como sistema anfitrión en arquitecturas heterogéneas con aceleradores específicos de dominio. Su diseño se caracteriza por ser modular y configurable, proporcionando los bloques necesarios para construir un sistema completo capaz de ejecutar \textit{software} real, incluyendo soporte para Linux, memoria, periféricos, mecanismos de interrupción y depuración \cite{cheshire}.
+
+El aspecto más relevante de Cheshire es su capacidad para integrarse con \textbf{Ara}, como se muestra en la figura \ref{fig:cheshire_ara}. La plataforma puede configurarse con un núcleo CVA6 acompañado por el acelerador, incluyendo sus \textit{lanes} de ejecución. De esta forma, CVA6 mantiene el papel de núcleo anfitrión encargado del flujo principal del programa, mientras que Ara proporciona el soporte \textit{hardware} necesario para ejecutar las instrucciones vectoriales generadas durante la compilación de las aplicaciones.
+
+Además, Cheshire proporciona los elementos necesarios para construir un sistema funcional, entre los que se encuentran el \textit{crossbar} \acs{axi}4, la memoria de último nivel, el módulo \acs{DMA}, la memoria de arranque y distintos periféricos como \acs{uart}, \acs{spi}, \acs{i2c}, \acs{gpio}, \acs{jtag} o \acs{vga}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{cheshire_ara_diagram.png}
+    \caption{Diagrama de bloques del \acs{SoC} Cheshire con los núcleos CVA6 y el acelerador vectorial Ara \cite{tfg-rene}}
+    \label{fig:cheshire_ara}
+\end{figure}
+
+\section{Implementación en \acs{fpga}}
+Una vez definida la plataforma basada en Cheshire integrado con Ara, el siguiente paso consiste en realizar distintas pruebas de implementación de un sistema completo a una implementación sobre \acs{fpga}. Esta fase permite comprobar la viabilidad de la arquitectura en un dispositivo físico programable y obtener métricas asociadas a la implementación \textit{hardware}, como la utilización de recursos, la frecuencia alcanzable o las limitaciones impuestas por la plataforma.
+
+Para realizar esta implementación se ha seguido el flujo descrito en~\cite[pp.~112-114]{tfg-rene}, el cual permite generar una versión del sistema preparada para su despliegue sobre la \acs{fpga} \textbf{VCU128}, que es la plataforma soportada por el flujo de implementación empleado para esta configuración de Cheshire con Ara.
+
+El proceso a seguir puede resumirse en los siguientes pasos:
+
+\begin{enumerate}
+    \item Preparar las dependencias necesarias, tanto de \textit{software} como de \textit{hardware}, incluyendo las herramientas de síntesis e implementación.
+    \item Clonar el repositorio de Cheshire, utilizando concretamente la rama \texttt{mp/ara-pulp-v2}, que incluye la integración con Ara.
+    \item Compilar una aplicación de ejemplo intensiva en operaciones matriciales, que pueda ejecutarse posteriormente sobre la plataforma generada.
+    \item Generar la imagen de Linux correspondiente a la placa de prototipado. En este caso se ha elegido la placa \textbf{VCU128} de AMD/Xilinx que utiliza un dispositivo Virtex™ UltraScale+™ VU37P-L2FSVH2892E que dispone de recursos suficientes para una implementación con 2 \textit{lanes}.
+    \item Generar finalmente el \textit{bitstream} mediante Vivado para la placa objetivo.
+\end{enumerate}
+
+A partir de este proceso se han obtenido los resultados de implementación \textit{hardware} que se muestran en la figura \ref{fig:fpga_implementation}, en cuanto a la potencia del circuito, el número de recursos utilizados y el análisis temporal realizados para una frecuencia de implementación de 100 MHz. En esta implementación se ha usado un valor de VLEN de 2,048 \textit{bits}. 
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[c]{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fpga_impl_power.png}
+        \caption{Estimación de potencia de Cheshire}
+    \end{subfigure}
+    \begin{subfigure}[c]{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fpga_impl_resources.png}
+        \caption{Recursos utilizados de la FPGA}
+    \end{subfigure}
+    \begin{subfigure}[c]{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fpga_impl_clk.png}
+        \caption{Análisis temporal para un reloj de 100 MHz}
+    \end{subfigure}
+    \caption{Resultados de implementación del sistema sobre la \acs{fpga} VCU128}
+    \label{fig:fpga_implementation}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\textwidth]{cheshire_layout.png}
+    \caption{\textit{Layout} de Cheshire indicando sus bloques principales}
+    \label{fig:cheshire_layout}
+\end{figure}
+
+Durante esta fase de análisis de viabilidad también se han realizado el proceso de implementación sobre la placa Genesys2 que incorpora el dispositivo Kintex XC7K325T-2FFG900C de la serie 7 de AMD/Xilinx. Si bien esta placa es capaz de implementar el procesador CVA6, no tiene los recursos necesarios para acoger todos los bloques que requiere la plataforma Cheshire, con un deficit del 33\% de LUTS. En la plataforma Cheshire, es importante destacar el consumo de recursos del controlador DRAM necesario para acceder a la memoria externa de la placa (el 28\% de LUTS, el 38\% de Registros, el 20\% de BRAM para el caso de la placa VC128).
+
+Para la implementación realizada en la placa VCU128, el acelerador Ara, configurado para 2 \textit{lanes}, consume el 41.6\% de las LUTS, el 22.3\% de los registros, el 24.2\% de los bloques de memoria BRAM y una parte importante de los bloques DSP (77.1\%). En la tabla~\ref{tab:recursos_bloques_cheshire} se muestran detalles adicionales de la distribución de uso de recursos entre el Procesador CVA6, el acelerador Ara y el resto de la lógica de la plataforma. En la tabla~\ref{tab:recursos_detallados_ara} se muestra la distribución de recursos utilizados por las unidades funcionales de Ara, que como era de esperar, la mayor utilización recae en los Lanes de computación. Por tanto el diseñador debe llegar a soluciones de compromiso entre el incremento de unidades de computación y y la utilización de otros parámetros configurables de la arquitectura. Esto hace de especial interés la utilización de distintas herramientas de análisis a nivel de arquitectura utilizadas en este TFG.
+
+La figura~\ref{fig:metricas_recursos_cheshire} muestra los detalles de consumo de recursos de la plataforma y la figura~\ref{fig:metricas_recursos_ara} se centra en los valores específicos del acelerador Ara. En la figura~\ref{fig:cheshire_layout} se muestra la disposición de los bloques principales en el dispositivo \ac{fpga}.
+
+\begin{table}[h]
+    \centering
+    \caption{Distribución de recursos entre los bloques principales de la plataforma}
+    \begin{tabular}{|l|r|r|r|r|}
+        \hline
+        \rowcolor{Grey01!80}  
+        & \multicolumn{1}{|c|}{\textbf{LUTS}} & \multicolumn{1}{|c|}{\textbf{Registros}}   & 
+        \multicolumn{1}{|c|}{\textbf{BRAM}} & \multicolumn{1}{|c|}{\textbf{DSP}} \\ \hline
+        \textbf{Ara}                   & 135,341 (41.6\%) &  39,110 (22.3\%) & 32 (24.2\%) & 101 (77.1\%)  \\ \hline
+        \textbf{CVA6}                  &  47,089 (14.5\%) &  23,718 (13.5\%) & 60 (45.5\%) &  27 (20.6\%)  \\ \hline
+        \textbf{Otros bloques del SoC} & 142,521 (43.9\%) & 112,945 (64.3\%) & 40 (30.3\%) &   3  (2.3\%)  \\ \hline 
+        \textbf{Totales}               & 324,951 (100.0\%) & 175,773 (100.0\%)	&	132 (100.0\%) &	131 (100.0\%) \\\hline	
+    \end{tabular}
+    \label{tab:recursos_bloques_cheshire}
+\end{table}
+
+\begin{table}[h]
+    \centering
+    \caption{Distribución de recursos entre los bloques de Ara}
+    \begin{tabular}{|l|r|r|r|r|}
+        \hline
+        \rowcolor{Grey01!80}  
+        & \multicolumn{1}{|c|}{\textbf{LUTS}} & \multicolumn{1}{|c|}{\textbf{Registros}}   & 
+        \multicolumn{1}{|c|}{\textbf{BRAM}} & \multicolumn{1}{|c|}{\textbf{DSP}} \\ \hline
+        Lanes (x2)     & 107,718 (79.6\%) & 28,327 (72.4\%) & 32 & 98 \\ \hline
+        Ara dispatcher & 1,483   (1.1\%)  & 599   (1.5\%)  & --  & --  \\ \hline
+        Mask unit      & 9,458   (7.0\%)  & 1,461  (3.7\%)  & --  & --  \\ \hline
+        Ara sequencer  & 1,849   (1.4\%)  & 658   (1.7\%)  & --  & --  \\ \hline
+        SLDU           & 4,098   (3.0\%)  & 1,109  (2.8\%)  & --  & --  \\ \hline
+        VLSU           & 8,108   (6.0\%)  & 2,354  (6.0\%)  & --  & 3  \\ \hline
+        Bloques comunicación &	2627 (1.9\%) & 4602 (11.8\%) & -- & -- \\ \hline		
+    \end{tabular}
+    \label{tab:recursos_detallados_ara}
+\end{table}
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.99\textwidth}
+     \centering 
+     % FILA 1: LUTs y Registros
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{cheshire_res_luts.png}
+        %\caption{}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{cheshire_res_regs.png}
+        %\caption{}
+    \end{subfigure}
+     % Espacio vertical entre la primera y segunda fila
+    \vspace{0.5cm}
+    % FILA 2: BRAM y DSP
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{cheshire_res_bram.png}
+        %\caption{}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{cheshire_res_dsp.png}
+        %\caption{}
+    \end{subfigure}
+    \caption{Recursos utilizados en la implementación de la plataforma}
+    \label{fig:metricas_recursos_cheshire}
+\end{subfigure}
+%\end{figure}
+\vspace{0.5cm}
+%\begin{figure}[h]
+\begin{subfigure}[b]{0.99\textwidth}
+    \centering
+    % FILA 1: ARA LUTS + Registers
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ara_res_luts.png}
+        %\caption{}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ara_res_regs.png}
+        %\caption{}
+    \end{subfigure}
+    \caption{Recursos utilizados en la implementación del acelerador Ara}
+    \label{fig:metricas_recursos_ara}
+\end{subfigure}
+\caption{Recursos utilizados en la implementación del SoC Cheshire}
+\label{fig:metricas_recursos}
+\end{figure}
+
+\section{Conclusiones}
+
+En este capítulo se ha evaluado la plataforma Cheshire para la implementación de la plataforma \textit{hardware} necesaria para dar soporte sobre dispositivos FPGA de un sistema con soporte para el procesamiento vectorial. Se ha estudiado el procesador CVA6, el acelerador Ara y su integración en la plataforma Cheshire. A partir de los repositorios de referencia se ha procedido a la implementación, obteniendo distintas conclusiones en cuanto a la necesidad de disponer de dispositivos con los recursos suficientes para la integración de un sistema base. Los resultados presentados utilizan unicamente dos \textit{lanes} para el procesamiento vectorial. Sin embargo, en sistemas sometidos a cargas computacionales altas se requiere incrementar el paralelismo de computación añadiendo nuevas unidades de computación a la unidad vectorial. Estas decisiones se implementarán en el prototipo en desarrollo.

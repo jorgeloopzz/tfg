@@ -1,7 +1,9 @@
 .DS_Store
 docs/_minted/
-docs/index.*
+docs/00_index.*
 docs/*.fls
-!docs/index.tex
+!docs/00_index.tex
 docs/chapters/*.aux
 docs/.DS_Store
+.vscode/
+*xlsx

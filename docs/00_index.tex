@@ -1,0 +1,227 @@
+\documentclass[12pt]{report}
+
+% ------------------------------------
+%
+%           EXTERNAL SOURCES
+%
+% ------------------------------------
+% Extra packages for additional features
+\input{lib/packages.tex}
+% Acronyms
+\input{lib/acronyms.tex}
+
+\begin{document}
+
+    % Command to insert blank page
+    \newcommand{\bp}{\thispagestyle{empty} \, \newpage}
+
+    % Header height
+    \setlength{\headheight}{28pt}
+
+    % ------------------------------------
+    %
+    %                 COVER 
+    %
+    % ------------------------------------
+    \include{chapters/01_cover.tex}
+
+    % ------------------------------------
+    %
+    %          ACKNOWLEDGEMENTS 
+    %
+    % ------------------------------------
+    \include{chapters/02_acknowledgements.tex}
+
+    % Set Roman numbers for first pages
+    \pagenumbering{Roman}
+
+    % Set my own style for the document
+    \pagestyle{plain}
+
+    % ------------------------------------
+    %
+    %         ADD TABLE OF CONTENTS 
+    %
+    % ------------------------------------
+    \tableofcontents
+    \newpage
+
+    % ------------------------------------
+    %
+    %         ADD LIST OF FIGURES 
+    %
+    % ------------------------------------
+    \listoffigures
+    \newpage
+
+    % ------------------------------------
+    %
+    %         ADD LIST OF TABLES 
+    %
+    % ------------------------------------
+    % Change title
+    \renewcommand\listtablename{Índice de tablas} 
+    \listoftables
+    \newpage
+
+    % ------------------------------------
+    %
+    %         ADD LIST OF LISTINGS 
+    %
+    % ------------------------------------
+    % Add list of listings to the table of contents
+    \addcontentsline{toc}{chapter}{Índice de códigos fuente}
+    % Change title
+    \renewcommand\listoflistingscaption{Índice de códigos fuente}
+    \listoflistings
+    \newpage
+
+    % ------------------------------------
+    %
+    %         ADD LIST OF ACRONYMS 
+    %
+    % ------------------------------------
+    % Add list of acronyms to the table of contents
+    \addcontentsline{toc}{chapter}{Índice de acrónimos}
+    \printacronyms[
+        name = Índice de acrónimos,
+        exclude=hide,
+        % Recommended template to
+        % avoid page overflow
+        template = longtable
+    ]
+    \newpage
+
+    % ---------------------------------------------
+    \bp % Insert a blank page
+    % ---------------------------------------------
+
+    % ------------------------------------
+    %
+    %         ABSTRACT
+    %
+    % ------------------------------------
+    \include{chapters/03_abstract}
+    \newpage
+
+    %---------------------------------------------
+    \bp % Insert a blank page
+    %---------------------------------------------
+
+    % Set my own style for the document
+    \pagestyle{myStyle}
+
+    % Set arabic numbers for the rest of the document
+    \pagenumbering{arabic}
+
+    % ------------------------------------
+    %
+    %             INTRODUCTION
+    %
+    % ------------------------------------
+    \setlength{\parskip}{8pt}
+    \include{chapters/10_introduccion}
+    \newpage
+
+    % ------------------------------------
+    %
+    %         RISC-V ARCHITECTURE
+    %
+    % ------------------------------------
+    \include{chapters/20_Arquitectura_RISCV}
+    \newpage
+
+    % ------------------------------------
+    %
+    %         Methodology
+    %
+    % ------------------------------------
+    \include{chapters/30_Metodologia}
+    \newpage
+
+
+    % ------------------------------------
+    %
+    %        MIGRACION RISC-V RVV
+    %
+    % ------------------------------------
+    \include{chapters/40_Migracion}
+    \newpage
+
+    %---------------------------------------------
+    \bp % Insert a blank page
+    %---------------------------------------------
+
+    % ------------------------------------
+    %
+    %        SIMULACION GEM5
+    %
+    % ------------------------------------
+    \include{chapters/41-Simulacion-gem5}
+    \newpage
+
+    %---------------------------------------------
+    \bp % Insert a blank page
+    %---------------------------------------------
+
+    % ------------------------------------
+    %
+    %         PLATFORM
+    %
+    % ------------------------------------
+    \include{chapters/50_Plataforma}
+    \newpage
+
+    \bp % Insert a blank page
+
+    % ------------------------------------
+    %
+    %         CONCLUSION AND FUTURE WORK
+    %
+    % ------------------------------------
+    \include{chapters/60_Conclusiones}
+    \newpage
+
+    \bp % Insert a blank page
+
+    % ------------------------------------
+    %
+    %            BIBLIOGRAPHY
+    %
+    % ------------------------------------
+    \printbibliography[segment=\therefsegment, heading=bibintoc, title=Bibliografía]
+
+    % Set my own style for the document
+    \pagestyle{plain}
+    % ------------------------------------
+    %
+    %     APPENDIX
+    %
+    % ------------------------------------
+    \include{chapters/70_appendix}
+
+    % ------------------------------------
+    %
+    %     SUSTAINABLE DEVELOPMENT GOALS
+    %
+    % ------------------------------------
+    \include{chapters/71_ods}
+    \bp % Insert a blank page
+    %--------------------------------------------
+    % ------------------------------------
+    %
+    %             CONDITIONS
+    %
+    % ------------------------------------
+    \include{chapters/80_pliego-condiciones}
+    %---------------------------------------------
+    \bp % Insert a blank page
+    %---------------------------------------------
+    % ------------------------------------
+    %
+    %               BUDGET
+    %
+    % ------------------------------------
+    \include{chapters/90_presupuesto}
+    %---------------------------------------------
+\end{document}

@@ -1,0 +1,1393 @@
+\chapter{Arquitectura \acs{rv}} \label{chap:rv}
+En el capítulo anterior se presentó el contexto general de desarrollo de este \ac{tfg}, introduciendo la arquitectura \ac{rv}, y el contexto de aplicaciones en la que se pretende utilizar. PAra ello, en este capítulo se realiza una presentación técnica más detallada de la arquitectura y de sus fundamentos operativos, con el objetivo de establecer la base teórica necesaria para el desarrollo del \ac{tfg}. No se pretende replicar el contenido de las especificaciones de \acs{rv}, sino, por el contrario, permitir que el lector acceda a la información mínima necesaria para entender los conceptos presentados.
+
+Se comienza analizando los distintos formatos de instrucciones, el uso de los registros de propósito general y los de control de estado (\acs{csr}) empleados en la gestión del procesador. Asimismo, se describe el funcionamiento de la memoria de \ac{rv} bajo el convenio \textit{little-endian}, se abordan los mecanismos de excepciones e interrupciones, y se profundiza en las particularidades de la extensión vectorial, cuya capacidad de procesamiento paralelo resulta clave para la aceleración \textit{hardware} de las aplicaciones consideradas en este trabajo.
+
+%%%%%%%%%%%%%%%
+% NEW SECTION %
+%%%%%%%%%%%%%%%
+\section{RV32I: base para números enteros} 
+\label{tit:rv32i}
+La tabla \ref{fig:rv32i} recoge el conjunto de instrucciones de \textbf{RV32I}, indicando entre corchetes las variantes disponibles para cada una de ellas. Las instrucciones de \ac{csr} y las instrucciones \textit{misceláneas} permiten acceder a registros utilizados para la monitorización del rendimiento, como contadores de tiempo y de ciclos, así como para la gestión del acceso a dispositivos de entrada/salida.
+
+\begin{table}[]
+    \centering
+    \caption{Muestra de instrucciones RV32I de \acs{rv}}
+    \footnotesize
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{4}{|c|}{\textbf{Computación}} \\ 
+        \hline
+        \rowcolor{Grey01!70}
+        \textbf{Instrucción} & \textbf{Variantes}  & \textbf{Formato}  & \textbf{Semántica} \\ 
+        \hline
+        \texttt{add} & 
+           \begin{tabular}[c]{@{}c@{}}-\\ inmediato\end{tabular}  & 
+           \begin{tabular}[c]{@{}c@{}}\texttt{add rd, rs1, rs2}\\ 
+             \texttt{addi rd, rs1, n}\end{tabular}  & 
+           \begin{tabular}[c]{@{}c@{}}$rd = rs1 + rs2$\\ $rd = rs1 + n$\end{tabular} \\ 
+        \hline
+        \texttt{and} & 
+           \begin{tabular}[c]{@{}c@{}}-\\ inmediato\end{tabular} & 
+           \begin{tabular}[c]{@{}c@{}}\texttt{and rd, rs1, rs2}\\ 
+              \texttt{andi rd, rs1, n}\end{tabular}  & 
+           \begin{tabular}[c]{@{}c@{}}$rd = rs1 \& rs2$\\ $rd = rs1 \& n$\end{tabular} \\ 
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{4}{|c|}{\textbf{Control de lujo}}  \\ 
+        \hline
+        \texttt{branch} & 
+           \begin{tabular}[c]{@{}c@{}}\textit{equal} \\ \textit{not equal}\end{tabular} & 
+           \begin{tabular}[c]{@{}c@{}}\texttt{beq t0, t1, etiq}\\ 
+              \texttt{bne t0, t1, etiq}\end{tabular} & 
+           \begin{tabular}[c]{@{}c@{}}Salta a \texttt{etiq} si $t0 = t1$\\ 
+              Salta a \texttt{etiq} si $t0 \neq t1$\end{tabular} \\ 
+        \hline
+        \texttt{jump} & 
+           - & 
+           \texttt{j etiq}  & 
+           Salta a \texttt{etiq} \\
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{4}{|c|}{\textbf{Transferencia de datos}} \\ 
+        \hline 
+        \texttt{load} & 
+        \multirow{2}{*}{\begin{tabular}[c]{@{}c@{}}\textit{byte} \\ 
+             \textit{halfword}\\ 
+             \textit{word}\end{tabular}} & 
+         \begin{tabular}[c]{@{}c@{}}\texttt{lb rd, n(rs1)} \\ 
+            \texttt{lh rd, n(rs1)}\end{tabular}       & 
+         \begin{tabular}[c]{@{}c@{}}Carga \textit{byte} en \texttt{rd} \\ 
+            Carga \textit{halfword} en \texttt{rd}\end{tabular} \\ 
+            \cline{1-1} \cline{3-4}
+        \texttt{store} &
+         & 
+         \begin{tabular}[c]{@{}c@{}}\texttt{sb rd, n(rs1)}\\ 
+            \texttt{sw rd, n(rs1)}\end{tabular}       & 
+        \begin{tabular}[c]{@{}c@{}}Almacena \textit{byte} en la dirección $rs1 + n$\\ 
+            Almacena \textit{word} en la dirección $rs1 + n$\end{tabular} \\ 
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{4}{|c|}{\textbf{Intrucciones misceláneas}} \\ 
+        \hline
+        \texttt{csr} & 
+        \begin{tabular}[c]{@{}c@{}}read\\ write\end{tabular} & 
+        \begin{tabular}[c]{@{}c@{}}csrr rd, csr\\ csrw csr, rs1\end{tabular} & 
+        \begin{tabular}[c]{@{}c@{}}$rd = csr$\\ $csr = rs1$\end{tabular} \\
+        \hline
+    \end{tabular}
+    \label{fig:rv32i}
+\end{table}
+
+\subsection{Formato de instrucciones}
+Como ya se ha mencionado anteriormente, \textbf{RV32I} trabaja con palabras de 32 \textit{bits}, donde podemos diferenciar 6 formatos de instrucciones, mostrados en la figura \ref{fig:format_rv32i}.
+
+\begin{figure}[H]
+    \centering
+
+    %-----------------------------
+    %
+    %     R TYPE INSTRUCTION
+    %
+    %-----------------------------
+    \begin{bytefield}[leftcurly=., bitwidth=1.1em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 24, 25, 31} \\
+
+        % Second row
+        \begin{leftwordgroup}{Tipo R}
+            \bitbox{7}[bgcolor=reg-func]{\small func7}    &
+            \bitbox{5}{\small rs2}                        &
+            \bitbox{5}{\small rs1}                        &
+            \bitbox{3}[bgcolor=reg-func]{\small func3}        &
+            \bitbox{5}{\small rd}                        &
+            \bitbox{5}[bgcolor=reg-opcode]{\small \acs{opcode}}    &
+            \bitbox{2}[bgcolor=reg-opcode]{\small 11}
+        \end{leftwordgroup} \\
+    \end{bytefield}
+
+    %-----------------------------
+    %
+    %     I TYPE INSTRUCTION
+    %
+    %-----------------------------
+    \begin{bytefield}[leftcurly=., bitwidth=1.1em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 31} \\
+
+        % Second row
+        \begin{leftwordgroup}{Tipo I}
+            \bitbox{12}[bgcolor=reg-imm]{\small imm12}    &
+            \bitbox{5}{\small rs1}                        &
+            \bitbox{3}[bgcolor=reg-func]{\small func3}        &
+            \bitbox{5}{\small rd}                        &
+            \bitbox{5}[bgcolor=reg-opcode]{\small \acs{opcode}}    &
+            \bitbox{2}[bgcolor=reg-opcode]{\small 11}
+        \end{leftwordgroup} \\
+
+    \end{bytefield}
+
+    %-----------------------------
+    %
+    %     S TYPE INSTRUCTION
+    %
+    %-----------------------------
+    \begin{bytefield}[leftcurly=., bitwidth=1.1em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 24, 25, 31} \\
+
+        % Second row
+        \begin{leftwordgroup}{Tipo S}
+            \bitbox{7}[bgcolor=reg-imm]{\small imm7}    &
+            \bitbox{5}{\small rs2}                        &
+            \bitbox{5}{\small rs1}                        &
+            \bitbox{3}[bgcolor=reg-func]{\small func3}        &
+            \bitbox{5}[bgcolor=reg-imm]{\small imm5}                        &
+            \bitbox{5}[bgcolor=reg-opcode]{\small \acs{opcode}}    &
+            \bitbox{2}[bgcolor=reg-opcode]{\small 11}
+        \end{leftwordgroup} \\
+
+    \end{bytefield}
+
+    %-----------------------------
+    %
+    %     U TYPE INSTRUCTION
+    %
+    %-----------------------------
+    \begin{bytefield}[leftcurly=., bitwidth=1.1em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 31} \\
+
+        % Second row
+        \begin{leftwordgroup}{Tipo U}
+            \bitbox{20}[bgcolor=reg-imm]{\small imm20}    &
+            \bitbox{5}{\small rd}                        &
+            \bitbox{5}[bgcolor=reg-opcode]{\small \acs{opcode}}    &
+            \bitbox{2}[bgcolor=reg-opcode]{\small 11}
+        \end{leftwordgroup} \\
+
+    \end{bytefield}
+
+    %-----------------------------
+    %
+    %     B TYPE INSTRUCTION
+    %
+    %-----------------------------
+    \begin{bytefield}[leftcurly=., bitwidth=1.1em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 8, 11, 12, 14, 15, 19, 20, 24, 25, 30, 31} \\
+
+        % Second row
+        \begin{leftwordgroup}{Tipo B}
+            \bitbox{1}[bgcolor=reg-imm]{\small X}    &
+            \bitbox{6}[bgcolor=reg-imm]{\small imm6}    &
+            \bitbox{5}{\small rs2}                        &
+            \bitbox{5}{\small rs1}                        &
+            \bitbox{3}[bgcolor=reg-func]{\small func3}        &
+            \bitbox{4}[bgcolor=reg-imm]{\small imm4}    &
+            \bitbox{1}[bgcolor=reg-imm]{\small X}    &
+            \bitbox{5}[bgcolor=reg-opcode]{\small \acs{opcode}}    &
+            \bitbox{2}[bgcolor=reg-opcode]{\small 11}
+        \end{leftwordgroup} \\
+
+    \end{bytefield}
+
+    %-----------------------------
+    %
+    %     J TYPE INSTRUCTION
+    %
+    %-----------------------------
+    \begin{bytefield}[leftcurly=., bitwidth=1.1em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 19, 20, 21, 30, 31} \\
+
+        % Second row
+        \begin{leftwordgroup}{Tipo J}
+            \bitbox{1}[bgcolor=reg-imm]{\small X}    &
+            \bitbox{10}[bgcolor=reg-imm]{\small imm10}    &
+            \bitbox{1}[bgcolor=reg-imm]{\small X}    &
+            \bitbox{8}[bgcolor=reg-imm]{\small imm8}    &
+            \bitbox{5}{\small rd}                        &
+            \bitbox{5}[bgcolor=reg-opcode]{\small \acs{opcode}}    &
+            \bitbox{2}[bgcolor=reg-opcode]{\small 11}
+        \end{leftwordgroup} \\
+
+    \end{bytefield}
+    \caption{Formato de instrucciones de RV32I}
+    \label{fig:format_rv32i}
+\end{figure}
+
+A partir de la figura anterior, se pueden observar varias similitudes entre los distintos formatos de instrucción. En primer lugar, los dos \textit{bits} menos significativos presentan siempre el valor \texttt{11}, lo que identifica a las instrucciones estándar de 32 \textit{bits}. A continuación se encuentra el campo \ac{opcode}, que determina el espacio de codificación de la instrucción. En algunas referencias, como por ejemplo en~\cite{patterson_guipractica_2018}, estos dos campos se consideran conjuntamente como parte del \ac{opcode}. El campo \texttt{rd} indica el registro destino en el que se almacena el resultado de la operación. Por su parte, \texttt{func3} aporta información adicional sobre la instrucción, como por ejemplo, el tipo de operación o el tamaño del dato, mientras que \texttt{func7} permite distinguir operaciones que comparten el mismo \ac{opcode} y el mismo valor de \texttt{func3}.
+
+Los registros fuente se indican mediante los campos \texttt{rs1} y \texttt{rs2}. No obstante, no todos los formatos de instrucción disponen de estos campos. En las instrucciones que emplean valores inmediatos, parte de la codificación se reserva para representar dicho valor. Los campos inmediatos se extienden en signo, tomando como \textit{bit} de signo el \textit{bit} más significativo de la instrucción. En ciertas instrucciones, como es el caso de las instrucciones de almacenamiento no existe un registro destino, ya que el resultado se escribe directamente en memoria.
+
+En la tabla \ref{tab:format_rv32i} se describen los formatos de instrucción mostrados en la figura \ref{fig:format_rv32i}. Como ejemplo de codificación, la figura \ref{fig:cod_ex} muestra una instrucción en la que se resta el contenido del registro \texttt{a2} al contenido del registro \texttt{a1}, almacenando el resultado en \texttt{a0}.
+
+
+\begin{figure}[H]
+    \centering
+    \small
+
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 24, 25, 31} \\
+
+        % Second row
+        \bitbox{7}[bgcolor=reg-func]{0100000}    &
+        \bitbox{5}{01100}                        &
+        \bitbox{5}{01011}                        &
+        \bitbox{3}[bgcolor=reg-func]{000}        &
+        \bitbox{5}{01010}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{01100}    &
+        \bitbox{2}[bgcolor=reg-opcode]{11}       & \\
+
+        % Third row
+        \bitbox[]{7}{sub}    &
+        \bitbox[]{5}{a2}     &
+        \bitbox[]{5}{a1}     &
+        \bitbox[]{3}{add}    &
+        \bitbox[]{5}{a0}     &
+
+    \end{bytefield}
+    \caption{Codificación de la instrucción '\texttt{sub a0, a1, a2}'. Adaptado de \cite[p.~110]{goossens_guide_2023}}
+    \label{fig:cod_ex}
+\end{figure}
+
+\begin{table}[]
+    \centering
+    \caption{Tipos de instrucciones de RV32I}
+    \begin{tabular}{|c|l|}
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{1}{|c|}{\textbf{Tipo}} & \multicolumn{1}{c|}{\textbf{Descripción}} \\ \hline
+        \textbf{R}    & Operaciones aritméticas o entre registros         \\ 
+        \textbf{I}    & Operaciones con números inmediatos                \\ 
+        \textbf{S}    & Operaciones de store                              \\ 
+        \textbf{U}    & Instrucciones con los 20 \textit{bits} más significativos  \\ 
+        \textbf{B}    & Control de flujo                                  \\ 
+        \textbf{J}    & Saltos incondicionales                            \\ \hline
+    \end{tabular}
+    \label{tab:format_rv32i}
+\end{table}
+
+\subsubsection{Extensiones \textit{Greenfield} y \textit{Brownfield}}
+Aunque las extensiones no se clasifican habitualmente en función de una única característica, en la especificación de \ac{rv} se emplean los términos \textit{Greenfield} y \textit{Brownfield} para distinguirlas según el espacio de codificación que utilizan \cite[p.~621]{andrew_waterman_risc-v_2025}. Las extensiones \textit{Greenfield} son aquellas que introducen un nuevo espacio de codificación y, por tanto, disponen de su propio \ac{opcode}. Un ejemplo es la extensión \textbf{A}, como se muestra en la figura \ref{fig:exA_cod}. Por el contrario, las extensiones \textit{Brownfield} se integran dentro de un espacio de codificación ya existente, modificando determinados campos de la instrucción pero mantener el mismo campo de operación. La extensión de multiplicación \textbf{M} pertenece a esta categoría, ya que se construye sobre el formato de instrucciones de \textbf{RV32I} y se diferencia mediante el valor \texttt{0000001} en el campo \texttt{func7} \cite[p.~611]{andrew_waterman_risc-v_2025}.
+
+
+\begin{figure}[h]
+    \centering
+    \small
+
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{31, 27, 26, 25, 24, 20, 19, 15, 14, 12, 11, 7, 6, 0} \\
+
+        % Second row
+        \bitbox{5}[bgcolor=reg-func]{\small func5}    &
+        \bitbox{1}{\tiny aq}    &
+        \bitbox{1}{\tiny rl}    &
+        \bitbox{5}{\small rs2}                        &
+        \bitbox{5}{\small rs1}                        &
+        \bitbox{3}[bgcolor=reg-func]{\small func3}        &
+        \bitbox{5}{\small rd}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{\small 01011}    &
+        \bitbox{2}[bgcolor=reg-opcode]{\small 11}       & \\
+
+    \end{bytefield}
+    \caption{Codificación de instrucciones atómicas de acceso a memoria. Adaptado de \cite[p.~72]{andrew_waterman_risc-v_2025}}
+    \label{fig:exA_cod}
+\end{figure}
+
+\subsection{Registros de RV32I}
+En la tabla \ref{tab:registros} se especifican los registros utilizados en la versión de 32 \textit{bits} de \acs{rv}. Se incluye el registro contador de programa, \ac{pc}, presente también en muchas otras arquitecturas y encargado de almacenar la dirección de memoria de la siguiente instrucción que debe ejecutarse. Aunque, a nivel de máquina, los registros de propósito general pueden emplearse de forma uniforme, la \ac{abi} asigna a cada uno una función convencional concreta, tal como se muestra en la tabla.
+
+\begin{table}[H]
+    \centering
+    \caption{Registros de RV32I}
+    \label{tab:registros}
+    \begin{tabular}{|l|l|l|l|}
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{1}{|c|}{\textbf{Registro}} & \multicolumn{1}{c|}{\textbf{Alias}} & \multicolumn{1}{c|}{\textbf{Descripción}} & \multicolumn{1}{c|}{\textbf{Codificación}} \\ \hline
+        x0       & zero    & Siempre se encuentra a cero                        & 0                       \\
+        x1       & ra      & Dirección de retorno                               & 1                       \\
+        x2       & sp      & \textit{Stack pointer}                             & 2                       \\
+        x3       & gp      & \textit{Global pointer}                            & 3                       \\
+        x4       & tp      & \textit{Thread pointer}                            & 4                       \\
+        x5-x7    & t0-t2   & Registros temporales                               & 5-7                     \\
+        x8       & s0 / fp & \textit{Saved register} / \textit{frame pointer}   & 8                       \\
+        x9       & s1      & \textit{Saved register}                            & 9                       \\
+        x10-x11  & a0-a1   & Argumentos de función / valores de retorno         & 10-11                   \\
+        x12-x17  & a2-a7   & Argumentos de función                              & 12-17                   \\
+        x18-x27  & s2-s11  & \textit{Saved registers}                           & 18-27                   \\
+        x28-x31  & t3-t6   & Registros temporales                               & 28-31                   \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Un ejemplo de utilización de estos registros se encuentra en las llamadas al sistema, realizadas mediante la instrucción \texttt{ecall} (Environment Call). Esta instrucción permite al código de usuario solicitar servicios privilegiados al sistema operativo o al entorno de ejecución (código~\ref{lst:ecall}). En este tipo de llamadas, el registro \texttt{a7} se emplea para indicar el código del servicio solicitado, mientras que los registros de argumentos, como \texttt{a0}, contienen los datos de entrada o salida asociados a dicho servicio~\cite{garcia_carballeira_guireferencia_2022}.
+
+\begin{lstlisting}[
+    style=miRISCV,
+    label=lst:ecall,
+    caption={Ejemplo de uso de llamadas al sistema}
+]
+    # Se carga el código 5 en a7
+    # para solicitar la lectura de un entero.
+    # El valor leído se almacena en a0.
+    li a7, 5   
+    ecall
+  
+    # Se carga el código 1 en a7
+    # para imprimir el entero almacenado en a0.
+    li a7, 1
+    ecall
+\end{lstlisting}
+
+\subsection{Registros de control de estado}
+Los registros descritos hasta ahora son de propósito general, empleados durante la ejecución ordinaria de instrucciones por parte del procesador. Sin embargo, \acs{rv} define también otro tipo de registros destinados, no al cómputo directo, sino a la gestión, supervisión, configuración y comportamiento del procesador: los \textbf{registros de control de estado} (\acp{csr}). A diferencia de los registros de propósito general, los \acp{csr} se ubican en un espacio de direccionamiento propio, independiente de la memoria, formado por hasta 4096 registros asociados a cada hilo de ejecución \textit{hardware}.
+
+El acceso y la modificación de los \acp{csr} se realiza mediante la extensión \textbf{Zicsr}, que proporciona las instrucciones básicas para operar sobre estos registros, (tabla \ref{tab:csr_ins}): \acf{csrrw}, \acf{csrrs} y \acf{csrrc}. Estas instrucciones cuentan además con variantes inmediatas, en las que el operando fuente se codifica directamente en el campo de 5 \textit{bits} correspondiente a \texttt{rs1}. Por su parte, el identificador del \ac{csr} sobre el que se opera se codifica en el campo de 12 \textit{bits} reservado para este propósito, tal como se muestra en la figura \ref{fig:csr_cod}.
+
+
+\begin{figure}[H]
+    \centering
+    \small
+
+    \begin{bytefield}[bitwidth=1.1em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 31} \\
+
+        % Second row
+        \bitbox{12}{\small csr}    &
+        \bitbox{5}{\small rs1}                        &
+        \bitbox{3}[bgcolor=reg-func]{\small func3}        &
+        \bitbox{5}{\small rd}                        &
+        \bitbox{5}[bgcolor=reg-opcode]{\small \acs{opcode}}    &
+        \bitbox{2}[bgcolor=reg-opcode]{\small 11} \\
+
+        % Third row
+        \bitbox[]{12}{12}   &
+        \bitbox[]{5}{5}     &
+        \bitbox[]{3}{3}     &
+        \bitbox[]{5}{5}     &
+        \bitbox[]{5}{5}     &
+        \bitbox[]{2}{2}
+
+    \end{bytefield}
+
+    \caption{Codificación de las instrucciones \acs{csr}. Adaptado de \cite[p.~49]{andrew_waterman_risc-v_2025}}
+    \label{fig:csr_cod}
+\end{figure}
+
+Aunque los \acp{csr} se emplean principalmente en la arquitectura privilegiada~\cite{andrew_waterman_risc-v_nodate}, también existen \acp{csr} accesibles desde niveles menos privilegiados, sin requerir permisos adicionales para su lectura o modificación. Además, determinadas extensiones pueden definir sus propios \acp{csr} para incorporar funcionalidad específica. Algunos ejemplos de estos registros se muestran en la tabla \ref{tab:csrs}.
+
+\begin{table}[h]
+    \centering
+    \caption{Instrucciones \ac{csr}. Adaptado de \cite[p.~50]{andrew_waterman_risc-v_2025}}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \rowcolor{Grey01!80}
+        \textbf{Instrucción} & \textbf{¿\texttt{rd} es \texttt{x0}?} & \textbf{¿\texttt{rs1} es \texttt{x0}?} &
+        \textbf{Lee \ac{csr}} & \textbf{Escribe \ac{csr}} \\ \hline
+        \ac{csrrw}              & Sí         & -           & No      & Sí          \\
+        \ac{csrrw}              & No         & -           & Sí      & Sí          \\
+        \ac{csrrs}/\ac{csrrc}   & -          & Sí          & Sí      & No          \\
+        \ac{csrrs}/\ac{csrrc}   & -          & No          & Sí      & Sí          \\ 
+        \hline
+    \end{tabular}
+    \label{tab:csr_ins}
+\end{table}
+
+\begin{table}[h]
+    \centering
+    \caption{Registros de control de estado sin privilegio. Adaptado de \cite[p.~15]{andrew_waterman_risc-v_nodate}}
+    \begin{tabular}{|l|l|l|l|c|}
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{1}{|c|}{\textbf{Dirección}} & \multicolumn{1}{c|}{\textbf{Nombre}} & \multicolumn{1}{c|}{\textbf{Descripción}} & \multicolumn{1}{c|}{\textbf{Extensión}} \\ \hline
+        \texttt{0x001}     & \texttt{fflags}    & Excepciones acumuladas de coma flotante                    & \textbf{F}        \\
+        \texttt{0x011}     & \texttt{ssp}       & \textit{Shadow stack pointer}                              & \textbf{Zicfiss}  \\
+        \texttt{0xC00}     & \texttt{cycle}     & Contador de ciclos para la instrucción \texttt{RDCYCLE}    & -                 \\
+        \texttt{0xC22}     & \texttt{vlenb}     & Longitud en \textit{bytes} de un vector                    & \textbf{V}        \\
+        \hline
+    \end{tabular}
+    \label{tab:csrs}
+\end{table}
+
+\section{Arquitectura privilegiada} \label{tit:privilegio}
+Las extensiones vistas hasta ahora están disponibles a nivel de usuario, donde se ejecuta el código de aplicaciones y no se obtiene demasiado privilegio en el uso del \textit{hardware}, para manejar señales de interrupciones \ac{io}, por ejemplo. En este sentido, existen 2 niveles adicionales:
+
+\begin{itemize}
+    \item \textbf{Modo máquina} o abreviado modo M: ejecuta el código más fiable.
+    \item \textbf{Modo supervisor}: provee soporte para \acp{os} como Linux.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \caption{Niveles de privilegio de \acs{rv} y su codificación~\cite[p.~10]{andrew_waterman_risc-v_nodate}}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{1}{|c|}{\textbf{Nivel}} & \multicolumn{1}{c|}{\textbf{Codificación}} & \multicolumn{1}{c|}{\textbf{Nombre}} & \multicolumn{1}{c|}{\textbf{Abreviación}} \\ \hline
+        0               & 00                        & Usuario           & U           \\
+        1               & 01                        & Supervisor        & S           \\
+        2               & 10                        & Reservado         &             \\ 
+        3               & 11                        & Máquina           & M           \\ 
+        \hline
+    \end{tabular}
+    \label{tab:modos_privilegio}
+\end{table}
+
+Especialmente en este último aspecto es donde hay un uso amplio debido a que los \acp{os} necesitan de la característica de este modo para manejar eventos, tales como: la gestión de paquetes de red; soporte \textit{multitasking} y protección entre tareas; y para abstraer y virtualizar características del \textit{hardware}.
+
+\begin{figure}[H]
+    \centering
+    \small
+
+    \begin{bytefield}[leftcurly=.,leftcurlyspace=3.8em,  bitwidth=1.1em, endianness=big]{32}
+
+        % First row
+        \bitheader{0, 1, 2, 6, 7, 11, 12, 14, 15, 19, 20, 24, 25, 31} \\
+
+        % Second row
+        \begin{leftwordgroup}{\texttt{sret}}
+            \bitbox{7}{0001000}    &
+            \bitbox{5}{00010}                        &
+            \bitbox{5}{00000}                        &
+            \bitbox{3}{000}        &
+            \bitbox{5}{00000}                        &
+            \bitbox{5}[bgcolor=reg-opcode]{11100}    &
+            \bitbox{2}[bgcolor=reg-opcode]{11}
+        \end{leftwordgroup} \\
+
+    \end{bytefield}
+
+    \begin{bytefield}[leftcurly=., leftcurlyspace=3.8em, bitwidth=1.1em, endianness=big]{32}
+
+        \begin{leftwordgroup}{\texttt{mret}}
+            \bitbox{7}{0011000}    &
+            \bitbox{5}{00010}                        &
+            \bitbox{5}{00000}                        &
+            \bitbox{3}{000}        &
+            \bitbox{5}{00000}                        &
+            \bitbox{5}[bgcolor=reg-opcode]{11100}    &
+            \bitbox{2}[bgcolor=reg-opcode]{11}
+        \end{leftwordgroup} \\
+
+    \end{bytefield}
+
+    \begin{bytefield}[leftcurly=., leftcurlyspace=4.35em, bitwidth=1.1em, endianness=big]{32}
+
+        \begin{leftwordgroup}{\texttt{wfi}}
+            \bitbox{7}{0001000}    &
+            \bitbox{5}{00101}                        &
+            \bitbox{5}{00000}                        &
+            \bitbox{3}{000}        &
+            \bitbox{5}{00000}                        &
+            \bitbox{5}[bgcolor=reg-opcode]{11100}    &
+            \bitbox{2}[bgcolor=reg-opcode]{11}
+        \end{leftwordgroup} \\
+
+    \end{bytefield}
+
+    \begin{bytefield}[leftcurly=., bitwidth=1.1em, endianness=big]{32}
+
+        \begin{leftwordgroup}{\texttt{sfence.mva}}
+            \bitbox{7}{0001001}    &
+            \bitbox{5}{rs2}                        &
+            \bitbox{5}{rs1}                        &
+            \bitbox{3}{000}        &
+            \bitbox{5}{00000}                        &
+            \bitbox{5}[bgcolor=reg-opcode]{11100}    &
+            \bitbox{2}[bgcolor=reg-opcode]{11}
+        \end{leftwordgroup} \\
+
+    \end{bytefield}
+    \caption{Estructura de instrucciones privilegiadas; \acsp{opcode}, formato y nombre}
+    \label{fig:ins_priv}
+\end{figure}
+
+Como se aprecia en la figura \ref{fig:ins_priv}, la arquitectura privilegiada provee muy pocas instrucciones enfocadas en la modificación de \ac{csr}.
+
+\subsection{Modo máquina}
+El modo con un nivel de privilegio más alto en el que un \textit{Hart} (Hilo de ejecución en \textit{hardware}, procesador o \textit{core}) puede operar es el modo máquina (M).  En este modo los \textit{harts} tienen acceso completo a memoria, dispositivos de \ac{io} y demás funciones de bajo nivel  relacionadas con el arranque y la configuración del sistema, pero la característica más importante  de este modo es su capacidad de manejar \textbf{excepciones}, que podemos identificar en dos categorías:
+
+\begin{enumerate}
+    \item \textbf{Excepciones síncronas}: producidas durante la ejecución de instrucciones. Podemos diferenciar cinco tipos distintos de excepción:
+    \begin{itemize}
+        \item \textbf{Fallos}: ocurre cuando se intenta acceder a una dirección de memoria de una forma que no esté soportada, como escribir en una dirección de solo lectura.
+        \item \textbf{\textit{Breakpoint}}: producida al ejecutar la instrucción \texttt{ebreak}.
+        \item \textbf{Llamadas al entorno}: producida al ejecutar la instrucción \texttt{ecall}.
+        \item \textbf{Instrucción ilegal}: ocurre si se decodifica un \textit{\ac{opcode}} inválido.
+        \item \textbf{Dirección de instrucción desalineada}: sucede cuando la dirección efectiva no es divisible por el tamaño de acceso.
+    \end{itemize}
+    \item \textbf{Interrupciones}: sucesos externos que ocurren de forma independiente al flujo normal de ejecución de las instrucciones, como por ejemplo, un clic del ratón. Existen 3 tipos:
+    \begin{itemize}
+        \item \textbf{Interrupciones \textit{software}} 
+        \item \textbf{Temporizador}
+        \item \textbf{Externas}
+    \end{itemize} 
+\end{enumerate}
+
+Las interrupciones \textit{software} se emplean habitualmente para implementar mecanismos de interrupción entre procesadores, mediante los cuales un \textit{hart} puede solicitar la atención de otro \textit{hart}. En el caso de las interrupciones de temporizador, intervienen principalmente dos registros: \texttt{mtime} y \texttt{mtimecmp}. El primero actúa como contador de tiempo real, mientras que el segundo almacena el instante de comparación asociado a un \textit{hart}. Cuando el valor de \texttt{mtime} alcanza o supera el valor programado en \texttt{mtimecmp}, se genera una interrupción de temporizador. Por último, las interrupciones externas son activadas por un controlador de interrupciones, al que se conectan habitualmente los dispositivos externos del sistema.
+
+La gestión de interrupciones puede variar entre plataformas, ya que cada una define su propio mapa de memoria y puede requerir características específicas en sus controladores de interrupciones. Por ello, para comprender su funcionamiento es necesario conocer tanto los registros implicados como la secuencia general de pasos seguida durante su configuración y tratamiento.
+
+\subsubsection{Registros \ac{csr}}
+Se integran 8 registros de control de estado para el manejo de excepciones en modo máquina \cite[pp. 24-55]{andrew_waterman_risc-v_nodate}.
+
+\begin{itemize}
+    \item \texttt{mstatus} -- Estado de máquina. Contiene el habilitador global de interrupciones.
+    \item \texttt{mip} -- Interrupciones de máquinas pendientes. Almacena las interrupciones pendientes.
+    \item \texttt{mie} -- Habilitador de Interrupciones de máquina. Indica al procesador las interrupciones a ejecutar a ignorar.
+    \item \texttt{mcause} -- Causa de excepción de máquina. Indica la excepción ocurrida.
+    \item \texttt{mtvec}  -- Vector de interrupciones de máquina. Contiene la dirección a la cual salta el procesador después de una interrupción.
+    \item \texttt{mtval} -- Valor de excepción de máquina. Contiene información adicional de excepciones.
+    \item \texttt{mepc} -- \ac{pc} de excepción de máquina. Apunta a la instrucción donde ocurrió la excepción.
+    \item \texttt{mscratch} -- \textit{Scratch} de máquina. Contiene una palabra de datos para almacenamiento temporal de manejadores de excepciones.
+\end{itemize}
+
+\subsubsection{Ejecución de una excepción}
+Cuando un \textit{hart} gestiona una excepción, el \textit{hardware} automáticamente pasa por varias transiciones:
+
+\begin{enumerate}
+    \item La dirección de memoria donde se causó la interrupción se guarda en \texttt{mepc} y el \ac{pc} automáticamente salta a la dirección almacenada en \texttt{mtvec}.
+    \item \texttt{mcause} recibe la causa de la excepción codificada y \texttt{mtval} recibe la dirección defectuosa.
+    \item Para deshabilitar las interrupciones, el valor de \texttt{MIE} es preservado en \texttt{MPIE}, para posteriormente escribir 0 en \texttt{MIE}, en el campo \texttt{mstatus}.
+    \item Finalmente, el modo privilegio pre-excepción se guarda en el campo \texttt{MPP} del mismo registro \texttt{mstatus} para cambiar el modo privilegio a modo máquina (M).
+\end{enumerate}
+
+\subsection{Modo usuario}
+Dado que el modo máquina dispone de acceso completo a la plataforma \textit{hardware}, es necesario establecer mecanismos que permitan ejecutar aplicaciones con un nivel de privilegio más restringido. Para ello, la arquitectura define el modo usuario \textbf{(U)}. Si una aplicación se ejecutase con privilegios superiores, podría ejecutar instrucciones privilegiadas o acceder a \acp{csr} reservados, comprometiendo el control del sistema. Para evitarlo, cualquier intento de realizar este tipo de operaciones desde un modo no autorizado provoca una excepción de instrucción ilegal.
+
+Por tanto, la arquitectura distingue entre instrucciones y registros accesibles desde el modo máquina, \textbf{M}, y aquellos disponibles desde el modo usuario, \textbf{U}. La transición hacia el modo usuario puede realizarse configurando el campo \texttt{mstatus.MPP} con la codificación correspondiente al modo \textbf{U}, indicada en la tabla \ref{tab:modos_privilegio}, y ejecutando posteriormente la instrucción \texttt{mret}.
+
+Además, no toda la memoria debe estar disponible para las aplicaciones en modo usuario. Para restringir su acceso, el modo máquina puede configurar el mecanismo de \ac{pmp}, basado en registros que definen permisos de lectura, escritura y ejecución sobre regiones concretas de memoria. De este modo, se especifican las direcciones a las que el modo usuario puede acceder.
+
+\subsection{Modo supervisor}
+El modo \textbf{S}, o \textit{Supervisor}, introduce el concepto de \textbf{memoria virtual}, permitiendo que los programas operen sobre espacios de direcciones lógicos en lugar de hacerlo directamente sobre direcciones físicas. Este modo proporciona un entorno controlado para la ejecución del sistema operativo y para la gestión de procesos de usuario. Además, permite implementar mecanismos propios de los sistemas operativos modernos, como la protección de memoria, el cambio de contexto y la comunicación entre procesos.
+
+El modo \textbf{S} presenta un nivel de privilegio superior al modo \textbf{U}, pero inferior al modo \textbf{M} (figura \ref{fig:risv_priv_mode}). Por este motivo, también tiene restringido el acceso a determinados \acp{csr} e instrucciones reservadas al modo \textbf{M}. No obstante, el tratamiento de interrupciones y excepciones sigue una estructura similar, aunque con diferencias asociadas al nivel de privilegio.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\linewidth]{riscv_priv.png}
+    \caption{Modos de privilegio de \acs{rv} \cite{riscv_mode_figure}}
+    \label{fig:risv_priv_mode}
+\end{figure}
+
+Por defecto, las excepciones e interrupciones pueden ser tratadas en modo \textbf{M}. Sin embargo, en un sistema operativo de tipo Unix, el núcleo se ejecuta habitualmente en modo \textbf{S}, por lo que resulta conveniente que determinadas excepciones o interrupciones sean gestionadas directamente por el supervisor. Si todas ellas tuvieran que pasar primero por el modo \textbf{M}, sería necesario añadir código adicional para su redirección al modo \textbf{S}.
+
+Para evitar este coste, \acs{rv} permite delegar selectivamente eventos hacia el modo \textbf{S}. Las excepciones síncronas se delegan mediante el \ac{csr} \texttt{medeleg}, mientras que las interrupciones se delegan mediante el \ac{csr} \texttt{mideleg}. Estos registros determinan qué eventos pueden ser tratados directamente en modo \textbf{S}, reduciendo así la intervención del modo \textbf{M}.
+
+Los registros propios del modo \textbf{S} guardan una correspondencia directa con sus equivalentes del modo \textbf{M}. En general, mantienen una estructura y una finalidad similares, aunque su ámbito de actuación queda limitado al nivel de privilegio del supervisor. De forma análoga, la gestión de interrupciones sigue una secuencia comparable:
+
+\begin{enumerate}
+    \item La dirección de memoria donde se causó la interrupción se guarda en \texttt{sepc} y el \ac{pc} automáticamente salta a la que se almacena en \texttt{stvec}.
+    \item \texttt{scause} recibe la causa de la excepción codificada y \texttt{stval} recibe la dirección defectuosa.
+    \item Para deshabilitar las interrupciones, el valor de \texttt{SIE} es preservado en \texttt{SPIE}, para posteriormente escribir 0 en el primero, en el campo \texttt{sstatus}.
+    \item Finalmente, el modo privilegio pre-excepción se guarda en el campo \texttt{SPP} del mismo registro \texttt{sstatus} para cambiar el modo privilegio a S.
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \caption{Tipos de sistemas y modos de ejecución asociados. Adaptado de \cite[p.~18]{andrew_waterman_risc-v_nodate}}
+    \begin{tabular}{|l|l|}
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{1}{|c|}{\textbf{Combinación}} & \multicolumn{1}{c|}{\textbf{Descripción}} \\ \hline
+        \textbf{M}           & Sistemas empotrados simples                         \\
+        \textbf{M, U}        & Sistemas empotrados con protección de memoria       \\
+        \textbf{M, S, U}     & Sistemas operativos estilo Unix con memoria virtual \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Memoria}
+Cada \textit{hart} en \acs{rv} dispone de un único espacio de direcciones, con direccionamiento a nivel de \textit{byte}. En esta arquitectura, una palabra de memoria (\textit{word}), corresponde a 4~\textit{bytes}; una media palabra (\textit{halfword}) equivale a 2~\textit{bytes}; una doble palabra (\textit{doubleword}) representa 8~\textit{bytes}; y una cuádruple palabra (\textit{quadword}) abarca 16~\textit{bytes}. El espacio de direcciones de memoria es de tipo circular, lo que significa que el \textit{byte} situado en la dirección más alta se considera contiguo al \textit{byte} de la dirección cero. En consecuencia, los cálculos de direcciones realizados por el \textit{hardware} ignoran los desbordamientos y continúan de forma modular, alineando la dirección al rango permitido~\cite{andrew_waterman_risc-v_2025}.
+
+El entorno de ejecución define cómo se asignan los distintos recursos de \textit{hardware} dentro del espacio de direcciones de cada \textit{hart}. Cada rango de memoria puede estar vacío, contener memoria principal o incluir uno o más dispositivos de entrada/salida. En sistemas con varios \textit{harts}, los espacios de memoria pueden ser completamente idénticos, completamente independientes o compartir parcialmente ciertos recursos, ya sea dentro de las mismas regiones de direcciones o en regiones diferentes.
+
+\subsection{Memoria virtual}
+El modo \textbf{S} proporciona soporte para memoria virtual, de forma similar a otras arquitecturas como \acs{arm} y x86~\cite{armstrong_isa_2019}. En este esquema, la memoria se organiza en páginas de tamaño fijo, habitualmente de 4~KiB. La mayoría de las direcciones utilizadas por los programas son direcciones virtuales, por lo que deben traducirse a direcciones físicas antes de acceder a la memoria.
+
+Esta traducción se realiza mediante el recorrido de una estructura jerárquica conocida como tabla de páginas, o \textit{page table}. Cada entrada de esta tabla, denominada \ac{pte}, contiene información sobre la página correspondiente, incluyendo su dirección física asociada y los permisos de acceso. Cuando una entrada a página es válida, indica que la página virtual está mapeada a una física y especifica qué tipos de acceso están permitidos, como lectura, escritura o ejecución, así como las restricciones asociadas al nivel de privilegio.
+
+Si la página no está mapeada, la entrada no es válida o los permisos no autorizan el acceso solicitado, se genera un fallo de página, o \textit{page fault}. La estructura de una \ac{pte} es la siguiente:
+
+\begin{figure}[H]
+    \centering
+    \small
+
+    \begin{bytefield}[bitwidth=1.4em, endianness=big]{32}
+
+        % First row
+        \bitheader{0-10, 19, 20, 31} \\
+
+        % Second row
+        \bitbox{12}{\acs{ppn}[1]}    &
+        \bitbox{10}{\acs{ppn}[0]}    &
+        \bitbox{2}{\acs{rsw}}        &
+        \bitboxes{1}{DAGUXWRV}
+
+    \end{bytefield}
+    \caption{Una entrada de la tabla de páginas de RV32}
+    \label{fig:PTE}
+\end{figure}
+
+Cada campo de la figura \ref{fig:PTE} \cite[p.~116]{patterson_guipractica_2018} se define como:
+
+\begin{itemize}
+    \item El bit \textbf{V} si el resto de la \ac{pte} es válido está a 1; en caso contrario, cualquier traducción que pasa por esta \ac{pte} resulta en un fallo de página.
+    \item Los \textit{bits} \textbf{R}, \textbf{W} y \textbf{X} indica que permisos tiene la página, lectura, escritura y ejecución, respectivamente.
+    \item El bit \textbf{U} indica si la página es de usuario. Si \texttt{U=0}, la página es accesible en modo S. Si \texttt{U=1}, la página es accesible en modo U.
+    \item El bit \textbf{G} indica que este mapeado de direcciones existe en todos los espacios virtuales de direccionamiento. Típicamente se emplea solo para páginas que pertenecen al \ac{os}.
+    \item El bit \textbf{A} indica si una página ha sido accedida desde la última vez que fue borrada.
+    \item El bit \textbf{D} indica si una página ha sido modificada desde la última vez que fue borrada.
+    \item El campo \textbf{\ac{rsw}} está reservado para uso del sistema operativo; es responsabilidad de este, o el hipervisor, de configurar las páginas de tabla de tal manera que no hay inconsistencias entre las \acp{napot} \ac{pte} y otras \acp{pte} que solapan el mismo rango de direcciones. 
+    \item El campo \textbf{\ac{ppn}} contiene el número de página física que es parte de una dirección física.
+\end{itemize}
+
+Todo este proceso tiene como base el registro \texttt{satp}, el cual controla la protección y la traducción en modo supervisor \cite[p.~127]{andrew_waterman_risc-v_nodate}:
+
+\begin{figure}[H]
+    \centering
+    \small
+
+    \begin{bytefield}[endianness=big, bitwidth=0.03\textwidth]{32}
+
+        % First row
+        \bitheader{0, 21, 22, 30, 31} \\
+
+        % Second row
+        \bitbox{1}{\rotatebox{90}{\tiny MODE}}    &
+        \bitbox{9}{\acs{asid}}    &
+        \bitbox{22}{\acs{ppn}}
+
+    \end{bytefield}
+    \caption{Registro \texttt{satp} de RV32}
+    \label{fig:satp}
+\end{figure}
+
+Cada campo presenta una funcionalidad distinta:
+
+\begin{itemize}
+    \item \textbf{MODE}. Se corresponde al primer campo de la figura \ref{fig:satp}, y habilita el paginado.
+    \item \textbf{\acs{asid}}. Es opcional y ayuda a reducir el costo de cambiar de contexto.
+    \item \textbf{\acs{ppn}}. Contiene la dirección física de la tabla de páginas raíz, dividido entre el tamaño de página.
+\end{itemize}
+
+
+%%%%%%%%%%%%%%%
+% NEW SECTION %
+%%%%%%%%%%%%%%%
+\section{Abstracción de la \acs{isa}}
+Una vez introducidos los aspectos básicos de \ac{rv}, resulta conveniente describir su uso desde el punto de vista del lenguaje ensamblador. En particular, se analiza el procedimiento general seguido durante una llamada a función~\cite[p.~34]{patterson_guipractica_2018}:
+
+\begin{enumerate}
+    \item Situar los argumentos en los registros o posiciones de memoria definidos por la convención de llamada.
+    \item Transferir el control a la función mediante la instrucción \texttt{jal}, almacenando la dirección de retorno.
+    \item Ejecutar el prólogo de la función, reservando el espacio de pila necesario y guardando los registros que deban preservarse.
+    \item Ejecutar el cuerpo de la función.
+    \item Escribir el valor de retorno en el registro o ubicación correspondiente, restaurar los registros guardados y liberar el espacio reservado en la pila.
+    \item Devolver el control al punto de llamada mediante la instrucción \texttt{ret}.
+\end{enumerate}
+
+
+\subsection{Convención de llamadas}
+Para el primer paso, se utilizan las directivas, comandos que indican donde poner código y datos. En la tabla \ref{tab:directivas} se muestran algunas de ellas junto con su funcionalidad.
+
+\begin{table}[H]
+    \centering
+    \caption{Directivas comunes en ensamblador de \acs{rv}. Adaptado de~\cite[p.~43]{patterson_guipractica_2018}}
+    \begin{tabular}{|l|l|}
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{1}{|c|}{\textbf{Directiva}} & \multicolumn{1}{c|}{\textbf{Descripción}} \\ \hline
+        \texttt{.text} & Sección donde se almacena el código ensamblador. \\
+        \texttt{.data} & Almacena datos inicializados. \\
+        \texttt{.bss} & Almacena datos sin inicializar. \\
+        \texttt{.align n} & Alinea el siguiente dato en un límite de 2\textsuperscript{n} bytes. \\
+        \texttt{.byte n} & Almacena el dato \texttt{n} con tamaño de 8 \textit{bits} en memoria. \\
+        \texttt{.half n} & Almacena el dato \texttt{n} con tamaño de 16 \textit{bits} en memoria. \\
+        \texttt{.word n} & Almacena el dato \texttt{n} con tamaño de 32 \textit{bits} en memoria. \\
+        \texttt{.string "str"} & Almacena una cadena en memoria y termina con \textit{null}. \\
+        \texttt{.option pic} & Las instrucciones subsiguientes son \textit{position-independent code}. \\
+        \texttt{.option nopic} & Las instrucciones subsiguientes son \textit{position-dependent code}. \\
+        \hline
+    \end{tabular}
+    \label{tab:directivas}
+\end{table}
+
+Los pasos restantes se definen en el código en lenguaje ensamblador que defina la estructura mínima de una función (código~\ref{lst:function}):
+
+\begin{lstlisting}[
+    style=miRISCV,
+    label=lst:function,
+    caption={Estructura de una función en ensamblador de \acs{rv}}
+]
+    etiqueta_rutina:
+    addi sp, sp, -framesize # Reservar espacio para el 
+                            # stack frame ajustando
+                            # el stack pointer
+
+    # Almacenar la dirección de retorno
+    # y otros registros de ser necesario
+    sw ra, framesize-4(sp)
+
+    ... # Cuerpo de la función
+
+    # Restaurar registros del stack de ser necesario
+    lw ra, framesize-4(sp)  # Restaurar el registro con la
+                            # dirección de retorno
+    addi sp, sp, framesize  # Liberar el espacio del stack frame
+    ret
+\end{lstlisting}
+
+La última línea del código~\ref{lst:function}  muestra el uso de una \textbf{pseudoinstrucción}. Las pseudoinstrucciones son abreviaturas proporcionadas por el ensamblador para facilitar la escritura del código, pero no forman parte directamente del conjunto base de instrucciones de la arquitectura. En su lugar, el ensamblador las traduce a una o varias instrucciones reales. Por ejemplo, \texttt{ret} se expande como \texttt{jalr x0, x1, 0}. Además de esta, existen  otras pseudoinstrucciones, que pueden clasificarse en dos grupos: dependientes del registro \texttt{x0} (tabla \ref{tab:pseudoinstrucciones_dex0}) e independientes de dicho registro (tabla \ref{tab:pseudoinstrucciones_index0}).
+
+\begin{table}[H]
+    \centering
+    \caption{Pseudoinstrucciones dependientes de \texttt{x0}. Adaptado de \cite[p.~38]{patterson_guipractica_2018}}
+    \begin{tabular}{|l|l|l|}
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{1}{|c}{\textbf{Pseudoinstrucción}}& \multicolumn{1}{|c|}{\textbf{Instrucción}} & \multicolumn{1}{c|}{\textbf{Significado}} \\
+        \hline
+        nop                 & addi x0, x0, 0        & Ninguna operación \\
+        neg rd, rs          & sub  rd, x0, rs       & Complemento a 2 \\
+        negw rd, rs         & subw rd, x0, rs       & Complemento a 2 (\textit{word}) \\
+        sgtz rd, rs         & slt  rd, x0, rs       & Poner 1 si $> 0$ \\
+        csrr rd, csr        & csrrs rd, csr, x0     & Lee csr \\
+        csrw csr, rs        & csrrw x0, rs, csr     & Escribe csr \\
+        csrwi csr, imm      & csrrwi x0, rs, imm    & Escribe csr \\
+        bnez rs, offset     & bne  rs, x0, offset   & Salto si $\neq 0$ \\
+        blez rs, offset     & bge  x0, rs, offset   & Salto si $\leq 0$ \\
+        j offset            & jal  x0, offset       & Salto incondicional \\
+        jr rs               & jalr x0, rs, 0        & Salto a registro \\
+        ret                 & jalr x0, x1, 0        & Retorno de subrutina \\
+        \hline
+    \end{tabular}
+    \label{tab:pseudoinstrucciones_dex0}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Pseudoinstrucciones independientes de \texttt{x0} Adaptado de \cite[p.~39]{patterson_guipractica_2018}}
+    \begin{tabular}{|l|l|l|}
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{1}{|c}{\textbf{Pseudoinstrucción}} & \multicolumn{1}{|c}{\textbf{Instrucción}} & \multicolumn{1}{|c}{\textbf{Significado}} \\
+        \hline
+        fmv.s rd, rs        & fsgnj.s rd, rs, rs   & Copiar registro de precisión simple \\
+        fmv.d rd, rs        & fsgnj.d rd, rs, rs   & Copiar registro de precisión doble \\
+        fabs.s rd, rs       & fsgnjx.s rd, rs, rs  & Valor absoluto de precisión simple \\
+        fabs.d rd, rs       & fsgnjx.d rd, rs, rs  & Valor absoluto de precisión doble \\
+        fneg.s rd, rs       & fsgnjn.s rd, rs, rs  & Negación de precisión simple \\
+        fneg.d rd, rs       & fsgnjn.d rd, rs, rs  & Negación de precisión doble \\
+        bgt rs, rt, offset  & blt rt, rs, offset   & Branch si $>$ \\
+        ble rs, rt, offset  & bge rt, rs, offset   & Branch si $\leq$ \\
+        jalr rs             & jalr x1, rs, 0       & Salto y \textit{link} a registro \\
+        \hline
+    \end{tabular}
+    \label{tab:pseudoinstrucciones_index0}
+\end{table}
+
+\subsection{Set de instrucciones}
+El \ac{isa} de \ac{rv} constituye un gran número de operaciones que se pueden distinguir en 3 tipos: 
+
+\begin{figure}[H]
+    \centering
+    \begin{bytefield}[curlyshrinkage=10pt]{30}
+
+        \begin{leftwordgroup}{Computación}
+            \bitbox[lrt]{15}{\texttt{add a0, a1, a2}} & \bitbox[lrt]{15}{\texttt{x10 = x11 + x12}} \\
+            \bitbox[lrb]{15}{\texttt{addi x10, x11, 1}} & \bitbox[lrb]{15}{\texttt{a0 = a1 + 1}}
+        \end{leftwordgroup} \\
+
+        \begin{leftwordgroup}{Control de flujo}
+            \bitbox[lrt]{15}{\texttt{beq a0, a1, L1}} & \bitbox[lrt]{15}{\texttt{if (a0 == a1) goto L1}} \\
+            \bitbox[lr]{15}{\texttt{jal foo}} & \bitbox[lr]{15}{\texttt{ra = pc + 4; goto foo}} \\
+            \bitbox[lrb]{15}{\texttt{jr x6}} & \bitbox[lr]{15}{\texttt{goto x6}}
+        \end{leftwordgroup} \\
+
+        \begin{leftwordgroup}{Acceso a memoria}
+            \bitbox[lrt]{15}{\texttt{lw s0, 4(a0)}} & \bitbox[lrt]{15}{\texttt{s0 = ram[a0 + 4]}} \\
+            \bitbox[lrb]{15}{\texttt{sb t1, 1(zero)}} & \bitbox[lrb]{15}{\texttt{ram[1] = t1[0:7]}}
+        \end{leftwordgroup}
+
+    \end{bytefield}
+    \caption{Set de instrucciones de \acs{rv}}
+    \label{fig:instruccion_semantica}
+\end{figure}
+
+\subsubsection{Computación}
+Las instrucciones de computación operan en registros y constantes, no en posiciones de memoria. Su formato suele ser de tipo R aunque también se puede trabajar con inmediatos (código~\ref{lst:aritmeticas}).
+
+\begin{lstlisting}[
+    style=miRISCV,
+    label=lst:aritmeticas,
+    caption={Ejemplo de instrucciones aritméticas}
+]
+    .text
+        main:
+            li t0, 10       # t0 = 10
+            li t1, 13       # t1 = 13
+            li t2, 45       # t2 = 45
+            li t3, 33       # t3 = 33
+
+            add t4, t0, t1  # t4 = 10+13
+            sub t4, t2, t3  # t4 = 45-33
+            mul t4, t3, t3  # t4 = 33*33
+            div t4, t2, t0  # t4 = 45/10
+
+            # Return
+            jr ra
+\end{lstlisting}
+
+\subsubsection{Control de flujo}
+Las instrucciones de control de flujo pueden dividirse en dos grupos principales: saltos, o \textit{jumps}, y bifurcaciones condicionales, o \textit{branches} (código~\ref{lst:flujo}):
+
+\begin{itemize}
+    \item Las instrucciones de salto, o \textit{jump}, son incondicionales. Su destino puede indicarse de forma directa, cuando el desplazamiento está codificado en la propia instrucción, o de forma indirecta, cuando la dirección de destino se calcula a partir del contenido de un registro.
+    \item Por otra parte, las bifurcaciones condicionales, o \textit{branches}, dependen del resultado de una comparación entre registros. Instrucciones como \texttt{beq} (igual), \texttt{bne} (distinto) o \texttt{bge} (mayor o igual que) son ejemplos de este tipo de instrucciones.
+\end{itemize}
+
+\begin{lstlisting}[
+    style=miRISCV,
+    label=lst:flujo,
+    caption={Ejemplo de instrucciones de control de flujo}
+]
+    .text
+        main:
+            li  t0, 4   # t0 = 4
+            li  t1, 2   # t1 = 2
+            li  t3, 5   # t3 = 5
+
+            # Salta a 'jump1' si t3 >= t0
+            bge t3, t0, jump1
+      
+        jump2: 
+            li t3, 34   # t3 = 34
+            li a7, 10   # a7 = 10
+            ecall
+
+        jump1:
+            li t4, 11   # t3 = 11
+            li t5, 555  # t5 = 555
+
+            # Salta a 'jump2' si x0 = x0
+            beq x0, x0, jump2
+
+            # Return
+            jr ra
+\end{lstlisting}
+
+\subsubsection{Acceso a memoria}
+Estas instrucciones emplean un modo de direccionamiento de tipo $\textit{base} + \textit{displacement}$, donde $\textit{base}$ corresponde a un registro y $\textit{displacement}$ a una constante o desplazamiento inmediato. Dentro de este tipo de acceso a memoria se distingue entre instrucciones de carga, o \textit{load}, e instrucciones de almacenamiento, o \textit{store} (código~\ref{lst:mem_access}).
+
+\begin{itemize}
+    \item Las instrucciones \textit{load} transfieren datos desde memoria hacia un registro. Por ejemplo, en \texttt{lw a0, 4(a1)}, el registro \texttt{a0} actúa como destino, mientras que \texttt{4(a1)} indica la dirección efectiva de memoria calculada a partir del contenido de \texttt{a1} más un desplazamiento de 4 \textit{bytes}.
+    \item Por otra parte, las instrucciones \textit{store} realizan la operación inversa: transfieren datos desde un registro hacia memoria. Un ejemplo de este tipo de acceso se muestra en el código \ref{lst:mem_access}.
+\end{itemize}
+
+\begin{lstlisting}[
+    style=miRISCV,
+    label={lst:mem_access},
+    caption={Ejemplo de instrucciones de acceso a memoria}
+]
+    .data
+        w1:     .word 14
+        b1:     .byte 120
+        .align 1
+        h1:     .half 22
+
+    .text
+        main:
+    
+            la t0, w1         # Dirección w1 -> t0
+            la t1, b1         # Dirección b1 -> t1
+            la t2, h1         # Dirección h1 -> t2
+    
+            lw t3,  0(t0)     # Memoria[t0] -> t3
+            lb t4,  0(t1)     # Memoria[t1] -> t4
+            lh t5, 0 (t2)     # Memoria[t2] -> t5
+    
+            # Return 
+            jr ra
+\end{lstlisting}
+
+En \ac{rv}, los accesos a memoria pueden emplearse de dos maneras: \textit{little-endian} y \textit{big-endian}. La arquitectura emplea la primera forma, donde el \textit{byte} menos significativo de una palabra se almacena en la dirección de memoria más baja. En cambio, en el formato \textit{big-endian}, dicha posición la ocupa el \textit{byte} más significativo~\cite[p.~187]{goossens_guide_2023}, \cite[p.~33]{andrew_waterman_risc-v_nodate}.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[c]{0.5\textwidth}
+        \centering
+        \small
+
+        \begin{bytefield}[bitwidth=0.8em]
+
+            % First row
+            \bitboxes{4}{{B3}{4A}{D7}{11}}  & \\
+
+            % Second row
+            \bitbox[]{4}{100}    &
+            \bitbox[]{4}{101}    &
+            \bitbox[]{4}{102}    &
+            \bitbox[]{4}{103}    &
+
+        \end{bytefield}
+        \caption{\textit{Little endian}}
+    \end{subfigure}% Horizontal alignment
+    \begin{subfigure}[c]{0.5\textwidth}
+        \centering
+        \begin{bytefield}[bitwidth=0.8em]
+
+            % First row
+            \bitboxes{4}{{11}{D7}{4A}{B3}}       & \\
+
+            % Second row
+            \bitbox[]{4}{100}    &
+            \bitbox[]{4}{101}    &
+            \bitbox[]{4}{102}    &
+            \bitbox[]{4}{103}    &
+
+        \end{bytefield}
+        \caption{\textit{Big endian}}
+    \end{subfigure}
+    \caption{Almacenamiento de la palabra \textbf{11D74AB3} en la dirección 100}
+    \label{fig:endiannes}
+\end{figure}
+
+\subsubsection{Misceláneas}
+Existe otro conjunto de instrucciones, como se indicó en la sección \ref{tit:rv32i}, destinadas a manipular los registros de control de estado, que clasificamos como instrucciones misceláneas (código~\ref{lst:miscelaneas}).
+
+\begin{lstlisting}[
+    style=miRISCV,
+    label={lst:miscelaneas},
+    caption={Ejemplo de instrucciones misceláneas}
+]
+    .text
+        main:
+    
+            # Leer el contador de ciclos en el registro a0
+            csrr a0, cycle
+
+            # Leer el valor actual de mstatus y
+            # sustituirlo por el contenido de t0.
+            # x10 recibe el valor anterior de mstatus.
+            csrrw x10, mstatus, t0
+
+            # Habilitar las interrupciones externas
+            # fijando el bit correspondiente en mstatus.
+            # x0 descarta el valor anterior del CSR.
+            csrrs x0, mstatus, 0x8 
+
+            # Deshabilitar las interrupciones
+            # limpiando el bit correspondiente en mstatus.
+            csrrc x0, mstatus, 0x8
+    
+            # Retornar al punto de llamada
+            jr ra
+\end{lstlisting}
+
+\subsection{\textit{Linker} y \textit{loader}} \label{sec:link_static}
+Tras compilar un programa escrito en un lenguaje de alto nivel se generan uno o varios archivos objeto. Estos contienen código máquina para la arquitectura destino, junto con información auxiliar como símbolos, etiquetas, referencias externas y datos de reubicación en memoria del código, que permiten determinar posteriormente las direcciones definitivas de las instrucciones y los datos. Además de los archivos objeto generados a partir del propio programa, el proceso de construcción puede requerir bibliotecas previamente compiladas de las que este depende.
+
+El \textit{linker}, o enlazador, se encarga de combinar estos archivos objeto y bibliotecas, resolver las referencias entre símbolos y generar el archivo ejecutable final. Este proceso puede realizarse de forma \textbf{estática}, incorporando al ejecutable todo el código necesario en tiempo de enlace, o de forma \textbf{dinámica}, delegando parte de la resolución y carga de bibliotecas al \ac{os} durante la ejecución del programa.
+
+\subsubsection{\textit{Linking} estático versus \textit{Linking} dinámico}
+En el enlazado (\textit{linking}) estático, las dependencias necesarias se incorporan al ejecutable durante el proceso de enlazado. Como resultado, el programa no necesita cargar dichas bibliotecas en tiempo de ejecución, pero el ejecutable generado suele tener mayor tamaño. Además, al quedar el código de las bibliotecas integrado en el fichero binario, el programa no se beneficia automáticamente de futuras actualizaciones, correcciones de errores o mejoras de seguridad realizadas sobre esas bibliotecas. La figura \ref{fig:static_linking} muestra una representación de este proceso.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{static_linking.png}
+    \caption{Proceso de \textit{linking} estático}
+    \label{fig:static_linking}
+\end{figure}
+
+Cuando hablamos de \textit{linking} dinámico, las bibliotecas no se incorporan directamente al ejecutable durante el enlazado. En su lugar, el ejecutable conserva referencias a las bibliotecas compartidas que necesita. El sistema operativo carga las librerías bajo demanda, en función del mecanismo utilizado. De este modo, si una biblioteca compartida ya se encuentra cargada en memoria, varios procesos pueden reutilizar sus mismas páginas de código, reduciendo el consumo de memoria y evitando duplicación innecesaria~\cite{alden_look_2024}. Este funcionamiento se representa en la figura \ref{fig:dynam_linking}.
+
+Durante este proceso, las referencias simbólicas pendientes se resuelven y las direcciones necesarias se ajustan mediante reubicación, o \textit{relocation}, lo cual permite que el código pueda ejecutarse correctamente aunque la biblioteca se cargue en una dirección de memoria distinta de la prevista inicialmente.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{dynamic_linking.png}
+    \caption{Inclusión de librerías entre \textit{linking} estático y dinámico \cite{difference_linking}}
+    \label{fig:dynam_linking}
+\end{figure}
+
+Finalmente, una vez terminado el proceso de compilación,  el \textit{loader}  carga el archivo ejecutable generado por el \textit{linker} a memoria y salta a la dirección de inicio, empezando la ejecución del programa. Actualmente, el \textit{loader} por excelencia es el \ac{os}, y se ejecuta en 2 pasos~\cite{silberschatz_operating_2018}.
+
+\begin{enumerate}
+    \item El \ac{os} crea un proceso para el programa mediante la llamada al sistema $fork()$.
+    \item El \textit{loader} es invocado mediante la función $exec()$, a la cuál se le pasa el nombre del ejecutable.
+\end{enumerate}
+
+Todo el proceso completo descrito hasta ahora, incluyendo la compilación del programa, se ve reflejado en la figura \ref{fig:compilation}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{whole_compilation.jpeg}
+    \caption{Proceso de compilación y ejecución de un programa \cite[p.~76]{silberschatz_operating_2018}}
+    \label{fig:compilation}
+\end{figure}
+
+\section{Instrucciones vectoriales} \label{sec:vectors}
+Las instrucciones vectoriales se emplean cuando un programa trabaja con conjuntos de datos sobre los que puede aplicarse una misma operación de forma simultánea. Uno de los modelos más extendidos para explotar este paralelismo de datos es \ac{simd}, en el que una única instrucción opera sobre varios elementos almacenados en registros vectoriales. En este enfoque, un registro puede dividirse en varios campos de menor tamaño, por ejemplo de 8, 16 o 32 \textit{bits}, y la misma operación se aplica en paralelo sobre todos ellos bajo el control de una única unidad de control.
+
+\begin{table}[]
+    \centering
+    \caption{Representación gráfica para la extensión vectorial}
+    \footnotesize
+    \begin{tabular}{|c|c|c|l|}
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{4}{|c|}{\textbf{Computación}}  \\ \hline
+        \rowcolor{Grey01!80}
+        \textit{Instrucción} & \textit{Variantes} & \textit{Formato} & \textit{Semántica} \\ \hline
+        \texttt{vector}  & \begin{tabular}[c]{@{}c@{}}add\\ mul\\ and\end{tabular}                           & \begin{tabular}[c]{@{}c@{}}\texttt{vadd vd, vs1, vs2}\\ \texttt{vmul vd, vs1, vs2}\\ \texttt{vand vd, vs1, vs2}\end{tabular}  & \begin{tabular}[c]{@{}c@{}}$vd = vs1 + vs2$\\ $vd = vs1 * vs2$\\ $vd = vs1 \& vs2$\end{tabular}                                               \\ \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{4}{|c|}{\textbf{Transferencia de datos}}                                                                                                                                                                                                                                                      \\ \hline
+        \texttt{vector}                 & \begin{tabular}[c]{@{}c@{}}\textit{load}\\ \textit{store}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\texttt{vle8.v vd, n(rs1)}\\ \texttt{vse8.v vd, n(rs1)}\end{tabular}       & \begin{tabular}[c]{@{}c@{}}Carga elementos de 1 \textit{byte} en \texttt{vd}\\ Carga segmentos de 1 \textit{byte} en \texttt{vd}\end{tabular}                                   \\ \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{4}{|c|}{\textbf{Intrucciones misceláneas}}                                                                                                                                                                                                                                                    \\ \hline
+        \texttt{vector set length}                  & \begin{tabular}[c]{@{}c@{}}-\\ inmediato \end{tabular}                            & \begin{tabular}[c]{@{}c@{}}\texttt{vsetvl rd, rs1 rs2}\\ \texttt{vsetivli rd, rs1, imm} \end{tabular}        & \begin{tabular}[c]{@{}c@{}}Configura registros vectoriales\end{tabular}                                                      \\
+        \hline
+    \end{tabular}
+    \label{fig:rv32v}
+\end{table}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{estructura_vectorial.png}
+    \caption{Unidad de procesamiento vectorial \cite{stallings_arquitecturas_nodate}}
+\end{figure}
+
+A pesar de esta capacidad para particionar los registros, muchas extensiones \ac{simd} se han incorporado históricamente de forma incremental sobre arquitecturas escalares ya existentes. Frente a este enfoque, diversos diseños orientados al paralelismo de datos optan por una organización vectorial, en la que el procesamiento se estructura explícitamente utilizando instrucciones y registros vectoriales.
+
+Arquitecturas como x86 y \acs{arm} han incorporado esta capacidad mediante extensiones específicas para operar sobre vectores, como \ac{avx}~\cite{avx_introduction} y \ac{sve}~\cite{sve_arm}, ampliamente utilizadas en aplicaciones de \ac{hpc} y de \textit{data science}~\cite{8324097,11333831,9852983}. Una característica relevante de estas extensiones es que el ancho de los registros vectoriales depende de la implementación, alcanzando hasta 512~\textit{bits} en el caso de \ac{avx} y hasta 2,048~\textit{bits} en el caso de \ac{sve}.
+
+Cuando una arquitectura incorpora soporte vectorial, se añaden registros vectoriales e instrucciones específicas para operar sobre ellos, complementando el conjunto de registros escalares y el resto de la implementación del procesador (figura \ref{fig:proc_vec}). Los registros vectoriales se diferencian de los registros escalares de propósito general en que pueden contener varios elementos de datos simultáneamente, lo que permite aplicar una misma operación sobre todos ellos en paralelo.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{procesador_vectorial.png}
+    \caption{Esquema de un procesador vectorial básico \cite{era_ingenieria_arquitectura_2021}}
+    \label{fig:proc_vec}
+\end{figure}
+
+\subsection{\ac{rvv}}
+
+De forma análoga a arquitecturas como x86 y \acs{arm}, \acs{rv} incorpora su propia extensión vectorial. En el caso de \ac{rvv}, el ancho de los registros vectoriales puede definirse hasta un máximo de 8,192~\textit{bytes}, equivalentes a 65,536~\textit{bits}. Esta capacidad se debe a que \ac{rvv} sigue un enfoque \textit{Vector-Length Agnostic}, en el que el código no depende de un ancho vectorial fijo, sino que adapta el número de elementos procesados a las características de la implementación y a la configuración establecida en tiempo de ejecución.
+
+A diferencia de extensiones con anchura fija, como \ac{avx}, este enfoque permite que una misma aplicación (formato binario) pueda ejecutarse sobre implementaciones con distintos anchos de registro vectorial sin necesidad de modificar el código fuente ni recompilarlo. La extensión vectorial de \acs{rv} añade 32 registros vectoriales, identificados como \texttt{v0}--\texttt{v31}, cuyo comportamiento queda definido principalmente por dos parámetros:
+
+\begin{itemize}
+    \item \texttt{VLEN}. Establece el ancho de los registros en \textit{bits} pudiendo ser modificado por las extensiones de longitud de vector (tabla \ref{tab:vl_ex}).
+    \item \texttt{ELEN}. Tamaño \textbf{máximo} en \textit{bits} que un dato puede tener dentro del registro vectorial.
+\end{itemize}
+
+\begin{table}[h]
+    \centering
+    \caption{Extensiones de longitud de vector. Adaptado de \cite[p.~390]{andrew_waterman_risc-v_2025}}
+    \begin{tabular}{|l|r|}
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{1}{|c|}{\textbf{Extensión}}  & \multicolumn{1}{|c|}{\textbf{\texttt{VLEN} mínimo (en \textit{bits})}}  \\ \hline
+        \textbf{Zvl32b}     & 32    \\
+        \textbf{Zvl256b}    & 128   \\
+        \textbf{Zvl1024b}   & 1,024  \\
+        \hline
+    \end{tabular}
+    \label{tab:vl_ex}
+\end{table}
+
+A partir de esta configuración, el primer paso para utilizar \ac{rvv} consiste en establecer los parámetros de operación vectorial mediante la instrucción \texttt{vsetvl}, recogida en la tabla \ref{fig:rv32v}. Esta instrucción determina el número de elementos que serán procesados por las instrucciones vectoriales, valor que queda almacenado en el \ac{csr} \texttt{vl}. Dicho valor depende tanto del número de elementos solicitado por el programa como de las capacidades de la implementación concreta. El código \ref{lst:vsetvl} muestra un ejemplo de uso de esta instrucción.
+
+\begin{lstlisting}[
+    style=miRISCV,
+    label={lst:vsetvl},
+    caption={Aplicación de la instrucción \texttt{vsetvl}}
+]
+    .text
+        main:
+    
+            # rd -> registro en el que se guarda el valor de vl
+            #
+            # rs1 -> número de elementos que se desea operar
+            #
+            # SEW -> define el tamaño de los elementos que se van a cargar en los registros
+            #
+            # LMUL -> especifica la agrupación de los registros
+            #
+            # t{a}{u} -> establece el comportamiento de los elementos tail
+            #
+            # m{a}{u} -> establece el comportamiento de las operaciones de enmascaramiento
+            vset{i}vl{i} rd, rs1, SEW, LMUL, t{a}{u}, m{a}{u}
+\end{lstlisting}
+
+ La instrucción \texttt{vsetvl} establece el valor del registro \texttt{vl}, que indica el número de elementos activos que serán procesados por las instrucciones vectoriales en una iteración concreta. Por el contrario, \texttt{VLMAX} representa el número máximo de elementos que pueden procesarse con la configuración vectorial actual.
+
+Esta distinción es importante porque una implementación puede ser capaz de operar, por ejemplo, con hasta 16 elementos, pero el programa puede necesitar procesar únicamente 4 en una iteración determinada. En ese caso, ajustar \texttt{vl} permite limitar el procesamiento realizado a los elementos realmente necesarios, evitando operaciones innecesarias. Por su parte, \texttt{VLMAX} no es un registro explícito, sino un valor derivado por la implementación a partir de los parámetros de configuración vectorial, según la siguiente expresión:
+
+\[ VLMAX\left( LMUL, SEW \right)=\frac{\left( VLEN \ast LMUL \right)}{SEW} \]
+
+\subsubsection{Tamaño de los elementos y agrupación}
+De la ecuación anterior se derivan 2 parámetros clave para configurar los registros:
+
+\begin{itemize}
+    \item \ac{sew}. Tamaño de los elementos que vamos a guardar en los registros. Este debe encontrarse en el rango de $8 \leqslant SEW\leqslant VLMAX$.
+    \item LMUL. Los registros vectoriales pueden ser agrupados aumentando así la capacidad de cómputo.
+\end{itemize}
+
+Un ejemplo de configuración de los registros vectoriales lo podemos ver en la figura \ref{fig:reg_vec_conf}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{vect_conf.png}
+    \caption{Distintas configuraciones de los registros vectoriales \cite[p.~20]{rvv_bsc}}
+    \label{fig:reg_vec_conf}
+\end{figure}
+
+A partir de la figura puede analizarse, en primer lugar, el caso con \texttt{\ac{sew}=16}~\textit{bits} y sin agrupación de registros vectoriales, es decir, con \texttt{LMUL=1}. Dado que el ancho del registro vectorial es de 128~\textit{bits}, el número máximo de elementos que puede contener el vector es \texttt{VLMAX=8}. No obstante, en el ejemplo mostrado no se procesan los ocho elementos disponibles, sino únicamente seis, ya que el valor configurado en el registro \texttt{vl} es \texttt{vl=6}. Como se indicó anteriormente, este valor puede modificarse dinámicamente en tiempo de ejecución para adaptar el número de elementos procesados a las necesidades de cada iteración.
+
+\subsubsection{Elementos \textit{tail} y operaciones de enmascaramiento}
+Tal como se muestra en la figura \ref{fig:reg_vec_conf}, puede ocurrir que algunos elementos en los registros vectoriales no participen en la operación actual debido al valor de \texttt{vl}. Estos elementos, representados en gris en la figura, se denominan \textit{tail elements}. Respecto a ellos, la extensión vectorial define dos políticas de tratamiento:
+
+\begin{itemize}
+    \item \textit{Undisturbed (tu)}. Los elementos \textit{tail} no se modifican en el registro destino.
+    \item \textit{Agnostic (ta)}. El procesador elige si aplicar una política \textit{undisturbed} o sustituir esos valores por puros 1s lógicos, liberando al procesador de operaciones pesadas de copiar o leer valores antiguos.
+\end{itemize}
+
+Las operaciones de enmascaramiento (también conocidas como predicación) son una técnica empleada para manejar el flujo de control de un programa al ejecutar instrucciones vectoriales. En lugar de hacer saltos condicionales en el código, el flujo de control se transforma en flujo de datos, representándolo como un valor almacenado dentro de un vector.
+
+Aunque todos los registros se pueden usar como máscaras, el registro \texttt{v0} puede utilizarse como el operando de máscara implícito para enmascarar una instrucción vectorial, teniendo una filosofía similar al registro \texttt{x0}. Respecto a los datos que no se computan, se sigue la misma política descrita anteriormente. Esta, así como los parametros configurables de los registros, se recogen en el \ac{csr} \texttt{vtype}.
+
+\subsection{\acsp{csr} vectoriales}
+\ac{rvv} añade 7 \acsp{csr} definidos en la tabla \ref{tab:vec_csrs}. A continuación se describe cada uno de los registros, indicando su nombre, dirección y funcionalidad.
+
+\begin{table}[ht]
+    \centering
+    \caption{Registros de control de estado vectoriales. Adaptado de \cite[p.~15]{andrew_waterman_risc-v_nodate}}
+    \begin{tabular}{|c|l|l|}
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{1}{|c|}{\textbf{Dirección}} & \multicolumn{1}{|c|}{\textbf{Nombre}}    & \multicolumn{1}{|c|}{\textbf{Descripción}}  \\ \hline
+        \texttt{0x008}     & \texttt{vstart}    & Índice a partir del que se aplica la operación     \\
+        \texttt{0x009}     & \texttt{vxsat}     & Indica si ha habido saturación     \\
+        \texttt{0x00A}     & \texttt{vxrm}      & Establece la política de redondeo     \\
+        \texttt{0x00F}     & \texttt{vcsr}      & Codifica conjuntamente \texttt{vxsat} y  \texttt{vxrm}    \\
+        \texttt{0xC20}     & \texttt{vl}        & Número de elementos que se va a computar     \\
+        \texttt{0xC21}     & \texttt{vtype}     & Configuración de los registros vectoriales     \\
+        \texttt{0xC22}     & \texttt{vlenb}     & Longitud en \textit{bytes} de un vector     \\
+        \hline
+    \end{tabular}
+    \label{tab:vec_csrs}
+\end{table}
+
+\subsubsection{vtype}
+Este registro define la configuración de los vectores mediante los parámetros descritos anteriormente. Aunque pertenece al espacio de \acp{csr}, su contenido no se modifica directamente mediante las instrucciones generales de acceso a \acp{csr}, sino a través de instrucciones de configuración vectorial como \texttt{vsetvl}. El campo \texttt{vill} indica que la configuración vectorial solicitada no es válida o no está soportada por la implementación. Por su parte, los campos \texttt{vma} y \texttt{vta} determinan la política aplicada, respectivamente, a los elementos enmascarados y a los elementos \textit{tail}. Finalmente, el campo \texttt{vsew} codifica el tamaño de los elementos en los registros vectoriales, mientras que \texttt{vlmul} indica el factor de agrupación de registros. Sus codificaciones se muestran en las tablas \ref{tab:vsew_cod} y \ref{tab:vlmul_cod}, respectivamente.
+
+%-----------------------------
+%
+%     VTYPE CODIFICATION
+%
+%-----------------------------
+\begin{figure}[h]
+    \centering
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{31, 30, 8, 7, 6, 5, 3, 2, 0} \\
+
+        % Second row
+        \bitbox{1}{\rotatebox{90}{\tiny VILL}}  &
+        \bitbox{23}{RESERVADO}                  &
+        \bitbox{1}{\rotatebox{90}{\tiny VMA}}   &
+        \bitbox{1}{\rotatebox{90}{\tiny VTA}}   &
+        \bitbox{3}{\scriptsize vsew[2:0]}       &
+        \bitbox{3}{\scriptsize vlmul[2:0]}
+
+    \end{bytefield}
+    \caption{Codificación del registro \texttt{vtype}}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Codificación del campo \texttt{vsew} del registro \texttt{vtype} \cite[p.~297]{andrew_waterman_risc-v_2025}}
+    \begin{tabular}{|c|c|}
+        \hline
+        \rowcolor{Grey01!80}
+        \multicolumn{1}{|c|}{\textbf{vsew[2:0]}}  & \multicolumn{1}{|c|}{\textbf{\acs{sew} (en \textit{bits})}}  \\ \hline
+        \texttt{000}        & 8            \\
+        \texttt{001}        & 16           \\
+        \texttt{010}        & 32           \\
+        \texttt{011}        & 64           \\
+        \texttt{100}        & Reservado    \\
+        \hline
+    \end{tabular}
+    \label{tab:vsew_cod}
+\end{table}
+
+\begin{table}[h]
+    \centering
+    \caption{Codificación del campo \texttt{vlmul} del registro \texttt{vtype} \cite[p.~299]{andrew_waterman_risc-v_2025}}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \rowcolor{Grey01!80}
+        \textbf{vlmul[2:0]}  & \textbf{LMUL} & \textbf{Grupos} & \textbf{Vectores por grupo} \\ \hline
+        \texttt{100}        & Reservado    & - & -  \\
+        \texttt{101}        & 1/8    & 32 & 1       \\
+        \texttt{110}        & 1/4   & 32 & 1        \\
+        \texttt{111}        & 1/2   & 32 & 1        \\
+        \texttt{000}        & 1     & 32 & 1        \\
+        \texttt{001}        & 2     & 16 & 2        \\
+        \texttt{010}        & 4     & 8 & 4         \\
+        \texttt{011}        & 8     & 4 & 8         \\
+        \hline
+    \end{tabular}
+    \label{tab:vlmul_cod}
+\end{table}
+
+\subsubsection{vl, vlenb y vstart}
+
+Estos 3 registros usan el mismo tipo de codificación: un registro de \texttt{XLEN} \textit{bits} en el que se almacena el correspondiente dato. Cabe destacar que el registro \texttt{vstart} puede ser modificado con las instrucciones \ac{csr} para empezar a trabajar a partir de un elemento en concreto, pero su uso determinado se destina a fallos de ejecución. Cuando ocurre una interrupción o una excepción, el \textit{hardware} escribe en \texttt{vstart} la posición del elemento en el que se produjo el evento, para una vez resuelto el incidente, reanudar la instrucción a partir de ese dato. Todas las instrucciones destinadas a operar con vectores ponen este registro a 0.
+
+\subsubsection{vxrm}
+Los 2 \textit{bits} menos significativos de este registro (\texttt{vxrm[1:0]}) determinan el modo de redondeo a aplicar a los resultados de las operaciones, según la codificación que se muestra en la tabla \ref{tab:round_cod}. El resto de \textit{bits} deben estar a 0.
+
+\begin{table}[h]
+    \centering
+    \caption{Políticas de redondeo determinadas por el registro \texttt{vxrm}}
+    \begin{tabular}{|c|c|l|}
+        \hline
+        \rowcolor{Grey01!80}  
+        \multicolumn{1}{|c|}{\textbf{vxrm[2:0]}} & \multicolumn{1}{|c|}{\textbf{Abreviación}}   & \multicolumn{1}{|c|}{\textbf{Función}}                      \\ \hline
+        \texttt{00}        & \acs{rnu}              & Redondeo al más cercano hacia arriba  \\
+        \texttt{01}        & \acs{rne}              & Redondeo al par más cercano           \\
+        \texttt{10}        & \acs{rdn}              & Truncamiento                          \\
+        \texttt{11}        & \acs{rod}              & Redondeo al impar                     \\
+        \hline
+    \end{tabular}
+    \label{tab:round_cod}
+\end{table}
+
+\subsubsection{vxsat}
+Este \ac{csr} utiliza el \textit{bit} menos significativo para indicar si ha habido saturación al hacer algún cálculo, es decir, si el elemento resultante excede el \ac{sew} indicado en la implementación. Cuando ocurre, el resultado es \textit{reemplazado por el valor representable más cercano} \cite[p~349]{andrew_waterman_risc-v_2025} y pone a 1 \texttt{vxsat[0]}. El resto de \textit{bits} (\texttt{vxsat[XLEN-1:1]}) deben estar a 0.
+
+\subsubsection{vcsr}
+Los 2 \ac{csr} descritos anteriormente pueden ser accedidos también por los campos de este registro con la codificación mostrada en la figura \ref{fig:vcsr}.
+
+%-----------------------------
+%
+%     VCSR CODIFICATION
+%
+%-----------------------------
+\begin{figure}[h]
+    \centering
+    \begin{bytefield}[bitwidth=1.2em, endianness=big]{32}
+
+        % First row
+        \bitheader{31, 3, 2, 1, 0} \\
+
+        % Second row
+        \bitbox{29}{RESERVADO}                  &
+        \bitbox{2}{\tiny vxrm[1:0]}      &
+        \bitbox{1}{\rotatebox{90}{\tiny VXSAT}}
+
+    \end{bytefield}
+    \caption{Codificación del registro \texttt{vcsr}}
+    \label{fig:vcsr}
+\end{figure}
+
+\subsection{Abstracción de la \acs{isa} para instrucciones vectoriales}
+A continuación se presenta un ejemplo de utilización de instrucciones vectoriales, en el que se realiza la suma de dos vectores con valore enteros \texttt{vec1} y \texttt{vec2} (código \ref{lst:vec_op}). Como se pueden apreciar, los vectores se cargan en los registros vectoriales \texttt{v1} y \texttt{v2} y el resultado se almacena en \texttt{v0}.  Algunas de las instrucciones disponibles en esta extensión se recogen en el apéndice \ref{ap}. En el código \ref{lst:vec_op} no se especifican explícitamente políticas para los \textit{tail elements} ni para las operaciones enmascaradas, por lo que el comportamiento aplicado será \textit{agnostic}. Al no establecer de forma explícita una determinada agrupación de registros, se considera que \texttt{LMUL=1}. 
+
+\begin{lstlisting}[
+    style=miRISCV,
+    label=lst:vec_op,
+    caption={Suma de 2 vectores en \acs{rvv} en bajo nivel}
+]
+    .data
+    	vec1: .byte 1, 2, 3, 4
+    	vec2: .byte 1, 2, 3, 4
+    	# Almacena 8 bytes para guardar el resultado final
+    	result: .zero 8
+
+    main:
+    	vsetivli zero, 4, e8
+
+    	# Carga el contenido de 'vec1'
+    	la a0, vec1
+    	vle8.v v1, (a0)
+
+    	# Carga el contenido de 'vec2'
+    	la a0, vec2
+    	vle8.v v2, (a0)
+
+    	# Ejecuta la operación en 'v0'
+    	vadd.vv v0, v1, v2
+
+    	# Guarda el resultado en memoria
+    	la a0, result
+    	vse8.v v0, (a0)
+\end{lstlisting}
+
+El código \ref{lst:nvec_op} muestra la operación equivalente sin utilizar instrucciones vectoriales. Como se puede observar, al procesar los elementos de forma escalar es necesario repetir explícitamente las operaciones de carga, suma y almacenamiento para cada posición en memoria de los componentes del vector. Estas operaciones implican la presencia de distintos bucles, que en el código se muestra desenrollado. La consecuencia inmediata es que se incrementa de forma considerable el número de instrucciones ejecutadas y, en consecuencia, aumenta el tiempo de ejecución, frente a una implementación vectorial, donde una única instrucción opera simultáneamente sobre varios datos de forma concurrente.
+
+\begin{lstlisting}[
+    style=miRISCV,
+    label=lst:nvec_op,
+    caption={Suma de 2 vectores sin instrucciones vectoriales}
+]
+    .data
+        vec1:   .byte 1, 2, 3, 4
+        vec2:   .byte 1, 2, 3, 4
+        result: .zero 8
+
+    .text
+    main:
+        # Cargar direcciones base
+        la a0, vec1
+        la a1, vec2
+        la a2, result
+
+        # result[0] = vec1[0] + vec2[0]
+        lb t0, 0(a0)
+        lb t1, 0(a1)
+        add t2, t0, t1
+        sb t2, 0(a2)
+
+        # result[1] = vec1[1] + vec2[1]
+        lb t0, 1(a0)
+        lb t1, 1(a1)
+        add t2, t0, t1
+        sb t2, 1(a2)
+
+        # result[2] = vec1[2] + vec2[2]
+        lb t0, 2(a0)
+        lb t1, 2(a1)
+        add t2, t0, t1
+        sb t2, 2(a2)
+
+        # result[3] = vec1[3] + vec2[3]
+        lb t0, 3(a0)
+        lb t1, 3(a1)
+        add t2, t0, t1
+        sb t2, 3(a2)
+\end{lstlisting}
+\section{Conclusiones}
+En este capítulo se ha presentado en detalle la arquitectura RISC-V, explicando los aspectos más relevantes de los formatos de instrucción, la organización de los registros, modos de funcionamiento, organización de la memoria y otros detalles necesarios para entender su funcionalidad. Finalmente, se presentan las extensiones vectoriales soportadas por RISC-V (RVV), dada la importancia que supone para este TFG. Aspectos claves como la organización de los registros vectoriales y la libertad de configuración, no presentes en otras especificaciones ISA actuales. 
+Podemos concluir que la modularidad y extensibilidad de RISC-V contribuyen de forma notoria a la creación de procesadores energéticamente eficientes.

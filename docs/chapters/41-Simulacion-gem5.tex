@@ -1,0 +1,229 @@
+\chapter{Simulación mediante gem5} \label{chap:gem5}
+Hasta ahora, el trabajo se ha centrado en dos niveles de análisis. En primer lugar, se utiliza \acs{qemu} para validar funcionalmente que los binarios generados para \acs{rv} pueden ejecutarse correctamente. En segundo lugar, se emplea \ac{rave} como \textit{plug-in} de \acs{qemu} para estudiar el comportamiento del código vectorizado, obteniendo métricas relacionadas con el número de instrucciones escalares y vectoriales, la longitud vectorial activa y el tipo de operaciones ejecutadas.
+
+Ambas herramientas son adecuadas a nivel funcional, pero no para estudiar de forma representativa el comportamiento temporal de una arquitectura concreta. Por este motivo, en este capítulo se introduce el uso de \textbf{gem5}, como herramienta de simulación de arquitecturas de computadores ampliamente utilizado en investigación, que permite modelar sistemas \textit{hardware} con precisión a nivel de ciclo y evaluar el impacto de distintas configuraciones a nivel de arquitectura~\cite{gem5}.
+
+\section{Características}
+A diferencia de \acs{qemu}, cuyo objetivo principal es ejecutar de forma rápida un binario preservando su comportamiento funcional, gem5 permite construir una plataforma simulada y modificar parámetros del sistema, como el tipo de \ac{cpu}, la organización de las memorias caché, la memoria principal o el modo de simulación. Esta capacidad lo convierte en una herramienta más adecuada para obtener métricas como el número de ciclos simulados, el \acs{cpi}, el \acs{ipc}, la latencia de memoria o el comportamiento de la jerarquía de memoria caché.
+
+Una característica importante de gem5 es su diseño modular. El usuario define mediante \textit{scripts} de Python el sistema que desea simular, instanciando y parametrizando los distintos componentes. De este modo, es posible construir configuraciones con distintos modelos de \ac{cpu}, niveles de caché, controladores de memoria o dispositivos de \ac{io}. Esta organización permite realizar estudios comparativos modificando únicamente ciertos parámetros de la plataforma simulada.
+
+La figura \ref{fig:gem5_arch_config} muestra la arquitectura modular de gem5, destacando los bloques que han sido configurados en este trabajo. Entre ellos se encuentran el modelo de \ac{cpu}, la \ac{isa} empleada, el sistema de memoria, las cachés y la memoria principal.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{gem5_arch_config.png}
+    \caption{Bloques de gem5 configurados para la simulación del sistema. Adaptado de \cite{gem5}}
+    \label{fig:gem5_arch_config}
+\end{figure}
+
+Además, gem5 puede ejecutarse en dos modos (figura \ref{fig:gem5_modes}):
+
+\begin{itemize}
+    \item \textit{\textbf{Full system}}: el simulador modela una plataforma completa capaz de arrancar un \ac{os}.
+    \item \textit{\textbf{Syscall emulation}}: la aplicación a valorar se ejecuta directamente y emula las llamadas al sistema.
+\end{itemize}
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[c]{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.75\linewidth]{gem5_fs_mode.png}
+        \caption{Abstracción del sistema \\ simulado en modo \textit{full system}}
+    \end{subfigure}% Horizontal alignment
+    \begin{subfigure}[c]{0.5\textwidth}
+        \centering
+        \includegraphics[width=0.75\linewidth]{gem5_sc_mode.png}
+        \caption{Abstracción del sistema \\ simulado en modo \textit{syscall emulation}}
+    \end{subfigure}
+    \caption{Modos principales de ejecución en gem5. Adaptado de \cite{gem5}}
+    \label{fig:gem5_modes}
+\end{figure}
+
+\section{Modelo simulado}
+La configuración concreta del procesador se ha realizado mediante la clase \texttt{RVVCore}, mostrada en el código \ref{cod:gem5_model}. Esta clase permite instanciar un núcleo \acs{rv} y modificar los parámetros \texttt{VLEN} y \texttt{ELEN} asociados a \ac{rvv}. De esta forma es posible ejecutar una misma aplicación con distintas longitudes de registro y estudiar cómo varía su comportamiento.
+
+\begin{lstlisting}[
+    style=python,
+    label={cod:gem5_model},
+    caption={Modelo de procesador \acs{rv} con soporte vectorial configurado en gem5}
+] 
+  class RVVCore(BaseCPUCore): 
+      def __init__(self, elen, vlen, cpu_id):
+          super().__init__(core=RiscvMinorCPU(cpu_id=cpu_id), isa=ISA.RISCV)
+          self.core.isa[0].elen = elen
+          self.core.isa[0].vlen = vlen
+  
+  parser = argparse.ArgumentParser()
+  parser.add_argument('-c', '--cores', required=False, type=int, default=1)
+  parser.add_argument('-v', '--vlen', required=False, type=int, default=256)
+  parser.add_argument('-e', '--elen', required=False, type=int, default=64)
+  args = parser.parse_args()
+  
+  cache_hierarchy = PrivateL1PrivateL2CacheHierarchy(l1d_size='32KiB', l1i_size='32KiB', l2_size='512KiB')
+  
+  memory = SingleChannelDDR3_1600()
+  
+  processor = BaseCPUProcessor(
+      cores=[RVVCore(args.elen, args.vlen, i) for i in range(args.cores)]
+  )
+  
+  board = SimpleBoard(
+      clk_freq='1GHz',
+      processor=processor,
+      memory=memory,
+      cache_hierarchy=cache_hierarchy
+  )
+
+  thispath = os.path.dirname(os.path.realpath(__file__))
+  binary_path = os.path.abspath(os.path.join(
+      thispath,
+      '../../',
+      'ruta/al/binario',
+  ))
+  
+  binary_arguments = [
+      # En caso de ser necesario
+  ]
+  
+  binary = BinaryResource(local_path=binary_path)
+  
+  board.set_se_binary_workload(binary, arguments=binary_arguments)
+  
+  simulator = Simulator(board=board)
+  print('Beginning simulation!')
+  simulator.run()
+\end{lstlisting}
+
+Además del núcleo, se han definido otros componentes necesarios para construir el sistema simulado, como la jerarquía de caché (línea 13), la memoria principal (línea 15),  el número de núcleos (líneas 17-19) y la frecuencia de reloj (línea 22). La elección de estos parámetros no es arbitraria, sino que busca aproximar, dentro de las posibilidades que ofrece gem5, una configuración representativa del sistema formado por CVA6 y Ara (capítulo \ref{chap:plataforma}). Este tipo de aproximación ya ha sido utilizado en otros trabajos para modelar plataformas basadas en el mismo procesador dentro de gem5, como se ve en \cite{cva6_gem5}.
+
+Por último, las líneas finales del código definen la carga de trabajo que se va a ejecutar en el sistema simulado. Para ello, se obtiene la ruta del binario, se especifican sus posibles argumentos y se encapsula mediante \texttt{BinaryResource}. Posteriormente, dicho binario se asigna a la plataforma mediante \texttt{set\_se\_binary\_workload}, preparando así la simulación en modo de emulación de llamadas al sistema. Finalmente, se instancia el objeto \texttt{Simulator}, encargado de gestionar la ejecución de la configuración definida.
+
+\section{Prestaciones obtenidas}
+De forma análoga al análisis realizado con \ac{rave}, el estudio con gem5 se ha centrado en modificar el valor de \texttt{VLEN} para observar cómo afecta al comportamiento de la aplicación. La diferencia principal es que, en este caso, la simulación no solo permite obtener el número de instrucciones ejecutadas, sino también métricas temporales asociadas al sistema simulado.
+
+Además, mientras que en el apartado anterior el análisis se centró en un único ejemplo de MFEM, en esta fase se han evaluado varios ejemplos de la librería. El objetivo es comprobar si el comportamiento observado previamente, especialmente el estancamiento de la mejora al aumentar \texttt{VLEN} más allá de cierto valor, se mantiene en cargas de trabajo distintas. Junto con el número de instrucciones simuladas, las otras métricas consideradas para el análisis son:
+
+\begin{itemize}
+    \item \textbf{\ac{cpi}}. Número medio de ciclos de reloj necesarios para ejecutar una instrucción.
+    \item \textbf{\ac{ipc}}. Número medio de instrucciones ejecutadas por ciclo de reloj, utilizado como indicador del paralelismo aprovechado por la arquitectura.
+    \item \textbf{Tiempo de simulación}. Tiempo simulado necesario para completar la ejecución de la aplicación, entendido como una estimación de su latencia dentro de la plataforma modelada.
+\end{itemize}
+
+Además del ejemplo 2, se han simulado también los ejemplos 3 y 7 de MFEM. El ejemplo 3 plantea un problema electromagnético tridimensional asociado a la formulación de Maxwell definida, discretizado mediante espacios de elementos finitos de tipo \(H(\mathrm{curl})\). Por su parte, el ejemplo 7 trabaja con mallas de superficie y resuelve una versión del problema de Poisson apantallado sobre una esfera unitaria, destacando aspectos como la generación de malla, el refinamiento y el uso de elementos finitos de alto orden.
+
+\begin{table}[h]
+    \centering
+    \caption{Prestaciones obtenidas para el ejemplo 2 de MFEM}
+    \begin{tabular}{|r|r|r|r|r|}
+        \hline
+        \rowcolor{Grey01!80}  
+        \multicolumn{1}{|c|}{\textbf{VLEN (bits)}} & \multicolumn{1}{|c|}{\textbf{\acs{cpi}}}   & 
+        \multicolumn{1}{|c|}{\textbf{\acs{ipc}}} & \multicolumn{1}{|c|}{\textbf{Latencia (ms)}}  & 
+        \multicolumn{1}{|c|}{\textbf{Instrucciones ejecutadas}} \\ \hline
+        0    & 1.180386 & 0.847180 & 2,674.503 & 2,265,787,012 \\
+        128  & 1.415148 & 0.706640 & 1,062.320 & 750,677,182 \\
+        512  & 1.402979 & 0.712769 &   662.550 & 472,244,887 \\
+        1,024 & 1.344970 & 0.743511 &   541.909 & 402,915,644 \\
+        2,048 & 1.351594 & 0.739867 &   541.500 & 400,637,554 \\
+        4,096 & 1.356281 & 0.737310 &   541.802 & 399,476,012 \\
+        \hline
+    \end{tabular}
+    \label{tab:prestaciones_mfem_ex2}
+\end{table}
+
+\begin{table}[h]
+    \centering
+    \caption{Prestaciones obtenidas para el ejemplo 3 de MFEM}
+    \begin{tabular}{|r|r|r|r|r|}
+        \hline
+        \rowcolor{Grey01!80}  
+        \multicolumn{1}{|c|}{\textbf{VLEN (bits)}} & \multicolumn{1}{|c|}{\textbf{\acs{cpi}}}   & 
+        \multicolumn{1}{|c|}{\textbf{\acs{ipc}}} & \multicolumn{1}{|c|}{\textbf{Latencia (ms)}} & 
+        \multicolumn{1}{|c|}{\textbf{Instrucciones ejecutadas}} \\ \hline
+        0    & 1.117066 & 0.895202 & 30,734.535 & 27,513,619,674 \\
+        512  & 1.358649 & 0.736025 &  6,458.760  &   753,809,589 \\
+        1,024 & 1.324571 & 0.754961 &  5,957.014  &   400,637,554 \\
+        2,048 & 1.310979 & 0.762789 &  5,741.351  &   399,476,012 \\
+        4,096 & 1.312337 & 0.761990 &  5,741.242  &   374,821,154 \\
+        \hline
+    \end{tabular}
+    \label{tab:prestaciones_mfem_ex3}
+\end{table}
+
+\begin{table}[h]
+    \centering
+    \caption{Prestaciones obtenidas para el ejemplo 7 de MFEM}
+    \begin{tabular}{|r|r|r|r|r|}
+        \hline
+        \rowcolor{Grey01!80}  
+        \multicolumn{1}{|c|}{\textbf{VLEN (bits)}} & \multicolumn{1}{|c|}{\textbf{\acs{cpi}}}   & 
+        \multicolumn{1}{|c|}{\textbf{\acs{ipc}}} & \multicolumn{1}{|c|}{\textbf{Latencia (ms)}} & \multicolumn{1}{|c|}{\textbf{Instrucciones ejecutadas}} \\ \hline
+        0    & 1.073453 & 0.931573 & 204.065 & 190,101,691 \\
+        128  & 1.222952 & 0.817694 &  38.551 &  31,522,901 \\
+        2,048 & 1.113426 & 0.898129 &  29.653 &  26,631,978 \\
+        4,096 & 1.114397 & 0.897347 &  29.667 &  26,621,751 \\
+        \hline
+    \end{tabular}
+    \label{tab:prestaciones_mfem_ex7}
+\end{table}
+
+A partir de los resultados mostrados en las tablas \ref{tab:prestaciones_mfem_ex2}--\ref{tab:prestaciones_mfem_ex7}, se confirma la tendencia observada previamente con \ac{rave}: al aumentar \texttt{VLEN}, el número total de instrucciones ejecutadas disminuye de forma notable respecto a la ejecución escalar, lo que conlleva una reducción clara de la latencia simulada. Por ejemplo, en el ejemplo 3 la latencia se reduce casi un 82~\% respecto a su versión escalar.
+
+De la misma manera, los resultados vuelven a mostrar que la mejora no crece indefinidamente. Como se aprecia en la figura \ref{fig:metricas_gem5}, a partir de cierto valor de \texttt{VLEN} la latencia tiende a estabilizarse, comportamiento que también se observa en el número de instrucciones de las tablas anteriores. Esto refuerza la conclusión obtenida con \ac{rave}: una vez que la longitud vectorial disponible es suficiente para explotar el paralelismo presente en la aplicación, seguir aumentando \texttt{VLEN} apenas aporta beneficio adicional. En ese punto, el rendimiento queda limitado por otros factores, como la parte escalar del código, la estructura de los bucles o los accesos a memoria. Situación similar ocurre con el indicador de las instrucciones por ciclo para los distintos casos, que pueden ser beneficiados por la presencia de los datos necesarios en los registros vectoriales.
+
+\begin{figure}[h]
+    \centering
+    % FILA 1: Ejemplo 2
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ej2_metricas-x.png}
+        \caption{Latencia de ejecución del ejemplo 2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ej2_metricas-y.png}
+        \caption{IPC del ejemplo 2}
+    \end{subfigure}
+     % Espacio vertical entre la primera y segunda fila
+    \vspace{0.5cm}
+    % FILA 2: Ejemplo 3
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ej3_metricas-x.png}
+        \caption{Latencia de ejecución del ejemplo 3}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ej3_metricas-y.png}
+        \caption{IPC del ejemplo 3}
+    \end{subfigure}
+         % Espacio vertical entre la primera y segunda fila
+         \vspace{0.5cm}
+         % FILA 3: Ejemplo 7
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ej7_metricas-x.png}
+        \caption{Latencia de ejecución del ejemplo 7}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ej7_metricas-y.png}
+        \caption{IPC del ejemplo 7.}
+    \end{subfigure}   
+    \caption{Latencia obtenida en gem5 para distintos valores de \texttt{VLEN}}
+    \label{fig:metricas_gem5}
+\end{figure}
+
+
+\section{Conclusiones}
+En este capítulo se ha utilizado gem5 para complementar el análisis funcional realizado previamente con QEMU y RAVE. La configuración desarrollada permite modificar parámetros de la extensión vectorial, especialmente \texttt{VLEN}, y obtener métricas adicionales como el \acs{cpi}, el \acs{ipc} y la latencia simulada.
+
+Los resultados obtenidos para los ejemplos seleccionados de MFEM confirman que la utilización de \acs{rvv} reduce de forma significativa el número de instrucciones y el tiempo de ejecución respecto a las versiones escalares, siendo esta reducción de aproximadamente el 82\% en el caso del ejemplo 3, siguiendo una tendencia igual en las distintas cargas evaluadas.
+
+No obstante, también se comprueba que el incremento de \texttt{VLEN} no proporciona una mejora proporcional e indefinida. Una vez que la longitud vectorial disponible permite cubrir el paralelismo presente en los bucles de la aplicación, tanto el número de instrucciones como la latencia tienden a estabilizarse. A partir de ese punto, el rendimiento queda condicionado por otros factores, como la parte escalar del programa, la estructura de los bucles y los accesos a memoria.
+
+%TBD
