@@ -5,5 +5,6 @@ docs/*.fls
 !docs/00_index.tex
 docs/chapters/*.aux
 docs/.DS_Store
+docs/images/*pptx
 .vscode/
 *xlsx
