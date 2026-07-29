@@ -22,6 +22,10 @@
 	</picture>
 </div>
 
+# Introduction
+This project focuses on the computational simulation of physical phenomena—such as structural deformation—using the _Finite Element Method_ (FEM). To address this challenge, it proposes leveraging the RISC-V architecture, with a primary focus on its **vector** extension (RVV), while exploring a possible pathway for hardware prototyping on an FPGA.
+
+
 <!-- 
 --------------------------------
 	PROJECT FOLDER STRUCTURE
