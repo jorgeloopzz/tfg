@@ -34,11 +34,11 @@ tfg							- Project home folder
 │
 ├── docs					- Documentation
 │   ├── bibliographies		- References
-│   ├── chapters			- LaTeX sources for the thesis
-│   ├── images				- Figures and logos
+│   ├── chapters			- LaTeX sources for the thesis' report
+│   ├── images				- Figures
 │   └── lib					- LaTeX extra modules
 │
-└── src						- Source code
+└── src						- For testing with RISC-V assembly
 ```
 
 <!-- 
