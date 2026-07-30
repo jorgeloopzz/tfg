@@ -49,6 +49,11 @@ tfg							- Project home folder
 └── src						- For testing with RISC-V assembly
 ```
 
+<!-- 
+--------------------------------
+	 FINITE ELEMENT METHOD
+--------------------------------
+ -->
 # Finite Element Method
 The FEM is a numerical method applied to analyze an object deformation under applied forces in order to evaluate key physical variables such as the *stress*, *strain* or *displacement*. The work's interest on this field comes motivated by its connection with the [OASIS-HARMONIE](https://accedacris.ulpgc.es/cris/project/pj02841/informacionnew.html) project, which aims to model brain deformation when cranial pressure is relieved during surgical procedures.
 
@@ -79,6 +84,11 @@ $$\begin{Bmatrix} f_{x1} \\ f_{y1} \\ m_1 \\ f_{x2} \\ f_{y2} \\ m_2 \end{Bmatri
 
 Then, we can conclude that the FEM depends intensively on matrix operations.
 
+<!-- 
+--------------------------------
+	   RISC-V ARCHITECTURE
+--------------------------------
+ -->
 # RISC-V architecture
 RISC-V is an open and modular architecture. Instead of following the standard way of developing _Instruction Set Architectures_ (ISAs), where the features of the architecture are added incrementally, RISC-V relies on a small base instruction set that can be tailored using optional features, also known as **extensions**. These extensions are denoted by letters:
 
