@@ -51,6 +51,19 @@ tfg							- Project home folder
 
 <!-- 
 --------------------------------
+	  PROJECT'S OBJECTIVES
+--------------------------------
+ -->
+# Objectives
+- **O1.** Analyze the RISC-V architecture and its capability to extend the instruction set, tailoring it to the specific domain problem. Special attention is given to vector extensions and their programming model.
+- **O2.** Transform representative algorithms of the problem into the vector programming model, serving as a functional and performance baseline.
+- **O3.** Implement a RISC-V-based hardware platform incorporating a vector hardware accelerator as an IP (*Intellectual Property*) core.
+- **O4.** Integrate the application into the platform, optimizing the hardware/software communication.
+- **O5.** Functionally validate the complete system, providing metrics for performance, area utilization, and energy consumption.
+- **O6.** Document the design process and results, preparing the final Bachelor's Thesis report and presentation for defense.
+
+<!-- 
+--------------------------------
 	 FINITE ELEMENT METHOD
 --------------------------------
  -->
