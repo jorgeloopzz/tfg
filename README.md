@@ -49,6 +49,36 @@ tfg							- Project home folder
 └── src						- For testing with RISC-V assembly
 ```
 
+# Finite Element Method
+The FEM is a numerical method applied to analyze an object deformation under applied forces in order to evaluate key physical variables such as the *stress*, *strain* or *displacement*. The work's interest on this field comes motivated by its connection with the [OASIS-HARMONIE](https://accedacris.ulpgc.es/cris/project/pj02841/informacionnew.html) project, which aims to model brain deformation when cranial pressure is relieved during surgical procedures.
+
+Calculating the deformation of an object, such as a beam, is mathematically complex due to its continuous domain and geometry. However, we can split the beam into smaller, manageable subregions with simpler geometries. This process is known as domain discretization.
+
+<div style="display: flex; justify-content: center;">
+	<figure>
+		<img src="docs/images/viga-no_discretizada.png">
+		<figcaption align="center">
+			Continuous beam
+		</figcaption>
+	</figure>
+	<figure>
+		<img src="docs/images/viga-discretizada.png">
+		<figcaption align="center">
+			Discretized beam
+		</figcaption>
+	</figure>
+</div>
+
+Hence, FEM breaks down a complex problem into a collection of smaller, simpler subproblems.
+
+Mathematically, the formulation relies on *Hooke's Law*, where the vector of applied forces is equal to the stiffness matrix[^stiffness] multiplied by the vector of unknown displacements:
+
+[^stiffness]: Represents the structural resistance of an object against deformation when external forces are applied.
+
+$$\begin{Bmatrix} f_{x1} \\ f_{y1} \\ m_1 \\ f_{x2} \\ f_{y2} \\ m_2 \end{Bmatrix} = \begin{bmatrix} k_{11} & k_{12} & k_{13} & k_{14} & k_{15} & k_{16} \\ k_{21} & k_{22} & k_{23} & k_{24} & k_{25} & k_{26} \\ k_{31} & k_{32} & k_{33} & k_{34} & k_{35} & k_{36} \\ k_{41} & k_{42} & k_{43} & k_{44} & k_{45} & k_{46} \\ k_{51} & k_{52} & k_{53} & k_{54} & k_{55} & k_{56} \\ k_{61} & k_{62} & k_{63} & k_{64} & k_{65} & k_{66} \end{bmatrix} \begin{Bmatrix} u_1 \\ v_1 \\ \theta_1 \\ u_2 \\ v_2 \\ \theta_2 \end{Bmatrix}$$
+
+Then, we can conclude that the FEM depends intensively on matrix operations.
+
 # RISC-V architecture
 RISC-V is an open and modular architecture. Instead of following the standard way of developing _Instruction Set Architectures_ (ISAs), where the features of the architecture are added incrementally, RISC-V relies on a small base instruction set that can be tailored using optional features, also known as **extensions**. These extensions are denoted by letters:
 
