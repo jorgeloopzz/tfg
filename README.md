@@ -137,6 +137,73 @@ This configuration is applied by executing the *vsetvl* instruction, specifying 
 vsetvl rd, rs1, SEW, LMUL, t{a}{u}, m{a}{u}
 ```
 
+# Methodology
+The next graph shows the development methodology followed to achieve the objectives proposed for this project.
+
+<figure>
+	<img src="docs/images/methodology-flowchart.png">
+</figure>
+
+## FEM library
+There are several *free* and *open-source* FEM software implementations available to evaluate performance in different contexts such as *High-Performance Computing* (HPC). Among the different options, three libraries were evaluated:
+
+- [FreeFEM](https://freefem.org/): featuring its own *Domain Specific Language* (DSL), it supports 2D and 3D dimensional simulations, mainly aimed at physics and mathematics problems.
+- [Sparselizard](https://orbi.uliege.be/handle/2268/216780): written entirely in C++, also capable of performing multi-domain simulations (1D, 2D and 3D) with high precision, Sparselizard solves partial differential equations for different object geometries.
+- [MFEM](https://mfem.org/): it's an open-source toolbox, which splits the **mesh**, the fem **space** and the linear algebra solvers, as illustrated on the figure below. MFEM provides a wide range of scientific examples, such as linear elasticity problems, that can be executed on diverse hardware platforms.
+
+<figure>
+	<img src="docs/images/mfems_architecture.jpg">
+</figure>
+
+Unlike the other libraries discussed earlier, MFEM does not rely on third-party libraries in order to be built, significantly simplifying the cross-compilation. As it's fully written in C++, as well as *FreeFEM* and *Sparselizard*, it integrates seamlessly with RISC-V toolchains. Another criterion considered is the availability of [examples](https://mfem.org/examples) MFEM provides to evaluate the library in realistic application scenarios.
+
+## Tools
+The next table gathers the different tools used throughout the project:
+
+<div align="center">
+
+| Toolchains | OS with RISC-V support | Emulators and simulators |  Others  |
+|------------|------------------------|--------------------------|----------|
+| Binutils   | Linux                  | Spike                    | OpenOCD  |
+| GlibC      | FreeBSD                | Creator                  | Valgrind |
+| GCC        | OpenBSD                | Ripes                    | U-Boot   |
+| GNU GDB    |                        | QEMU                     |          |
+| LLVM       |                        | gem5                     |          |
+
+</div>
+
+## Cross-compilation to RVV
+This process is already described on [this](https://git.iuma.ulpgc.es:8300/jlviera/fem-algorithm-riscv) repository. To sum up:
+
+1. Obtain RISC-V's toolchains and ensure you have the compilers on your `PATH`.
+2. Get *MFEM* source code:
+
+```bash
+git clone --depth=1 --branch v4.9 https://github.com/mfem/mfem.git
+
+cd mfem
+```
+
+3. Configure the compilation and build:
+
+```bash
+make config CXX=riscv64-unknown-linux-gnu-g++ CXXFLAGS="-O3 -march=rv64gcv -mabi=lp64d"
+
+make -j$(nproc)
+```
+
+4. Once generated, we are able to compile one of the examples MFEM provides by running `make ex$` where `$` is the number of the example. Actually the next command is executed:
+
+```bash
+riscv64-unknown-linux-gnu-g++ -O3 -march=rv64gcv -mabi=lp64d -I.. ex2.cpp –o ex2 -L.. -lmfem -lrt -static
+```
+
+We can verify the RVV usage by running:
+
+```bash
+riscv64-unknown-linux-gnu-objdump -d $EXAMPLE | grep -E 'vset'
+```
+
 <!-- 
 --------------------------------
 	LICENSE
