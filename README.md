@@ -198,7 +198,7 @@ make -j$(nproc)
 riscv64-unknown-linux-gnu-g++ -O3 -march=rv64gcv -mabi=lp64d -I.. ex2.cpp –o ex2 -L.. -lmfem -lrt -static
 ```
 
-We can verify the RVV usage by running:
+Note that we have compiled the example number 2. We can verify the RVV usage by running:
 
 ```bash
 riscv64-unknown-linux-gnu-objdump -d $EXAMPLE | grep -E 'vset'
