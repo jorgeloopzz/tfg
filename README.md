@@ -35,7 +35,7 @@ This project focuses on the computational simulation of physical phenomena—suc
 	PROJECT FOLDER STRUCTURE
 --------------------------------
  -->
-# :open_file_folder: Project folder structure
+# Project folder structure
 
 ```text
 tfg							- Project home folder
@@ -142,6 +142,6 @@ vsetvl rd, rs1, SEW, LMUL, t{a}{u}, m{a}{u}
 	LICENSE
 --------------------------------
  -->
-# :page_facing_up: License
+# License
 
 The content of this project itself is licensed under the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), although the [LaTeX Project Public License](https://git.iuma.ulpgc.es:8300/jlviera/tfg/-/blob/main/docs/LICENSE) is applied for LaTeX source code.
