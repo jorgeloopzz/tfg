@@ -206,6 +206,100 @@ riscv64-unknown-linux-gnu-objdump -d $EXAMPLE | grep -E 'vset'
 
 <!-- 
 --------------------------------
+		   SIMULATION
+--------------------------------
+ -->
+# Simulation
+To take a first look at the MFEM library built for RVV we used QEMU (*Quick Emulator*). Since we compiled the second example *statically*, we can run QEMU in *user space* mode, thus, we do not need to specify the `sysroot` folder, which contains the Linux system libraries:
+
+```bash
+# /path/to/mfem/examples
+qemu-riscv64 ./ex2
+```
+
+By running the above command, we get the next output:
+
+```text
+Number of finite element unknowns: 4386
+Assembling: r.h.s. ... matrix ... done.
+Size of linear system: 4386
+	Iteration : 0 (B r, r) = 3.24161e-06
+	Iteration : 1 (B r, r) = 2.11966e-06
+	Iteration : 2 (B r, r) = 1.92232e-06
+	Iteration : 3 (B r, r) = 3.10704e-06
+	...
+	Iteration : 268 (B r, r) = 1.8739e-14
+Average reduction factor = 0.965229
+```
+
+From this result, we can observe how many *unknowns* the problem has, as well as the number of *iterations* required in order to complete the algorithm. The values illustrated at each iteration represent the residual error (the difference between the current estimate and the true solution). Once this number approaches to **zero**, the problem completes the execution.
+
+Having reached this point, we tried to obtain some performance metrics about the execution analyzed before. Although QEMU is useful to verify functional correctness, it is not meaningful for performance analysis, specially wen it comes to vector architecture (see [issue](https://github.com/riscv-collab/riscv-gnu-toolchain/issues/1860#issuecomment-4420139527) discussion). However, it can be complemented with extensions such as RAVE (*RISC-V Analyzer of Vector Executions*).
+
+## RAVE
+[RAVE](https://repo.hca.bsc.es/gitlab/pvizcaino/rave) is a QEMU plugin developed by the BSC (*Barcelona Supercomputing Center*) to analyze the execution of RISC-V binaries compiled with vector extension support. We have studied four use cases:
+
+- *No* RVV implemented
+- RVV implemented with `VLEN = 128` bits
+- RVV implemented with `VLEN = 2,048` bits
+- RVV implemented with `VLEN = 16,384` bits
+
+The results for each case are summarized in the table below. They show a significant improvement in terms of the number of instructions needed by the processor to complete the algorithm, decreasing by **82.24%** with `VLEN = 2,048` compared with the non-vectorized execution.
+
+<div align="center">
+
+| VLEN (bits) | Instruction count	  | Reduction (%) |
+|------------:|----------------------:|--------------:|
+| No RVV	  | 2,263,700,000		  | -			  |
+| 128 		  | 752,410,000			  | 66.76		  |
+| 2,048		  | 402,380,000			  | 82.24		  |
+| 16,384	  | 400,380,000			  | 82.31		  |
+
+</div>
+
+However, it is also noticeable that the improvement does not grow indefinitely; increasing `VLEN` is increased, does not necessarily lead to a continuous drop in instruction count. This is linked with the *Amdahl's Law*; once the maximum data parallelism of the workload is fully exploited, further increasing the vector register length provides diminishing returns. A visual approach is shown in the next figure:
+
+<figure>
+	<img src="docs/images/long_vectors_datos-no_text.png">
+</figure>
+
+Furthermore, from the results obtained by RAVE, we can conclude that not every part of the code is vectorizable, thus, the scalar portion still dominates the runtime:
+
+<figure>
+	<img src="docs/images/rave_desglose_instrucciones.png">
+</figure>
+
+With these first measurements, we are still able to keep studying vector performance by using more suitable simulators when it comes to obtain architecture level metrics.
+
+## gem5
+[gem5](https://www.gem5.org/) *is a modular platform for computer-system architecture research, encompassing system-level architecture as well as processor microarchitecture*. It makes it enables modeling hardware platforms by instantiating basic system components such as the CPU, memory model, cache levels and more. The core model implemented in this work can be found [here](https://git.iuma.ulpgc.es:8300/jlviera/fem-algorithm-riscv/-/blob/main/model.py).
+
+<figure>
+	<img src="docs/images/gem5_arch_config.png">
+	<figcaption align="center">
+		gem5 architecture. In red, components modified by our platform
+	</figcaption>
+</figure>
+
+We have evaluated more variables, specifically the CPI (*Cycles Per Instruction*), IPC (*Instructions Per Cycle*) and the execution time (or latency), under the same situations tested with RAVE.
+
+<div align="center">
+
+| VLEN (bits) | CPI  | IPC  | Latency (s) | Instruction count |
+|------------:|-----:|-----:|------------:|------------------:|
+| 0			  | 1.18 | 0.85 | 2.67 		  | 2,265,787,012	  |
+| 128 		  | 1.42 | 0.71 | 1.06 		  | 750,677,182 	  |
+| 512 		  | 1.40 | 0.71 | 0.66 		  | 472,244,887 	  |
+| 1024 		  | 1.34 | 0.74 | 0.54 		  | 402,915,644 	  |
+| 2048 		  | 1.35 | 0.74 | 0.54 		  | 400,637,554 	  |
+| 4096 		  | 1.36 | 0.74 | 0.54 		  | 399,476,012 	  |
+
+</div>
+
+With gem5, we observe a very similar trend as RAVE. On one hand, we confirm the high reduction in instructions executed as we increase `VLEN` as well as its saturation at a certain point; in addition, this behaviour leads to less execution time. On the other hand, in terms of CPI/IPC, the results summarized in the table above show a degradation. This occurs because vector instructions are more difficult to execute and impose higher demands on memory access and pipeline resources.
+
+<!-- 
+--------------------------------
 	LICENSE
 --------------------------------
  -->
