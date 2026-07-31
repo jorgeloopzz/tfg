@@ -4,7 +4,7 @@
 --------------------------------
  -->
 <h1 align="center">
-	Integration of an optimized hardware accelerator into SoC FPGA for RISC-V vector extensions
+	Integration of an optimized hardware accelerator into SoC FPGA for RISC-V vector extension
 </h1>
 
 <!-- 
