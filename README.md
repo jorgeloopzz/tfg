@@ -28,10 +28,10 @@
 
 &nbsp;
 
-- Author: Jorge López Viera [jlviera@iuma.ulpgc.es](mailto:jlviera@iuma.ulpgc.es)
+- Author: Jorge López Viera ([jlviera@iuma.ulpgc.es](mailto:jlviera@iuma.ulpgc.es))
 - Supervisors:
-  - Dr. Pedro Pérez Carballo [carballo@iuma.ulpgc.es](mailto:carballo@iuma.ulpgc.es)
-  - René Rodríguez Paredes [rparedes@iuma.ulpgc.es](mailto:carballo@iuma.ulpgc.es)
+  - Dr. Pedro Pérez Carballo ([carballo@iuma.ulpgc.es](mailto:carballo@iuma.ulpgc.es))
+  - René Rodríguez Paredes ([rparedes@iuma.ulpgc.es](mailto:carballo@iuma.ulpgc.es))
 
 # Table of contents
 - [Table of contents](#table-of-contents)
