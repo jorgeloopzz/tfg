@@ -299,6 +299,104 @@ We have evaluated more variables, specifically the CPI (*Cycles Per Instruction*
 
 With gem5, we observe a very similar trend as RAVE. On one hand, we confirm the high reduction in instructions executed as we increase `VLEN` as well as its saturation at a certain point; in addition, this behaviour leads to less execution time. On the other hand, in terms of CPI/IPC, the results summarized in the table above show a degradation. This occurs because vector instructions are more difficult to execute and impose higher demands on memory access and pipeline resources.
 
+# Hardware route
+Once we have verified the performance associated to the usage of RISC-V vector extensions, now we propose a posible hardware implementation under FPGA (*Field-Programmable Gate Array*), specifically, the *VCU128* (AMD Virtex™ UltraScale+™).
+
+## Cheshire
+
+<figure>
+	<img src="docs/images/cheshire_ara_diagram.png">
+	<figcaption align="center">
+		Cheshire diagram
+	</figcaption>
+</figure>
+
+We selected *Cheshire*, an open source project developed by the [PULP](https://pulp-platform.org/index.html) platform. *Cheshire* functions as a complete SoC (*System-On-Chip*) by incorporating several components such as a DMA (*Direct Memory Access*) module, various standard peripherals (AXI, USB, JTAG...) and the 64-bit [CVA6](https://github.com/openhwgroup/cva6) RISC-V core, which is coupled with the [Ara](https://github.com/pulp-platform/ara) hardware accelerator.
+
+## Ara
+Ara itself is an accelerator that enables support for vector instructions execution. The picture below illustrates the layout along with CVA6, featuring different parts from each one:
+
+- *CVA6*: it is a `RV64GC` RISC-V *OpenHW* processor capable of running Linux through 6 pipeline stages.
+- *VLSU*: stands for *Vector Load-Store Unit* to operate with memory.
+- *Dispatcher*: distinguish between *vector* and *scalar* instructions. The Ara's dispatcher decodes the vector instructions sent by CVA6.
+- *Lanes*: likely, the most significant part of this core, since they provide the components to process vector instructions. In addition, these lanes have access to the VRF (*Vector Register File*).
+
+<figure>
+	<img src="docs/images/ara.png">
+	<figcaption align="center">
+		Ara core architecture
+	</figcaption>
+</figure>
+
+## FPGA implementation
+To implement this platform, Cheshire with CVA6 coupled with Ara, on FPGA, we have to follow the next steps.
+
+1. Install all dependencies needed (see [Requirements](https://github.com/jorgeloopzz/ara/tree/cheshire/ara/cheshire#requirements) section).
+2. Clone the Cheshire's repository with the CVA6+Ara integrated:
+
+```bash
+git clone --branch=mp/ara-pulp-v2 https://github.com/pulp-platform/cheshire.git
+cd cheshire
+git checkout ${COMMIT}
+bender checkout
+ARA_ROOT=$(bender path ara)
+cd ${ARA_ROOT}
+```
+
+> [!WARNING]
+> Ensure that your `$PATH` variable includes ONLY those binaries listed above as well as default system's binaries. Your `$PATH` should look something like follows:
+> `/path/to/RISCV>=11.2.0:/path/to/bender:/path/to/cmake>= 3.24.0/:/path/to/python>= 3.11:/bin:/usr/bin:etc`
+
+3. Compile a reference application that can be executed on the generated platform. `fmatmul` is a kernel application with heavily matrix operations:
+
+```bash
+cd ${ARA_ROOT}/cheshire/sw
+
+# Choose a kernel from the apps directory
+kernel=fmatmul
+make ${kernel}-linux
+```
+
+4. Generate the Linux image (containing all the RVV kernels previously built)
+
+```bash
+# Generate the Linux img
+cd ${ARA_ROOT}/cheshire/sw
+make linux-img
+
+# Generate Cheshire's Linux img
+export VIVADO="/path/to/Vivado/20XX.X/bin/vivado"
+
+cd ${ARA_ROOT}/cheshire
+make ara-chs-image BOARD=vcu128
+```
+
+5. Generate the FPGA bitstream with Vivado:
+
+```bash
+cd ${ARA_ROOT}/cheshire
+make ara-chs-xilinx BOARD=vcu128
+```
+
+After having completed the implementation, we obtained the next metrics in terms of FPGA resources usage:
+
+<div align="center">
+
+| Component |            LUTs |       Registers |       BRAM |         DSP |
+|----------:|----------------:|----------------:|-----------:|------------:|
+|       Ara | 135,341 (41.6%) |  39,110 (22.3%) | 32 (24.2%) | 101 (77.1%) |
+|      CVA6 |  47,089 (22.3%) |  23,718 (13.5%) | 60 (45.5%) |  27 (20.6%) |
+|    Others | 142,521 (43.9%) | 112,945 (64.3%) | 40 (30.3%) |    3 (2.3%) |
+|     Total |         324,951 |         175,773 |        132 |         131 |
+
+</div>
+
+To get an idea of the occupied area we have the following layout:
+
+<figure>
+	<img src="docs/images/cheshire_layout.png">
+</figure>
+
 <!-- 
 --------------------------------
 	LICENSE
