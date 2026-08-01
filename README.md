@@ -170,7 +170,7 @@ The next table gathers the different tools used throughout the project:
 
 <div align="center">
 
-| Toolchains | OS with RISC-V support | Emulators and simulators |  Others  |
+| **Toolchains** | **OS with RISC-V support** | **Emulators and simulators** |  **Others**  |
 |------------|------------------------|--------------------------|----------|
 | Binutils   | Linux                  | Spike                    | OpenOCD  |
 | GlibC      | FreeBSD                | Creator                  | Valgrind |
@@ -256,7 +256,7 @@ The results for each case are summarized in the table below. They show a signifi
 
 <div align="center">
 
-| VLEN (bits) | Instruction count	  | Reduction (%) |
+| **VLEN (bits)** | **Instruction count**	  | **Reduction (%)** |
 |------------:|----------------------:|--------------:|
 | No RVV	  | 2,263,700,000		  | -			  |
 | 128 		  | 752,410,000			  | 66.76		  |
@@ -293,7 +293,7 @@ We have evaluated more variables, specifically the CPI (*Cycles Per Instruction*
 
 <div align="center">
 
-| VLEN (bits) | CPI  | IPC  | Latency (s) | Instruction count |
+| **VLEN (bits)** | **CPI**  | **IPC**  | **Latency (s)** | **Instruction count** |
 |------------:|-----:|-----:|------------:|------------------:|
 | 0			  | 1.18 | 0.85 | 2.67 		  | 2,265,787,012	  |
 | 128 		  | 1.42 | 0.71 | 1.06 		  | 750,677,182 	  |
@@ -389,7 +389,7 @@ After having completed the implementation, we obtained the next metrics in terms
 
 <div align="center">
 
-| Component |            LUTs |       Registers |       BRAM |         DSP |
+| **Component** |            **LUTs** |       **Registers** |       **BRAM** |         **DSP** |
 |----------:|----------------:|----------------:|-----------:|------------:|
 |       Ara | 135,341 (41.6%) |  39,110 (22.3%) | 32 (24.2%) | 101 (77.1%) |
 |      CVA6 |  47,089 (22.3%) |  23,718 (13.5%) | 60 (45.5%) |  27 (20.6%) |
