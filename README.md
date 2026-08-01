@@ -33,6 +33,28 @@
   - Dr. Pedro Pérez Carballo [carballo@iuma.ulpgc.es](mailto:carballo@iuma.ulpgc.es)
   - René Rodríguez Paredes [rparedes@iuma.ulpgc.es](mailto:carballo@iuma.ulpgc.es)
 
+# Table of contents
+- [Table of contents](#table-of-contents)
+- [Introduction](#introduction)
+- [Project folder structure](#project-folder-structure)
+- [Objectives](#objectives)
+- [Finite Element Method](#finite-element-method)
+- [RISC-V architecture](#risc-v-architecture)
+	- [RVV](#rvv)
+- [Methodology](#methodology)
+	- [FEM library](#fem-library)
+	- [Tools](#tools)
+	- [Cross-compilation to RVV](#cross-compilation-to-rvv)
+- [Simulation](#simulation)
+	- [RAVE](#rave)
+	- [gem5](#gem5)
+- [Hardware route](#hardware-route)
+	- [Cheshire](#cheshire)
+	- [Ara](#ara)
+	- [FPGA implementation](#fpga-implementation)
+- [Conclusions](#conclusions)
+- [License](#license)
+
 # Introduction
 This project focuses on the computational simulation of physical phenomena—such as structural deformation—using the _Finite Element Method_ (FEM). To address this challenge, it proposes leveraging the RISC-V architecture, with a primary focus on its **vector** extension (RVV), while exploring a possible pathway for hardware prototyping on an FPGA.
 
