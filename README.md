@@ -399,6 +399,14 @@ To get an idea of the occupied area we have the following layout:
 
 <!-- 
 --------------------------------
+		   CONCLUSION
+--------------------------------
+ -->
+# Conclusions
+We have developed an end-to-end workflow that allows us to evaluate RVV applied to the Finite Element Method, demonstrating significant performance gains as `VLEN` increases. Nevertheless, performance does not scale indefinitely: execution improvements eventually plateau due to architectural and algorithmic limits. To validate this hypothesis, we leveraged cycle-accurate and trace-based simulation tools for precise metric collection. Finally, we proposed a viable hardware platform incorporating vector extension support to deploy and assess the application in a real environment.
+
+<!-- 
+--------------------------------
 	LICENSE
 --------------------------------
  -->
