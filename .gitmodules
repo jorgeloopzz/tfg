@@ -1,0 +1,6 @@
+[submodule "fem-algorithm-riscv"]
+	path = fem-algorithm-riscv
+	url = https://git.iuma.ulpgc.es:8300/jlviera/fem-algorithm-riscv.git
+[submodule "cheshire"]
+	path = cheshire
+	url = https://github.com/pulp-platform/cheshire.git
