@@ -1,5 +1,5 @@
-clean: index.tex
+clean: 00_index.tex
 	rm chapters/*.aux
 	mv $< ../
-	rm index*
+	rm 00_index*
 	mv ../$< .
