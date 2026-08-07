@@ -174,7 +174,7 @@ vsetvl rd, rs1, SEW, LMUL, t{a}{u}, m{a}{u}
 The next graph shows the development methodology followed to achieve the objectives proposed for this project.
 
 <figure>
-	<img src="docs/images/methodology-flowchart.png">
+	<img src="docs/images/methodology-flowchart.jpg">
 </figure>
 
 ## FEM library
