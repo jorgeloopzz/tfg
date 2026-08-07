@@ -29,7 +29,7 @@
 &nbsp;
 
 - *Degree*: BSc. in Telecommunications Engineering
-- *University*: *Universidad de Las Palmas de Gran Canaria*
+- *University*: Universidad de Las Palmas de Gran Canaria
 - *Author*: Jorge López Viera ([jlviera@iuma.ulpgc.es](mailto:jlviera@iuma.ulpgc.es))
 - *Supervisors*:
   - Dr. Pedro Pérez Carballo ([carballo@iuma.ulpgc.es](mailto:carballo@iuma.ulpgc.es))
