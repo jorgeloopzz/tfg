@@ -1,3 +1,6 @@
+compile:
+	latexmk -pdf -pvc 00_index.tex
+
 clean: 00_index.tex
 	rm chapters/*.aux
 	mv $< ../
