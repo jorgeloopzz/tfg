@@ -20,9 +20,6 @@
 		<a href="https://codeberg.org/jorgeloopzz/tfg">
 			<img src="https://img.shields.io/badge/IUMA_/_ULPGC-0066A1?style=flat-square&logo=googlescholar&logoColor=ffffff">
 		</a>
-		<a href="https://codeberg.org/jorgeloopzz/tfg">
-			<img src="https://img.shields.io/badge/Mirror-144B49?style=flat-square&logo=codeberg&logoColor=ffffff">
-		</a>
 	</picture>
 </div>
 
